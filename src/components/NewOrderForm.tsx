@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { resolveOrderSelection, type OrderService } from "@/lib/order-selection";
 
-type OrderFormProps = { balance: number; initialServiceId?: string; initialQuantity?: number };
+type OrderFormProps = { balance: number; initialServiceId?: string | undefined; initialQuantity?: number | undefined };
 
 export function NewOrderForm(props: OrderFormProps) {
   const { data: services = [], isLoading, isError } = useServices();

@@ -49,6 +49,7 @@ export const syncServices = createServerFn({ method: "POST" })
       min_order: Number(s.min ?? 1),
       max_order: Number(s.max ?? 1000000),
       description: s.description ? String(s.description) : s.type ? `Type: ${s.type}` : null,
+      ...(/deleted/i.test(String(s.category ?? "")) ? { is_active: false } : {}),
       updated_at: new Date().toISOString(),
     }));
     const db = await admin();

@@ -52,8 +52,8 @@ function AddFunds() {
     const amount = Number(f.get("amount"));
     const digits = String(f.get("digits") ?? "").trim();
     const file = f.get("receipt") as File | null;
-    if (!(amount >= 1000)) return toast.error("Minimum top-up is 1,000 Ks");
-    if (!/^\d{6}$/.test(digits)) return toast.error("Enter exactly the last 6 digits");
+    if (!(amount >= 1000)) { toast.error("Minimum top-up is 1,000 Ks"); return; }
+    if (!/^\d{6}$/.test(digits)) { toast.error("Enter exactly the last 6 digits"); return; }
     setBusy(true);
     try {
       let screenshot_url: string | null = null;

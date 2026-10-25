@@ -178,7 +178,7 @@ function Users() {
   const [delta, setDelta] = useState<Record<string, string>>({});
   async function apply(id: string) {
     const d = Number(delta[id]);
-    if (!d) return toast.error("Enter an amount, e.g. 5000 or -2000");
+    if (!d) { toast.error("Enter an amount, e.g. 5000 or -2000"); return; }
     try {
       await adjust({ data: { userId: id, delta: d } });
       toast.success("Balance updated");

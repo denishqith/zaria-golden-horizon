@@ -93,7 +93,7 @@ export function SiteHeader() {
   );
 }
 
-function Avatar({ url, name }: { url?: string | null; name: string }) {
+function Avatar({ url, name }: { url?: string | null | undefined; name: string }) {
   if (url) return <img src={url} alt={name} className="size-8 rounded-full border border-border object-cover" />;
   return (
     <span className="flex size-8 items-center justify-center rounded-full bg-primary font-serif text-primary-foreground">

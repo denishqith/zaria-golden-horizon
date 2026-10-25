@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>) => ({ mode: s.mode === "signup" ? ("signup" as const) : undefined }),
+  validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
   head: () => ({
     meta: [
       { title: "Sign in — Zaria" },
@@ -46,7 +46,7 @@ function AuthPage() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const email = emailSchema.safeParse(f.get("email"));
-    if (!email.success) return toast.error(email.error.issues[0].message);
+    if (!email.success) { toast.error(email.error.issues[0]?.message); return; }
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email: email.data, password: String(f.get("password")) });
     setBusy(false);
@@ -59,9 +59,9 @@ function AuthPage() {
     const name = String(f.get("name") ?? "").trim();
     const email = emailSchema.safeParse(f.get("email"));
     const pw = pwSchema.safeParse(f.get("password"));
-    if (!name) return toast.error("Please enter your name");
-    if (!email.success) return toast.error(email.error.issues[0].message);
-    if (!pw.success) return toast.error(pw.error.issues[0].message);
+    if (!name) { toast.error("Please enter your name"); return; }
+    if (!email.success) { toast.error(email.error.issues[0]?.message); return; }
+    if (!pw.success) { toast.error(pw.error.issues[0]?.message); return; }
     setBusy(true);
     const { data, error } = await supabase.auth.signUp({
       email: email.data,
@@ -69,7 +69,7 @@ function AuthPage() {
       options: { emailRedirectTo: window.location.origin, data: { full_name: name.slice(0, 100) } },
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     if (!data.session) toast.success("Check your email to confirm your account.");
   }
 
@@ -147,9 +147,9 @@ function ForgotDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
   const [email, setEmail] = useState("");
   async function send() {
     const r = emailSchema.safeParse(email);
-    if (!r.success) return toast.error(r.error.issues[0].message);
+    if (!r.success) { toast.error(r.error.issues[0]?.message); return; }
     const { error } = await supabase.auth.resetPasswordForEmail(r.data, { redirectTo: `${window.location.origin}/reset-password` });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Reset link sent. Check your inbox.");
     onOpenChange(false);
   }

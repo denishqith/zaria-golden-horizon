@@ -4,8 +4,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeStatus, orderCharge, sellingRate } from "@/lib/pricing";
 
 async function smm(params: Record<string, string | number>) {
-  const url = process.env.SMM_API_URL || "https://socialboostmm.com/api/v2";
-  const key = process.env.SMM_API_KEY;
+  const url = process.env["SMM_API_URL"] || "https://socialboostmm.com/api/v2";
+  const key = process.env["SMM_API_KEY"];
   if (!key) throw new Error("Provider API key is not configured");
   const body = new URLSearchParams({ key, ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) });
   const res = await fetch(url, {

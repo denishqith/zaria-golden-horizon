@@ -34,9 +34,9 @@ export function NewOrderForm({ balance }: { balance: number }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!svc) return toast.error("Choose a service");
-    if (!qtyOk) return toast.error(`Quantity must be between ${svc.min_order} and ${svc.max_order}`);
-    if (charge > balance) return toast.error("Insufficient balance. Please add funds.");
+    if (!svc) { toast.error("Choose a service"); return; }
+    if (!qtyOk) { toast.error(`Quantity must be between ${svc.min_order} and ${svc.max_order}`); return; }
+    if (charge > balance) { toast.error("Insufficient balance. Please add funds."); return; }
     setBusy(true);
     try {
       await place({ data: { serviceId: svc.id, link: link.trim(), quantity } });

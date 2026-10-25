@@ -23,9 +23,9 @@ function ResetPage() {
   const [pw, setPw] = useState("");
   const navigate = useNavigate();
   async function save() {
-    if (pw.length < 8) return toast.error("Password must be at least 8 characters");
+    if (pw.length < 8) { toast.error("Password must be at least 8 characters"); return; }
     const { error } = await supabase.auth.updateUser({ password: pw });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Password updated");
     navigate({ to: "/dashboard" });
   }

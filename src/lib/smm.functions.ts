@@ -1,0 +1,186 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normalizeStatus, orderCharge, sellingRate } from "@/lib/pricing";
+
+async function smm(params: Record<string, string | number>) {
+  const url = process.env["SMM_API_URL"] || "https://socialboostmm.com/api/v2";
+  const key = process.env["SMM_API_KEY"];
+  if (!key) throw new Error("Provider API key is not configured");
+  const body = new URLSearchParams({ key, ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) });
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+  });
+  const text = await res.text();
+  let data: any;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`Provider returned an invalid response (${res.status})`);
+  }
+  if (data && typeof data === "object" && !Array.isArray(data) && data.error) throw new Error(String(data.error));
+  return data;
+}
+
+async function assertAdmin(supabase: any, userId: string) {
+  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (error || !data) throw new Error("Admins only");
+}
+
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+export const syncServices = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const list = await smm({ action: "services" });
+    if (!Array.isArray(list)) throw new Error("Unexpected services response");
+    const rows = list.map((s: any) => ({
+      api_service_id: Number(s.service),
+      name: String(s.name ?? "Service"),
+      category: String(s.category ?? "Other"),
+      original_rate: Number(s.rate ?? 0),
+      selling_rate: sellingRate(s.rate ?? 0),
+      min_order: Number(s.min ?? 1),
+      max_order: Number(s.max ?? 1000000),
+      description: s.description ? String(s.description) : s.type ? `Type: ${s.type}` : null,
+      updated_at: new Date().toISOString(),
+    }));
+    const db = await admin();
+    for (let i = 0; i < rows.length; i += 500) {
+      const { error } = await db.from("services").upsert(rows.slice(i, i + 500), { onConflict: "api_service_id" });
+      if (error) throw new Error(error.message);
+    }
+    return { count: rows.length };
+  });
+
+export const providerBalance = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const data = await smm({ action: "balance" });
+    return { balance: String(data.balance ?? "0"), currency: String(data.currency ?? "") };
+  });
+
+export const placeOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ serviceId: z.string().uuid(), link: z.string().trim().min(4).max(500), quantity: z.number().int().positive() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const db = await admin();
+    const { data: svc, error } = await db.from("services").select("*").eq("id", data.serviceId).eq("is_active", true).maybeSingle();
+    if (error || !svc) throw new Error("Service not available");
+    if (data.quantity < svc.min_order || data.quantity > svc.max_order)
+      throw new Error(`Quantity must be between ${svc.min_order} and ${svc.max_order}`);
+    const charge = orderCharge(data.quantity, svc.selling_rate);
+    const { error: debitErr } = await db.rpc("adjust_balance", { _user: context.userId, _delta: -charge });
+    if (debitErr) throw new Error("Insufficient balance. Please add funds.");
+    let apiOrderId: string;
+    try {
+      const res = await smm({ action: "add", service: svc.api_service_id, link: data.link, quantity: data.quantity });
+      if (!res.order) throw new Error("Provider did not return an order ID");
+      apiOrderId = String(res.order);
+    } catch (e) {
+      await db.rpc("adjust_balance", { _user: context.userId, _delta: charge });
+      throw e;
+    }
+    const { data: order, error: insErr } = await db
+      .from("orders")
+      .insert({
+        user_id: context.userId,
+        api_order_id: apiOrderId,
+        service_id: svc.id,
+        service_name: svc.name,
+        target_link: data.link,
+        quantity: data.quantity,
+        total_charge: charge,
+        status: "Pending",
+      })
+      .select()
+      .single();
+    if (insErr) throw new Error(insErr.message);
+    return order;
+  });
+
+export const refreshOrders = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ orderIds: z.array(z.string().uuid()).max(100).optional() }).parse(d))
+  .handler(async ({ data, context }) => {
+    // RLS limits this to the caller's orders (or all for admins)
+    let q = context.supabase.from("orders").select("id, api_order_id, status").not("api_order_id", "is", null);
+    if (data.orderIds?.length) q = q.in("id", data.orderIds);
+    else q = q.in("status", ["Pending", "In progress"]).limit(100);
+    const { data: orders, error } = await q;
+    if (error) throw new Error(error.message);
+    const db = await admin();
+    let updated = 0;
+    for (const o of orders ?? []) {
+      try {
+        const res = await smm({ action: "status", order: o.api_order_id! });
+        const status = normalizeStatus(res.status);
+        if (status !== o.status) {
+          await db.from("orders").update({ status }).eq("id", o.id);
+          updated++;
+        }
+      } catch {
+        /* skip single failure */
+      }
+    }
+    return { checked: orders?.length ?? 0, updated };
+  });
+
+export const reviewTopup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), approve: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const db = await admin();
+    const { data: t, error } = await db
+      .from("topups")
+      .update({ status: data.approve ? "Approved" : "Rejected" })
+      .eq("id", data.id)
+      .eq("status", "Pending")
+      .select()
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!t) throw new Error("Top-up already reviewed");
+    if (data.approve) await db.rpc("adjust_balance", { _user: t.user_id, _delta: Number(t.amount) });
+    return { ok: true };
+  });
+
+export const adjustUserBalance = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ userId: z.string().uuid(), delta: z.number().finite() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const db = await admin();
+    const { data: nb, error } = await db.rpc("adjust_balance", { _user: data.userId, _delta: data.delta });
+    if (error) throw new Error(error.message);
+    return { balance: nb };
+  });
+
+export const toggleService = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), active: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const db = await admin();
+    const { error } = await db.from("services").update({ is_active: data.active }).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const receiptUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ path: z.string().min(1) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: s, error } = await context.supabase.storage.from("receipts").createSignedUrl(data.path, 600);
+    if (error) throw new Error(error.message);
+    return { url: s.signedUrl };
+  });

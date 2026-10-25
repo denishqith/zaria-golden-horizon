@@ -1,0 +1,124 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/hooks/use-auth";
+import { formatKs } from "@/lib/pricing";
+import { StatusBadge } from "@/components/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export const Route = createFileRoute("/_authenticated/add-funds")({
+  head: () => ({
+    meta: [
+      { title: "Add funds — Zaria" },
+      { name: "description", content: "Top up your Zaria wallet with KBZPay or WavePay." },
+      { property: "og:title", content: "Add funds — Zaria" },
+      { property: "og:description", content: "Top up your Zaria wallet with KBZPay or WavePay." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: AddFunds,
+});
+
+// Placeholder payment details — replace with the real accounts.
+const METHODS = [
+  { id: "KBZPay", name: "KBZPay", account: "09 XXX XXX XXX", holder: "Zaria" },
+  { id: "WavePay", name: "WavePay", account: "09 XXX XXX XXX", holder: "Zaria" },
+] as const;
+
+function AddFunds() {
+  const { user } = useSession();
+  const qc = useQueryClient();
+  const [method, setMethod] = useState<"KBZPay" | "WavePay">("KBZPay");
+  const [busy, setBusy] = useState(false);
+  const { data: topups = [] } = useQuery({
+    queryKey: ["topups", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("topups").select("*").eq("user_id", user!.id).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    const amount = Number(f.get("amount"));
+    const digits = String(f.get("digits") ?? "").trim();
+    const file = f.get("receipt") as File | null;
+    if (!(amount >= 1000)) { toast.error("Minimum top-up is 1,000 Ks"); return; }
+    if (!/^\d{6}$/.test(digits)) { toast.error("Enter exactly the last 6 digits"); return; }
+    setBusy(true);
+    try {
+      let screenshot_url: string | null = null;
+      if (file && file.size > 0) {
+        if (file.size > 5 * 1024 * 1024) throw new Error("Receipt must be under 5 MB");
+        const path = `${user!.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "")}`;
+        const { error } = await supabase.storage.from("receipts").upload(path, file);
+        if (error) throw error;
+        screenshot_url = path;
+      }
+      const { error } = await supabase.from("topups").insert({
+        user_id: user!.id, amount, payment_method: method, transaction_last_6_digits: digits, screenshot_url,
+      });
+      if (error) throw error;
+      toast.success("Top-up submitted. We'll review it shortly.");
+      form.reset();
+      qc.invalidateQueries({ queryKey: ["topups"] });
+    } catch (err: any) {
+      toast.error(err?.message ?? "Could not submit");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-6xl px-5 py-10">
+      <p className="eyebrow">Wallet</p>
+      <h1 className="mt-2 text-4xl md:text-5xl">Add funds</h1>
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
+        {METHODS.map((m) => (
+          <button key={m.id} type="button" onClick={() => setMethod(m.id)}
+            className={`hairline-card p-5 text-left transition-colors ${method === m.id ? "border-primary ring-1 ring-primary" : ""}`}>
+            <p className="eyebrow">Pay with</p>
+            <p className="mt-2 font-serif text-3xl">{m.name}</p>
+            <p className="num mt-3 text-sm">{m.account}</p>
+            <p className="text-xs text-muted-foreground">Account name: {m.holder}</p>
+          </button>
+        ))}
+      </div>
+      <p className="mt-4 text-sm text-muted-foreground">Send the amount to the account above, then submit the form with the last 6 digits of your transaction ID.</p>
+
+      <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.2fr]">
+        <form onSubmit={submit} className="space-y-4">
+          <h2 className="text-2xl">Submit top-up · {method}</h2>
+          <div className="space-y-1.5"><Label htmlFor="amount">Amount (Ks)</Label><Input id="amount" name="amount" type="number" min={1000} required /></div>
+          <div className="space-y-1.5"><Label htmlFor="digits">Last 6 digits of transaction ID</Label><Input id="digits" name="digits" inputMode="numeric" maxLength={6} required className="num" /></div>
+          <div className="space-y-1.5"><Label htmlFor="receipt">Receipt screenshot (optional)</Label><Input id="receipt" name="receipt" type="file" accept="image/*" /></div>
+          <Button className="w-full" disabled={busy}>{busy ? "Submitting…" : "Submit for review"}</Button>
+        </form>
+        <div>
+          <h2 className="text-2xl">History</h2>
+          <div className="mt-4 space-y-2">
+            {topups.length === 0 && <p className="text-sm text-muted-foreground">No top-ups yet.</p>}
+            {topups.map((t) => (
+              <div key={t.id} className="hairline-card flex items-center justify-between gap-3 p-4">
+                <div>
+                  <p className="num text-sm">{formatKs(t.amount)}</p>
+                  <p className="text-xs text-muted-foreground">{t.payment_method} · ••{t.transaction_last_6_digits} · {new Date(t.created_at).toLocaleDateString()}</p>
+                </div>
+                <StatusBadge status={t.status} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}

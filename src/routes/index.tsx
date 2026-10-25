@@ -1,24 +1,74 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import hero from "@/assets/hero.jpg";
+import { Button } from "@/components/ui/button";
+import { ServiceCatalog } from "@/components/ServiceCatalog";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Zaria — Quiet, honest social growth for Myanmar" },
+      { name: "description", content: "Followers, likes and views for TikTok, Facebook, Instagram, YouTube and Telegram. Transparent prices in Kyat, top up with KBZPay or WavePay." },
+      { property: "og:title", content: "Zaria — Quiet, honest social growth for Myanmar" },
+      { property: "og:description", content: "Transparent SMM services for creators and brands in Myanmar. Pay with KBZPay or WavePay." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main>
+      <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.1fr_1fr] md:items-center md:pt-20">
+        <div>
+          <p className="eyebrow">Issue Nº 01 — Yangon</p>
+          <h1 className="mt-5 text-5xl leading-[1.05] md:text-7xl">
+            Growth, <em className="text-primary">quietly</em> taken care of.
+          </h1>
+          <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
+            Zaria helps creators and brands across Myanmar grow on TikTok, Facebook, Instagram, YouTube and Telegram — with honest prices in Kyat and top-ups through KBZPay or WavePay.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <Link to="/auth" search={{ mode: "signup" }}>Get started <ArrowRight /></Link>
+            </Button>
+            <Button asChild size="lg" variant="outline"><Link to="/auth">Sign in</Link></Button>
+          </div>
+        </div>
+        <img src={hero} alt="A phone resting on linen beside a ceramic cup in morning light" width={1280} height={1024} className="aspect-[5/4] w-full rounded-lg border border-border object-cover" />
+      </section>
+
+      <section className="border-y border-border bg-card">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 md:grid-cols-3">
+          {[
+            ["01", "Top up", "Send Kyat via KBZPay or WavePay and share the last six digits."],
+            ["02", "Choose", "Pick a service, paste your link, and see the exact price before you pay."],
+            ["03", "Watch", "Orders start within minutes. Track every status from your dashboard."],
+          ].map(([n, t, d]) => (
+            <div key={n}>
+              <p className="num text-xs text-accent">{n}</p>
+              <h3 className="mt-2 text-2xl">{t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <p className="eyebrow">The catalogue</p>
+        <h2 className="mt-3 text-4xl md:text-5xl">Services & rates</h2>
+        <p className="mt-3 max-w-lg text-sm text-muted-foreground">Prices shown per 1,000. No hidden fees.</p>
+        <div className="mt-8"><ServiceCatalog /></div>
+      </section>
+
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl justify-between px-5 py-8 text-xs text-muted-foreground">
+          <span className="font-serif text-base text-foreground">Zaria.</span>
+          <span>© {new Date().getFullYear()} Zaria · Myanmar</span>
+        </div>
+      </footer>
+    </main>
   );
 }

@@ -40,7 +40,6 @@ ${lines}`;
         forceReasoning: true,
         reasoningEffort: "low",
         include: ["reasoning.encrypted_content"],
-        textFormat: undefined,
       },
     },
   });

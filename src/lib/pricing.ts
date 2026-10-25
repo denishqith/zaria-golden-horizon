@@ -33,3 +33,16 @@ export function normalizeStatus(s: string | undefined | null): string {
   if (v.includes("cancel") || v.includes("refund")) return "Canceled";
   return "Pending";
 }
+
+export function buildDescription(s: { type?: unknown; refill?: unknown; cancel?: unknown; dripfeed?: unknown; min?: unknown; max?: unknown; description?: unknown; desc?: unknown }): string {
+  const own = s.description ?? s.desc;
+  if (own) return String(own);
+  const yes = (v: unknown) => v === true || v === 1 || v === "1" || v === "true";
+  return [
+    `Type: ${s.type ?? "Default"}`,
+    `Min: ${Number(s.min ?? 1).toLocaleString()} · Max: ${Number(s.max ?? 0).toLocaleString()}`,
+    `Refill: ${yes(s.refill) ? "✅ Yes" : "❌ No"}`,
+    `Cancel: ${yes(s.cancel) ? "✅ Yes" : "❌ No"}`,
+    `Drip-feed: ${yes(s.dripfeed) ? "✅ Yes" : "❌ No"}`,
+  ].join("\n");
+}

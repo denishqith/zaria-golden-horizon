@@ -11,14 +11,30 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { resolveOrderSelection, type OrderService } from "@/lib/order-selection";
 
-export function NewOrderForm({ balance }: { balance: number }) {
-  const { data: services = [] } = useServices();
+type OrderFormProps = { balance: number; initialServiceId?: string | undefined; initialQuantity?: number | undefined };
+
+export function NewOrderForm(props: OrderFormProps) {
+  const { data: services = [], isLoading, isError } = useServices();
+  if (isLoading) return <p role="status" className="text-sm text-muted-foreground">Loading services…</p>;
+  if (isError) return <p role="alert" className="text-sm text-destructive">Could not load services. Please refresh and try again.</p>;
+  const selection = resolveOrderSelection(services, props.initialServiceId, props.initialQuantity);
+  return (
+    <>
+      {props.initialServiceId && !selection.service && <p role="alert" className="mb-4 text-sm text-destructive">This recommended service is no longer available. Please choose another service.</p>}
+      <OrderForm key={`${props.initialServiceId ?? ""}:${props.initialQuantity ?? ""}`} {...props} services={services} />
+    </>
+  );
+}
+
+function OrderForm({ balance, services, initialServiceId, initialQuantity }: OrderFormProps & { services: OrderService[] }) {
+  const initial = resolveOrderSelection(services, initialServiceId, initialQuantity);
   const [platform, setPlatform] = useState<Platform>("All");
-  const [category, setCategory] = useState("");
-  const [serviceId, setServiceId] = useState("");
+  const [category, setCategory] = useState(initial.service?.category ?? "");
+  const [serviceId, setServiceId] = useState(initial.service?.id ?? "");
   const [link, setLink] = useState("");
-  const [qty, setQty] = useState("");
+  const [qty, setQty] = useState(initial.quantity);
   const [busy, setBusy] = useState(false);
   const place = useServerFn(placeOrder);
   const qc = useQueryClient();

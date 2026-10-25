@@ -1,0 +1,3 @@
+- [x] Reproduce AI advisor recommendation-to-order issue with the user's account.
+- [x] Carry recommended service and quantity into the order form.
+- [x] Verify the corrected signed-in flow and regression tests without placing a paid order.

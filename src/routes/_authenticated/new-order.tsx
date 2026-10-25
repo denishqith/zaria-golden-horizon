@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useProfile, useSession } from "@/hooks/use-auth";
 import { NewOrderForm } from "@/components/NewOrderForm";
+import { orderSelectionSearchSchema } from "@/lib/order-selection";
 
 export const Route = createFileRoute("/_authenticated/new-order")({
+  validateSearch: (search) => orderSelectionSearchSchema.parse(search),
   head: () => ({
     meta: [
       { title: "New order — Zaria" },
@@ -17,13 +19,14 @@ export const Route = createFileRoute("/_authenticated/new-order")({
 });
 
 function Page() {
+  const { serviceId, quantity } = Route.useSearch();
   const { user } = useSession();
   const { data } = useProfile(user?.id);
   return (
     <main className="mx-auto max-w-3xl px-5 py-10">
       <p className="eyebrow">Order</p>
       <h1 className="mt-2 text-4xl md:text-5xl">Place a new order</h1>
-      <div className="mt-8"><NewOrderForm balance={Number(data?.profile?.balance ?? 0)} /></div>
+      <div className="mt-8"><NewOrderForm balance={Number(data?.profile?.balance ?? 0)} initialServiceId={serviceId} initialQuantity={quantity} /></div>
     </main>
   );
 }

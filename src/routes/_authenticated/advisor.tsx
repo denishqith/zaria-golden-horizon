@@ -78,7 +78,7 @@ function Advisor() {
                 <p className="mt-2 text-sm text-muted-foreground">{p.reason}</p>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <span className="num text-sm">{p.quantity.toLocaleString()} × {formatKs(p.service.selling_rate)}/1k = {formatKs(orderCharge(p.quantity, p.service.selling_rate))}</span>
-                  <Button asChild size="sm" variant="outline"><Link to="/new-order">Order this</Link></Button>
+                  <Button asChild size="sm" variant="outline"><Link to="/new-order" search={{ serviceId: p.service.id, quantity: p.quantity }}>Order this</Link></Button>
                 </div>
               </div>
             ))}

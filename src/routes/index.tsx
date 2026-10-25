@@ -56,11 +56,11 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-16">
+      <section className="mx-auto w-full max-w-6xl overflow-hidden px-5 py-16">
         <p className="eyebrow">The catalogue</p>
         <h2 className="mt-3 text-4xl md:text-5xl">Services & rates</h2>
         <p className="mt-3 max-w-lg text-sm text-muted-foreground">Prices shown per 1,000. No hidden fees.</p>
-        <div className="mt-8"><ServiceCatalog /></div>
+        <div className="mt-8 min-w-0"><ServiceCatalog /></div>
       </section>
 
       <footer className="border-t border-border">

@@ -58,11 +58,11 @@ export function ServiceCatalog() {
       {isLoading && <p className="mt-6 text-sm text-muted-foreground">Loading services…</p>}
       {!isLoading && groups.length === 0 && <p className="glass mt-6 rounded-2xl p-6 text-sm text-muted-foreground">No services found.</p>}
 
-      <div className="mt-6 grid gap-5 md:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
         {groups.slice(0, shown).map(([cat, items]) => (
-          <div key={cat} className="hairline-card overflow-hidden">
+          <div key={cat} className="hairline-card min-w-0 overflow-hidden">
             <div className="flex items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
-              <h3 className="text-base font-semibold">{cat}</h3>
+              <h3 className="min-w-0 truncate text-base font-semibold">{cat}</h3>
               <span className="num shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-[11px] text-primary">{items.length}</span>
             </div>
             <ul className="divide-y divide-border/50">

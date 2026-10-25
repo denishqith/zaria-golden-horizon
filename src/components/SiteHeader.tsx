@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useSession } from "@/hooks/use-auth";
 import { formatKs } from "@/lib/pricing";
 import { Button } from "@/components/ui/button";
+import icon from "@/assets/zaria-icon.png.asset.json";
 
 const appLinks = [
   { to: "/dashboard", label: "Dashboard" },
@@ -32,10 +33,11 @@ export function SiteHeader() {
   const name = data?.profile?.full_name || user?.email?.split("@")[0] || "";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+    <header className="sticky top-0 z-40 glass border-x-0 border-t-0">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Link to="/" className="font-serif text-2xl tracking-tight">
-          Zaria<span className="text-accent">.</span>
+        <Link to="/" className="flex items-center gap-2">
+          <img src={icon.url} alt="Zaria logo" className="size-9 object-contain" />
+          <span className="font-serif text-xl font-bold tracking-[0.18em]">ZARIA</span>
         </Link>
         {user ? (
           <>
@@ -97,7 +99,7 @@ export function SiteHeader() {
 function Avatar({ url, name }: { url?: string | null | undefined; name: string }) {
   if (url) return <img src={url} alt={name} className="size-8 rounded-full border border-border object-cover" />;
   return (
-    <span className="flex size-8 items-center justify-center rounded-full bg-primary font-serif text-primary-foreground">
+    <span className="flex size-8 items-center justify-center rounded-full bg-brand-gradient font-serif text-primary-foreground">
       {(name[0] || "Z").toUpperCase()}
     </span>
   );

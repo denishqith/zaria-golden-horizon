@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { normalizeStatus, orderCharge, sellingRate } from "@/lib/pricing";
+import { buildDescription, normalizeStatus, orderCharge, sellingRate } from "@/lib/pricing";
 
 async function smm(params: Record<string, string | number>) {
   const url = process.env["SMM_API_URL"] || "https://socialboostmm.com/api/v2";
@@ -48,7 +48,7 @@ export const syncServices = createServerFn({ method: "POST" })
       selling_rate: sellingRate(s.rate ?? 0),
       min_order: Number(s.min ?? 1),
       max_order: Number(s.max ?? 1000000),
-      description: s.description ? String(s.description) : s.type ? `Type: ${s.type}` : null,
+      description: buildDescription(s),
       updated_at: new Date().toISOString(),
     }));
     const db = await admin();

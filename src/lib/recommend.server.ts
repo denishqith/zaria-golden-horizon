@@ -29,10 +29,8 @@ ${lines}`;
 
   const result = streamText({
     model: provider.responses("openai/gpt-6-astra") as unknown as Parameters<typeof streamText>[0]["model"],
-    messages: [
-      { role: "system", content: system },
-      { role: "user", content: goal },
-    ],
+    instructions: system,
+    messages: [{ role: "user", content: goal }],
     maxRetries: 0,
     providerOptions: {
       openai: {

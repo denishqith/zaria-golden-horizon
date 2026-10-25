@@ -56,6 +56,7 @@ export const syncServices = createServerFn({ method: "POST" })
       const { error } = await db.from("services").upsert(rows.slice(i, i + 500), { onConflict: "api_service_id" });
       if (error) throw new Error(error.message);
     }
+    await db.from("services").update({ is_active: false }).ilike("category", "%deleted%");
     return { count: rows.length };
   });
 

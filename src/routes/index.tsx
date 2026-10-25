@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import hero from "@/assets/hero.jpg";
+import logo from "@/assets/zaria-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { ServiceCatalog } from "@/components/ServiceCatalog";
 
@@ -23,9 +23,9 @@ function Index() {
     <main>
       <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.1fr_1fr] md:items-center md:pt-20">
         <div>
-          <p className="eyebrow">Issue Nº 01 — Yangon</p>
+          <p className="eyebrow">Social media services · Myanmar</p>
           <h1 className="mt-5 text-5xl leading-[1.05] md:text-7xl">
-            Growth, <em className="text-primary">quietly</em> taken care of.
+            Grow your social, <span className="text-gradient">like royalty.</span>
           </h1>
           <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
             Zaria helps creators and brands across Myanmar grow on TikTok, Facebook, Instagram, YouTube and Telegram — with honest prices in Kyat and top-ups through KBZPay or WavePay.
@@ -37,11 +37,11 @@ function Index() {
             <Button asChild size="lg" variant="outline"><Link to="/auth">Sign in</Link></Button>
           </div>
         </div>
-        <img src={hero} alt="A phone resting on linen beside a ceramic cup in morning light" width={1280} height={1024} className="aspect-[5/4] w-full rounded-lg border border-border object-cover" />
+        <div className="glass rounded-3xl p-4"><img src={logo.url} alt="Zaria — Social Media Services" width={1254} height={1254} className="aspect-square w-full rounded-2xl object-cover" /></div>
       </section>
 
-      <section className="border-y border-border bg-card">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 md:grid-cols-3">
+      <section className="mx-auto max-w-6xl px-5">
+        <div className="glass grid gap-8 rounded-3xl p-8 md:grid-cols-3">
           {[
             ["01", "Top up", "Send Kyat via KBZPay or WavePay and share the last six digits."],
             ["02", "Choose", "Pick a service, paste your link, and see the exact price before you pay."],
@@ -65,7 +65,7 @@ function Index() {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl justify-between px-5 py-8 text-xs text-muted-foreground">
-          <span className="font-serif text-base text-foreground">Zaria.</span>
+          <span className="font-serif text-base font-bold tracking-[0.18em] text-foreground">ZARIA</span>
           <span>© {new Date().getFullYear()} Zaria · Myanmar</span>
         </div>
       </footer>

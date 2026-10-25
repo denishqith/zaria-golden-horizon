@@ -11,7 +11,7 @@ export function PlatformPills({ value, onChange, options }: { value: Platform; o
           onClick={() => onChange(p)}
           className={cn(
             "shrink-0 rounded-full border px-4 py-1.5 text-sm transition-colors",
-            value === p ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:text-foreground",
+            value === p ? "border-transparent bg-brand-gradient text-primary-foreground shadow-md shadow-primary/25" : "glass text-muted-foreground hover:text-foreground",
           )}
         >
           {p}

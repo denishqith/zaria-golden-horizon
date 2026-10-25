@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatKs, matchesPlatform, PLATFORMS, type Platform } from "@/lib/pricing";
 import { PlatformPills } from "@/components/PlatformPills";
@@ -27,45 +28,65 @@ export function useServices() {
   });
 }
 
+const PAGE = 6;
+
 export function ServiceCatalog() {
   const { data = [], isLoading } = useServices();
   const [platform, setPlatform] = useState<Platform>("All");
   const [q, setQ] = useState("");
-  const rows = useMemo(
-    () =>
-      data
-        .filter((s) => matchesPlatform(`${s.category} ${s.name}`, platform))
-        .filter((s) => !q || `${s.name} ${s.category}`.toLowerCase().includes(q.toLowerCase()))
-        .slice(0, 60),
-    [data, platform, q],
-  );
+  const [shown, setShown] = useState(PAGE);
+
+  const groups = useMemo(() => {
+    const rows = data
+      .filter((s) => matchesPlatform(`${s.category} ${s.name}`, platform))
+      .filter((s) => !q || `${s.name} ${s.category}`.toLowerCase().includes(q.toLowerCase()));
+    const map = new Map<string, any[]>();
+    for (const s of rows) map.set(s.category, [...(map.get(s.category) ?? []), s]);
+    return [...map.entries()];
+  }, [data, platform, q]);
 
   return (
     <div>
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <PlatformPills value={platform} onChange={setPlatform} options={PLATFORMS} />
-        <Input placeholder="Search services" value={q} onChange={(e) => setQ(e.target.value)} className="md:w-64" />
-      </div>
-      <div className="mt-6 overflow-hidden hairline-card bg-background">
-        <div className="hidden grid-cols-[80px_1fr_140px_140px] gap-4 border-b border-border px-5 py-3 eyebrow md:grid">
-          <span>ID</span><span>Service</span><span>Min / Max</span><span className="text-right">Per 1,000</span>
+        <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setShown(PAGE); }} options={PLATFORMS} />
+        <div className="relative md:w-72">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input placeholder="Search services" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} className="glass rounded-full pl-9" />
         </div>
-        {isLoading && <p className="p-6 text-sm text-muted-foreground">Loading services…</p>}
-        {!isLoading && rows.length === 0 && (
-          <p className="p-6 text-sm text-muted-foreground">No services listed yet. Check back soon.</p>
-        )}
-        {rows.map((s) => (
-          <div key={s.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-b border-border px-5 py-4 last:border-0 md:grid-cols-[80px_1fr_140px_140px] md:items-center">
-            <span className="num hidden text-xs text-muted-foreground md:block">#{s.api_service_id}</span>
-            <div>
-              <p className="text-sm">{s.name}</p>
-              <p className="text-xs text-muted-foreground">{s.category}</p>
+      </div>
+
+      {isLoading && <p className="mt-6 text-sm text-muted-foreground">Loading services…</p>}
+      {!isLoading && groups.length === 0 && <p className="glass mt-6 rounded-2xl p-6 text-sm text-muted-foreground">No services found.</p>}
+
+      <div className="mt-6 grid gap-5 md:grid-cols-2">
+        {groups.slice(0, shown).map(([cat, items]) => (
+          <div key={cat} className="hairline-card overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
+              <h3 className="text-base font-semibold">{cat}</h3>
+              <span className="num shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-[11px] text-primary">{items.length}</span>
             </div>
-            <span className="num hidden text-xs text-muted-foreground md:block">{s.min_order.toLocaleString()} – {s.max_order.toLocaleString()}</span>
-            <span className="num text-right text-sm">{formatKs(s.selling_rate)}</span>
+            <ul className="divide-y divide-border/50">
+              {items.slice(0, 5).map((s) => (
+                <li key={s.id} className="flex items-center justify-between gap-4 px-5 py-3 transition-colors hover:bg-secondary/50">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm">{s.name}</p>
+                    <p className="num text-[11px] text-muted-foreground">#{s.api_service_id} · {s.min_order.toLocaleString()}–{s.max_order.toLocaleString()}</p>
+                  </div>
+                  <span className="num shrink-0 text-sm font-medium text-primary">{formatKs(s.selling_rate)}</span>
+                </li>
+              ))}
+              {items.length > 5 && <li className="px-5 py-2.5 text-xs text-muted-foreground">+{items.length - 5} more</li>}
+            </ul>
           </div>
         ))}
       </div>
+      {groups.length > shown && (
+        <div className="mt-6 text-center">
+          <button onClick={() => setShown((n) => n + PAGE)} className="glass rounded-full px-5 py-2 text-sm hover:bg-secondary">
+            Show more categories
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,63 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useProfile, useSession } from "@/hooks/use-auth";
+import { formatKs } from "@/lib/pricing";
+import { NewOrderForm } from "@/components/NewOrderForm";
+
+export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Dashboard — Zaria" },
+      { name: "description", content: "Your Zaria wallet, orders and new order form." },
+      { property: "og:title", content: "Dashboard — Zaria" },
+      { property: "og:description", content: "Your Zaria wallet and orders." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: Dashboard,
+});
+
+function Dashboard() {
+  const { user } = useSession();
+  const { data } = useProfile(user?.id);
+  const { data: stats } = useQuery({
+    queryKey: ["order-stats", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const [all, active] = await Promise.all([
+        supabase.from("orders").select("id", { count: "exact", head: true }).eq("user_id", user!.id),
+        supabase.from("orders").select("id", { count: "exact", head: true }).eq("user_id", user!.id).in("status", ["Pending", "In progress"]),
+      ]);
+      return { total: all.count ?? 0, active: active.count ?? 0 };
+    },
+  });
+  const balance = Number(data?.profile?.balance ?? 0);
+
+  return (
+    <main className="mx-auto max-w-6xl px-5 py-10">
+      <p className="eyebrow">Dashboard</p>
+      <h1 className="mt-2 text-4xl md:text-5xl">Hello, {data?.profile?.full_name?.split(" ")[0] || "friend"}.</h1>
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <Stat label="Wallet balance" value={formatKs(balance)} action={<Link to="/add-funds" className="text-xs text-primary hover:underline">Add funds →</Link>} />
+        <Stat label="Total orders" value={String(stats?.total ?? 0)} />
+        <Stat label="Active orders" value={String(stats?.active ?? 0)} />
+      </div>
+      <section className="mt-12">
+        <h2 className="text-3xl">New order</h2>
+        <div className="mt-6"><NewOrderForm balance={balance} /></div>
+      </section>
+    </main>
+  );
+}
+
+function Stat({ label, value, action }: { label: string; value: string; action?: React.ReactNode }) {
+  return (
+    <div className="hairline-card p-5">
+      <p className="eyebrow">{label}</p>
+      <p className="num mt-3 text-2xl">{value}</p>
+      {action && <div className="mt-2">{action}</div>}
+    </div>
+  );
+}

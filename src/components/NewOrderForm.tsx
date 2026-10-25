@@ -54,18 +54,18 @@ export function NewOrderForm({ balance }: { balance: number }) {
     <form onSubmit={submit} className="space-y-6">
       <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setCategory(""); setServiceId(""); }} options={PLATFORMS} />
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <Label>Category</Label>
           <Select value={category} onValueChange={(v) => { setCategory(v); setServiceId(""); }}>
-            <SelectTrigger><SelectValue placeholder="Choose a category" /></SelectTrigger>
-            <SelectContent>{categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+            <SelectTrigger className="w-full [&>span]:truncate"><SelectValue placeholder="Choose a category" /></SelectTrigger>
+            <SelectContent className="max-w-[calc(100vw-2rem)]">{categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
           </Select>
         </div>
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <Label>Service</Label>
           <Select value={serviceId} onValueChange={setServiceId} disabled={!category}>
-            <SelectTrigger><SelectValue placeholder="Choose a service" /></SelectTrigger>
-            <SelectContent>
+            <SelectTrigger className="w-full [&>span]:truncate"><SelectValue placeholder="Choose a service" /></SelectTrigger>
+            <SelectContent className="max-w-[calc(100vw-2rem)]">
               {inCat.map((s) => (
                 <SelectItem key={s.id} value={s.id}>{s.name} — {formatKs(s.selling_rate)}/1k</SelectItem>
               ))}
@@ -89,11 +89,11 @@ export function NewOrderForm({ balance }: { balance: number }) {
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <Label htmlFor="link">Target link</Label>
           <Input id="link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" required maxLength={500} />
         </div>
-        <div className="space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <Label htmlFor="qty">Quantity</Label>
           <Input id="qty" type="number" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} placeholder={svc ? `${svc.min_order} – ${svc.max_order}` : ""} required />
         </div>

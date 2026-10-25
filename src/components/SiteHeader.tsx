@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 const appLinks = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/new-order", label: "New order" },
+  { to: "/advisor", label: "AI advisor" },
   { to: "/orders", label: "Orders" },
   { to: "/add-funds", label: "Add funds" },
 ] as const;

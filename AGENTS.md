@@ -14,3 +14,4 @@
 - Balances change only via the service-role `adjust_balance` SQL function; why: atomic, never negative, users cannot edit their own balance.
 - Roles live in `user_roles` (checked with `has_role`); the first registered user becomes admin; why: avoid privilege escalation via profile edits.
 - Advisor order links carry validated service IDs and quantities in new-order search parameters; resolve them against the active catalog before initializing the form so recommendations survive navigation and reload without bypassing order validation.
+- Social platform controls and catalog headers share PlatformLogo using Simple Icons paths and semantic platform color tokens; why: keep recognizable marks and selection styling consistent across pages without external image requests.

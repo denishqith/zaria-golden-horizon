@@ -184,3 +184,42 @@ export const receiptUrl = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { url: s.signedUrl };
   });
+
+export const recommendServices = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ goal: z.string().trim().min(5).max(1000) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const all: any[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data: rows, error } = await context.supabase
+        .from("services")
+        .select("id, api_service_id, name, category, selling_rate, min_order, max_order")
+        .eq("is_active", true)
+        .range(from, from + 999);
+      if (error) throw new Error(error.message);
+      all.push(...(rows ?? []));
+      if (!rows || rows.length < 1000) break;
+    }
+    if (!all.length) throw new Error("No services available yet");
+    const { recommendFromCatalog } = await import("@/lib/recommend.server");
+    let out;
+    try {
+      out = await recommendFromCatalog(data.goal, all);
+    } catch (e: any) {
+      const status = e?.statusCode ?? e?.status;
+      if (status === 429) throw new Error("Too many requests. Please try again in a moment.");
+      if (status === 402) throw new Error("AI credits are used up. Please contact the admin.");
+      console.error(e);
+      throw new Error("Could not get recommendations right now.");
+    }
+    const byApi = new Map(all.map((s) => [s.api_service_id, s]));
+    const picks = (out.picks ?? [])
+      .map((p) => {
+        const s = byApi.get(Number(p.id));
+        if (!s) return null;
+        const q = Math.min(Math.max(Number(p.suggested_quantity) || s.min_order, s.min_order), s.max_order);
+        return { service: s, reason: String(p.reason ?? ""), quantity: q };
+      })
+      .filter(Boolean) as { service: any; reason: string; quantity: number }[];
+    return { summary: String(out.summary ?? ""), picks };
+  });

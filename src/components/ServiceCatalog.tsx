@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatKs, matchesPlatform, PLATFORMS, type Platform } from "@/lib/pricing";
 import { PlatformPills } from "@/components/PlatformPills";
 import { Input } from "@/components/ui/input";
+import { PlatformLogo, platformForService } from "@/components/PlatformLogo";
+import { Button } from "@/components/ui/button";
 
 export function useServices() {
   return useQuery({
@@ -47,9 +49,9 @@ export function ServiceCatalog() {
 
   return (
     <div>
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex min-w-0 flex-col gap-5">
         <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setShown(PAGE); }} options={PLATFORMS} />
-        <div className="relative md:w-72">
+        <div className="relative w-full md:max-w-sm md:self-end">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input placeholder="Search services" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} className="glass rounded-full pl-9" />
         </div>
@@ -60,9 +62,10 @@ export function ServiceCatalog() {
 
       <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
         {groups.slice(0, shown).map(([cat, items]) => (
-          <div key={cat} className="hairline-card min-w-0 overflow-hidden">
+          <div key={cat} className="hairline-card min-w-0 overflow-hidden rounded-lg">
             <div className="flex items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
-              <h3 className="min-w-0 truncate text-base font-semibold">{cat}</h3>
+              <PlatformLogo platform={platformForService(cat)} />
+              <h3 title={cat} className="min-w-0 flex-1 break-words text-sm font-semibold leading-relaxed">{cat}</h3>
               <span className="num shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-[11px] text-primary">{items.length}</span>
             </div>
             <ul className="divide-y divide-border/50">
@@ -82,9 +85,9 @@ export function ServiceCatalog() {
       </div>
       {groups.length > shown && (
         <div className="mt-6 text-center">
-          <button onClick={() => setShown((n) => n + PAGE)} className="glass rounded-full px-5 py-2 text-sm hover:bg-secondary">
+          <Button variant="outline" onClick={() => setShown((n) => n + PAGE)}>
             Show more categories
-          </button>
+          </Button>
         </div>
       )}
     </div>

@@ -53,6 +53,7 @@
   --color-chart-5: var(--chart-5);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-platform-ink: var(--platform-ink);
   --font-serif: "Sora", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -68,6 +69,14 @@
 
 :root {
   --radius: 0.875rem;
+  --platform-ink: oklch(0.18 0.015 285);
+  --platform-paper: oklch(0.99 0 0);
+  --platform-facebook: oklch(0.54 0.22 260);
+  --platform-instagram: oklch(0.56 0.23 355);
+  --platform-youtube: oklch(0.55 0.23 27);
+  --platform-telegram: oklch(0.57 0.14 235);
+  --platform-logo-shadow: 0 3px 8px -4px oklch(0.2 0.04 285 / 0.25);
+  --platform-selected-shadow: 0 5px 18px -8px oklch(0.52 0.22 290 / 0.3), inset 0 0 0 1px oklch(0.52 0.22 290 / 0.12);
   --background: oklch(0.975 0.012 295);
   --foreground: oklch(0.2 0.04 285);
   --card: oklch(1 0 0 / 0.55);
@@ -167,3 +176,14 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+
+.platform-logo { box-shadow: var(--platform-logo-shadow); }
+.platform-all { background: var(--secondary); color: var(--primary); }
+.platform-tiktok { background: var(--platform-ink); color: var(--platform-paper); }
+.platform-facebook { background: var(--platform-facebook); color: var(--platform-paper); }
+.platform-instagram { background: var(--platform-instagram); color: var(--platform-paper); }
+.platform-youtube { background: var(--platform-youtube); color: var(--platform-paper); }
+.platform-telegram { background: var(--platform-telegram); color: var(--platform-paper); }
+.platform-choice { transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+.platform-choice-active { box-shadow: var(--platform-selected-shadow); }
+@media (prefers-reduced-motion: reduce) { .platform-choice { transition: none; } }

@@ -49,7 +49,6 @@ export const syncServices = createServerFn({ method: "POST" })
       min_order: Number(s.min ?? 1),
       max_order: Number(s.max ?? 1000000),
       description: s.description ? String(s.description) : s.type ? `Type: ${s.type}` : null,
-      ...(/deleted/i.test(String(s.category ?? "")) ? { is_active: false } : {}),
       updated_at: new Date().toISOString(),
     }));
     const db = await admin();
@@ -57,6 +56,7 @@ export const syncServices = createServerFn({ method: "POST" })
       const { error } = await db.from("services").upsert(rows.slice(i, i + 500), { onConflict: "api_service_id" });
       if (error) throw new Error(error.message);
     }
+    await db.from("services").update({ is_active: false }).ilike("category", "%deleted%");
     return { count: rows.length };
   });
 

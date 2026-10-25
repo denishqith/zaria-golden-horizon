@@ -14,16 +14,207 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      orders: {
+        Row: {
+          api_order_id: string | null
+          created_at: string
+          id: string
+          quantity: number
+          service_id: string | null
+          service_name: string
+          status: string
+          target_link: string
+          total_charge: number
+          user_id: string
+        }
+        Insert: {
+          api_order_id?: string | null
+          created_at?: string
+          id?: string
+          quantity: number
+          service_id?: string | null
+          service_name: string
+          status?: string
+          target_link: string
+          total_charge: number
+          user_id: string
+        }
+        Update: {
+          api_order_id?: string | null
+          created_at?: string
+          id?: string
+          quantity?: number
+          service_id?: string | null
+          service_name?: string
+          status?: string
+          target_link?: string
+          total_charge?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          balance: number
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          balance?: number
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          balance?: number
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      services: {
+        Row: {
+          api_service_id: number
+          category: string
+          description: string | null
+          id: string
+          is_active: boolean
+          max_order: number
+          min_order: number
+          name: string
+          original_rate: number
+          selling_rate: number
+          updated_at: string
+        }
+        Insert: {
+          api_service_id: number
+          category?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          max_order?: number
+          min_order?: number
+          name: string
+          original_rate?: number
+          selling_rate?: number
+          updated_at?: string
+        }
+        Update: {
+          api_service_id?: number
+          category?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          max_order?: number
+          min_order?: number
+          name?: string
+          original_rate?: number
+          selling_rate?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      topups: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          payment_method: string
+          screenshot_url: string | null
+          status: string
+          transaction_last_6_digits: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          payment_method: string
+          screenshot_url?: string | null
+          status?: string
+          transaction_last_6_digits: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          payment_method?: string
+          screenshot_url?: string | null
+          status?: string
+          transaction_last_6_digits?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "topups_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      adjust_balance: {
+        Args: { _delta: number; _user: string }
+        Returns: number
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +341,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

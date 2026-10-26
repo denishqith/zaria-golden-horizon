@@ -1,3 +1,3 @@
-- [x] Reproduce AI advisor recommendation-to-order issue with the user's account.
-- [x] Carry recommended service and quantity into the order form.
-- [x] Verify the corrected signed-in flow and regression tests without placing a paid order.
+- [ ] Expand /admin dashboard, top-ups, orders, services and users without changing existing design.
+- [ ] Secure admin actions, atomic wallet credits and adjustments with notes, and preserve edited service prices.
+- [ ] Verify admin access, management flows, payment copy and regression tests.

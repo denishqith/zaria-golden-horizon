@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { buildDescription, normalizeStatus, orderCharge, sellingRate } from "@/lib/pricing";
+import { serviceInput, walletInput, orderStatusInput } from "@/lib/admin-validation";
 
 async function smm(params: Record<string, string | number>) {
   const url = process.env["SMM_API_URL"] || "https://socialboostmm.com/api/v2";
@@ -52,8 +53,16 @@ export const syncServices = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     }));
     const db = await admin();
-    for (let i = 0; i < rows.length; i += 500) {
-      const { error } = await db.from("services").upsert(rows.slice(i, i + 500), { onConflict: "api_service_id" });
+    const protectedIds = new Set<number>();
+    for (let from = 0; ; from += 1000) {
+      const { data: existing, error } = await db.from("services").select("api_service_id").eq("admin_customized", true).range(from, from + 999);
+      if (error) throw new Error(error.message);
+      for (const s of existing ?? []) protectedIds.add(s.api_service_id);
+      if (!existing || existing.length < 1000) break;
+    }
+    const imported = rows.filter(s => !protectedIds.has(s.api_service_id));
+    for (let i = 0; i < imported.length; i += 500) {
+      const { error } = await db.from("services").upsert(imported.slice(i, i + 500), { onConflict: "api_service_id" });
       if (error) throw new Error(error.message);
     }
     await db.from("services").update({ is_active: false }).ilike("category", "%deleted%");
@@ -77,6 +86,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     const db = await admin();
     const { data: svc, error } = await db.from("services").select("*").eq("id", data.serviceId).eq("is_active", true).maybeSingle();
     if (error || !svc) throw new Error("Service not available");
+    if (svc.deleted_at) throw new Error("Service not available");
     if (data.quantity < svc.min_order || data.quantity > svc.max_order)
       throw new Error(`Quantity must be between ${svc.min_order} and ${svc.max_order}`);
     const charge = orderCharge(data.quantity, svc.selling_rate);
@@ -84,9 +94,13 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (debitErr) throw new Error("Insufficient balance. Please add funds.");
     let apiOrderId: string;
     try {
+      if (svc.api_service_id < 0) {
+        apiOrderId = "";
+      } else {
       const res = await smm({ action: "add", service: svc.api_service_id, link: data.link, quantity: data.quantity });
       if (!res.order) throw new Error("Provider did not return an order ID");
       apiOrderId = String(res.order);
+      }
     } catch (e) {
       await db.rpc("adjust_balance", { _user: context.userId, _delta: charge });
       throw e;
@@ -95,7 +109,7 @@ export const placeOrder = createServerFn({ method: "POST" })
       .from("orders")
       .insert({
         user_id: context.userId,
-        api_order_id: apiOrderId,
+        api_order_id: apiOrderId || null,
         service_id: svc.id,
         service_name: svc.name,
         target_link: data.link,
@@ -122,8 +136,9 @@ export const refreshOrders = createServerFn({ method: "POST" })
     const db = await admin();
     let updated = 0;
     for (const o of orders ?? []) {
+      if (!o.api_order_id) continue;
       try {
-        const res = await smm({ action: "status", order: o.api_order_id! });
+        const res = await smm({ action: "status", order: o.api_order_id });
         const status = normalizeStatus(res.status);
         if (status !== o.status) {
           await db.from("orders").update({ status }).eq("id", o.id);
@@ -142,26 +157,18 @@ export const reviewTopup = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const db = await admin();
-    const { data: t, error } = await db
-      .from("topups")
-      .update({ status: data.approve ? "Approved" : "Rejected" })
-      .eq("id", data.id)
-      .eq("status", "Pending")
-      .select()
-      .maybeSingle();
+    const { error } = await db.rpc("admin_review_topup", { _id: data.id, _approve: data.approve, _admin: context.userId });
     if (error) throw new Error(error.message);
-    if (!t) throw new Error("Top-up already reviewed");
-    if (data.approve) await db.rpc("adjust_balance", { _user: t.user_id, _delta: Number(t.amount) });
     return { ok: true };
   });
 
 export const adjustUserBalance = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ userId: z.string().uuid(), delta: z.number().finite() }).parse(d))
+  .inputValidator((d: unknown) => walletInput.parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const db = await admin();
-    const { data: nb, error } = await db.rpc("adjust_balance", { _user: data.userId, _delta: data.delta });
+    const { data: nb, error } = await db.rpc("admin_adjust_wallet", { _user: data.userId, _delta: data.delta, _admin: context.userId, _note: data.note });
     if (error) throw new Error(error.message);
     return { balance: nb };
   });
@@ -172,7 +179,7 @@ export const toggleService = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const db = await admin();
-    const { error } = await db.from("services").update({ is_active: data.active }).eq("id", data.id);
+    const { error } = await db.from("services").update({ is_active: data.active, admin_customized: true }).eq("id", data.id).is("deleted_at", null);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -184,6 +191,45 @@ export const receiptUrl = createServerFn({ method: "POST" })
     const { data: s, error } = await context.supabase.storage.from("receipts").createSignedUrl(data.path, 600);
     if (error) throw new Error(error.message);
     return { url: s.signedUrl };
+  });
+
+export const adminDashboard = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await assertAdmin(context.supabase, context.userId);
+  const db = await admin();
+  const { data, error } = await db.rpc("admin_dashboard");
+  if (error) throw new Error(error.message);
+  return data as { revenue: number; pendingTopups: number; orders: number; activeServices: number };
+});
+
+export const updateOrderStatus = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => orderStatusInput.parse(d)).handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const db = await admin();
+    const { data: row, error } = await db.from("orders").update({ status: data.status }).eq("id", data.id).select("id").single();
+    if (error || !row) throw new Error(error?.message ?? "Order not found");
+    return { ok: true };
+  });
+
+export const saveService = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => serviceInput.parse(d)).handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const db = await admin();
+    const { id, platform, ...fields } = data;
+    const category = fields.category.toLowerCase().startsWith(platform.toLowerCase()) ? fields.category : `${platform} | ${fields.category}`;
+    const row = { ...fields, category, admin_customized: true, updated_at: new Date().toISOString() };
+    const result = id ? await db.from("services").update(row).eq("id", id).is("deleted_at", null).select("id").single()
+      : await db.from("services").insert(row).select("id").single();
+    if (result.error) throw new Error(result.error.message);
+    return result.data;
+  });
+
+export const deleteService = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d)).handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const db = await admin();
+    const { error } = await db.from("services").update({ deleted_at: new Date().toISOString(), is_active: false, admin_customized: true }).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });
 
 export const recommendServices = createServerFn({ method: "POST" })

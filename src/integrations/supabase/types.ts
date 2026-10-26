@@ -97,8 +97,10 @@ export type Database = {
       }
       services: {
         Row: {
+          admin_customized: boolean
           api_service_id: number
           category: string
+          deleted_at: string | null
           description: string | null
           id: string
           is_active: boolean
@@ -110,8 +112,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          api_service_id: number
+          admin_customized?: boolean
+          api_service_id?: number
           category?: string
+          deleted_at?: string | null
           description?: string | null
           id?: string
           is_active?: boolean
@@ -123,8 +127,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          admin_customized?: boolean
           api_service_id?: number
           category?: string
+          deleted_at?: string | null
           description?: string | null
           id?: string
           is_active?: boolean
@@ -196,6 +202,54 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_adjustments: {
+        Row: {
+          admin_id: string
+          amount: number
+          balance_after: number
+          created_at: string
+          id: string
+          note: string
+          topup_id: string | null
+          user_id: string
+        }
+        Insert: {
+          admin_id: string
+          amount: number
+          balance_after: number
+          created_at?: string
+          id?: string
+          note?: string
+          topup_id?: string | null
+          user_id: string
+        }
+        Update: {
+          admin_id?: string
+          amount?: number
+          balance_after?: number
+          created_at?: string
+          id?: string
+          note?: string
+          topup_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_adjustments_topup_id_fkey"
+            columns: ["topup_id"]
+            isOneToOne: false
+            referencedRelation: "topups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_adjustments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -203,6 +257,15 @@ export type Database = {
     Functions: {
       adjust_balance: {
         Args: { _delta: number; _user: string }
+        Returns: number
+      }
+      admin_adjust_wallet: {
+        Args: { _admin: string; _delta: number; _note?: string; _user: string }
+        Returns: number
+      }
+      admin_dashboard: { Args: never; Returns: Json }
+      admin_review_topup: {
+        Args: { _admin: string; _approve: boolean; _id: string }
         Returns: number
       }
       has_role: {

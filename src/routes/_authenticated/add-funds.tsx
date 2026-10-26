@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PAYMENT_METHODS } from "@/lib/payment-methods";
 
 export const Route = createFileRoute("/_authenticated/add-funds")({
   head: () => ({
@@ -23,12 +24,6 @@ export const Route = createFileRoute("/_authenticated/add-funds")({
   }),
   component: AddFunds,
 });
-
-// Placeholder payment details — replace with the real accounts.
-const METHODS = [
-  { id: "KBZPay", name: "KBZPay", account: "09 XXX XXX XXX", holder: "Zaria" },
-  { id: "WavePay", name: "WavePay", account: "09 XXX XXX XXX", holder: "Zaria" },
-] as const;
 
 function AddFunds() {
   const { user } = useSession();
@@ -83,7 +78,7 @@ function AddFunds() {
       <p className="eyebrow">Wallet</p>
       <h1 className="mt-2 text-4xl md:text-5xl">Add funds</h1>
       <div className="mt-8 grid gap-4 md:grid-cols-2">
-        {METHODS.map((m) => (
+        {PAYMENT_METHODS.map((m) => (
           <button key={m.id} type="button" onClick={() => setMethod(m.id)}
             className={`hairline-card p-5 text-left transition-colors ${method === m.id ? "border-primary ring-1 ring-primary" : ""}`}>
             <p className="eyebrow">Pay with</p>

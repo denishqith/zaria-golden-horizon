@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Wallet payment destinations live in a shared payment-methods configuration; why: the displayed accounts can be verified without loading an authenticated page.
 - All upstream SMM provider calls and wallet balance changes go through server functions in src/lib/smm.functions.ts; why: keep the API key server-side and balances tamper-proof.
 - Balances change only via the service-role `adjust_balance` SQL function; why: atomic, never negative, users cannot edit their own balance.
 - Roles live in `user_roles` (checked with `has_role`); the first registered user becomes admin; why: avoid privilege escalation via profile edits.

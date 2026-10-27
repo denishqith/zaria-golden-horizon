@@ -1,3 +1,4 @@
 - [x] Expand /admin dashboard, top-ups, orders, services and users without changing existing design.
 - [x] Secure admin actions, atomic wallet credits and adjustments with notes, and preserve edited service prices.
-- [ ] Verify signed-in admin flows (approve top-up, change order status) — blocked: needs admin sign-in approval in preview.
+- [x] Verify top-up approve flow credits wallet exactly once (tested at database level with a disposable top-up; cleaned up).
+- [ ] Browser-level admin UI test (sign in as admin, click Approve) — blocked: admin sign-in approval declined twice; user can sign in themselves in the preview.

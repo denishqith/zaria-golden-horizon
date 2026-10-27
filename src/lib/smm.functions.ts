@@ -214,9 +214,15 @@ export const saveService = createServerFn({ method: "POST" }).middleware([requir
   .inputValidator((d: unknown) => serviceInput.parse(d)).handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const db = await admin();
-    const { id, platform, ...fields } = data;
+    const { id, platform, api_service_id, ...fields } = data;
     const category = fields.category.toLowerCase().startsWith(platform.toLowerCase()) ? fields.category : `${platform} | ${fields.category}`;
-    const row = { ...fields, category, admin_customized: true, updated_at: new Date().toISOString() };
+    const row = {
+      ...fields,
+      category,
+      admin_customized: true,
+      updated_at: new Date().toISOString(),
+      ...(api_service_id !== undefined ? { api_service_id } : {}),
+    };
     const result = id ? await db.from("services").update(row).eq("id", id).is("deleted_at", null).select("id").single()
       : await db.from("services").insert(row).select("id").single();
     if (result.error) throw new Error(result.error.message);

@@ -83,7 +83,28 @@ function AddFunds() {
             className={`hairline-card p-5 text-left transition-colors ${method === m.id ? "border-primary ring-1 ring-primary" : ""}`}>
             <p className="eyebrow">Pay with</p>
             <p className="mt-2 font-serif text-3xl">{m.name}</p>
-            <p className="num mt-3 text-sm">{m.account}</p>
+            <div className="mt-3 flex items-center gap-2">
+              <p className="num text-sm">{m.account}</p>
+              <span
+                role="button"
+                tabIndex={0}
+                aria-label={`Copy ${m.name} account number`}
+                title="Copy account number"
+                className="inline-flex cursor-pointer items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
+                onClick={async (e) => {
+                  e.stopPropagation();
+                  try {
+                    await navigator.clipboard.writeText(m.account);
+                    toast.success(`${m.name} number copied`);
+                  } catch {
+                    toast.error("Could not copy");
+                  }
+                }}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); navigator.clipboard.writeText(m.account).then(() => toast.success(`${m.name} number copied`)).catch(() => toast.error("Could not copy")); } }}
+              >
+                <Copy className="size-4" />
+              </span>
+            </div>
             <p className="text-xs text-muted-foreground">Account name: {m.holder}</p>
           </button>
         ))}

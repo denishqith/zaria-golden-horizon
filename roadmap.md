@@ -1,3 +1,3 @@
-- [ ] Expand /admin dashboard, top-ups, orders, services and users without changing existing design.
-- [ ] Secure admin actions, atomic wallet credits and adjustments with notes, and preserve edited service prices.
-- [ ] Verify admin access, management flows, payment copy and regression tests.
+- [x] Expand /admin dashboard, top-ups, orders, services and users without changing existing design.
+- [x] Secure admin actions, atomic wallet credits and adjustments with notes, and preserve edited service prices.
+- [ ] Verify signed-in admin flows (approve top-up, change order status) — blocked: needs admin sign-in approval in preview.

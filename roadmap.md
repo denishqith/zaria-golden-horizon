@@ -2,3 +2,9 @@
 - [x] Secure admin actions, atomic wallet credits and adjustments with notes, and preserve edited service prices.
 - [x] Verify top-up approve flow credits wallet exactly once (tested at database level with a disposable top-up; cleaned up).
 - [ ] Browser-level admin UI test (sign in as admin, click Approve) — blocked: admin sign-in approval declined twice; user can sign in themselves in the preview.
+- [ ] Upgrade the existing admin into the uploaded ZARIA Control Center: secure explicit admin authorization and isolated navigation.
+- [ ] Extend deposit review, wallet ledger, audit history, refunds, suspension, and idempotent financial operations.
+- [ ] Add service/category administration, bulk price preview and confirmation, and order details/history.
+- [ ] Add persisted payment settings and independently configurable website/admin settings with draft, preview, and publish.
+- [ ] Add real-data overview, reports, CSV exports, notifications, and optional securely configured Telegram integration.
+- [ ] Verify authorization, customer isolation, financial race conditions, CRUD, and mobile/desktop layouts end to end.

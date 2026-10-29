@@ -1,4 +1,5 @@
 - [x] Expand /admin dashboard, top-ups, orders, services and users without changing existing design.
+- [x] Fix Control room card, tab, and service-control overflow without changing the customer design; preview compiles and routing test passes. Signed-in visual check awaits admin access.
 - [x] Secure admin actions, atomic wallet credits and adjustments with notes, and preserve edited service prices.
 - [x] Verify top-up approve flow credits wallet exactly once (tested at database level with a disposable top-up; cleaned up).
 - [ ] Browser-level admin UI test (sign in as admin, click Approve) — blocked: admin sign-in approval declined twice; user can sign in themselves in the preview.

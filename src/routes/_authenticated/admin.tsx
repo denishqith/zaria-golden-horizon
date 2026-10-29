@@ -68,38 +68,38 @@ function Admin() {
   ];
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-10">
+    <main className="mx-auto w-full min-w-0 max-w-6xl px-5 py-10">
       <p className="eyebrow">Admin</p>
       <h1 className="mt-2 text-4xl md:text-5xl">Control room</h1>
 
       <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="hairline-card p-5">
-            <p className="eyebrow">{s.label}</p>
-            <p className="num mt-3 text-2xl">{dash.error ? "Unavailable" : s.value}</p>
+          <div key={s.label} className="hairline-card min-w-0 p-4 sm:p-5">
+            <p className="eyebrow min-h-8 break-words sm:min-h-0">{s.label}</p>
+            <p className="num mt-3 break-words text-xl sm:text-2xl">{dash.error ? "Unavailable" : s.value}</p>
           </div>
         ))}
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <div className="hairline-card p-5">
+        <div className="hairline-card min-w-0 p-5">
           <p className="eyebrow">Provider balance · SocialBoostMm</p>
-          <p className="num mt-3 text-2xl">
+           <p className="num mt-3 break-words text-2xl">
             {bal.isLoading ? "…" : bal.error ? "Unavailable" : `${bal.data?.balance} ${bal.data?.currency}`}
           </p>
         </div>
-        <div className="hairline-card flex flex-col justify-between gap-3 p-5">
+        <div className="hairline-card flex min-w-0 flex-col justify-between gap-3 p-5">
           <p className="eyebrow">Catalogue</p>
-          <Button onClick={doSync} disabled={syncing}>{syncing ? "Syncing…" : "Sync services from SocialBoostMm (+50% markup)"}</Button>
+          <Button className="h-auto min-h-10 w-full whitespace-normal px-3 py-2 text-center" onClick={doSync} disabled={syncing}>{syncing ? "Syncing…" : "Sync services from SocialBoostMm (+50% markup)"}</Button>
         </div>
       </div>
 
-      <Tabs defaultValue="topups" className="mt-10">
-        <TabsList className="w-full justify-start overflow-x-auto">
-          <TabsTrigger value="topups">Top-ups</TabsTrigger>
-          <TabsTrigger value="orders">Orders</TabsTrigger>
-          <TabsTrigger value="users">Users</TabsTrigger>
-          <TabsTrigger value="services">Services</TabsTrigger>
+      <Tabs defaultValue="topups" className="mt-10 min-w-0">
+        <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4">
+          <TabsTrigger className="min-h-10 min-w-0" value="topups">Top-ups</TabsTrigger>
+          <TabsTrigger className="min-h-10 min-w-0" value="orders">Orders</TabsTrigger>
+          <TabsTrigger className="min-h-10 min-w-0" value="users">Users</TabsTrigger>
+          <TabsTrigger className="min-h-10 min-w-0" value="services">Services</TabsTrigger>
         </TabsList>
         <TabsContent value="topups"><Topups /></TabsContent>
         <TabsContent value="orders"><AllOrders /></TabsContent>
@@ -141,9 +141,9 @@ function Topups() {
       {data.map((t) => (
         <div key={t.id} className="hairline-card flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="min-w-0">
-            <p className="num text-sm">{formatKs(t.amount)} · {t.payment_method} · ••{t.transaction_last_6_digits}</p>
+            <p className="num break-words text-sm">{formatKs(t.amount)} · {t.payment_method} · ••{t.transaction_last_6_digits}</p>
             <p className="break-all text-xs text-muted-foreground">{users.find((u) => u.id === t.user_id)?.email} · {new Date(t.created_at).toLocaleString()}</p>
-            {t.screenshot_url && <button onClick={() => open(t.screenshot_url!)} className="text-xs text-primary hover:underline">View receipt</button>}
+            {t.screenshot_url && <Button variant="link" onClick={() => { if (t.screenshot_url) void open(t.screenshot_url); }} className="h-auto p-0 text-xs">View receipt</Button>}
           </div>
           {t.status === "Pending" ? (
             <div className="flex gap-2">
@@ -198,8 +198,8 @@ function AllOrders() {
       {data.length === 0 && <p className="text-sm text-muted-foreground">No orders yet.</p>}
       {data.map((o) => (
         <div key={o.id} className="hairline-card flex flex-wrap items-center justify-between gap-3 p-4">
-          <div className="min-w-0 flex-1">
-            <p className="break-words text-sm">{o.service_name}</p>
+          <div className="min-w-0 basis-full sm:flex-1 sm:basis-auto">
+            <p className="text-sm [overflow-wrap:anywhere]">{o.service_name}</p>
             <p className="num break-all text-xs text-muted-foreground">#{o.api_order_id ?? "manual"} · {users.find((u) => u.id === o.user_id)?.email} · {o.quantity.toLocaleString()} · {formatKs(o.total_charge)}</p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">

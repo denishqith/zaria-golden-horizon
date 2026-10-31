@@ -1,4 +1,5 @@
 - [x] Expand /admin dashboard, top-ups, orders, services and users without changing existing design.
+- [ ] Reconcile actual SocialBoostMM service names and rates by provider ID, preserving the existing markup and historical orders; verify the customer catalog.
 - [x] Refresh all 416 non-deleted SocialBoostMM services without changing the URL; import 183 supplied descriptions and 198 supplied average times, retain API specifications when descriptions are absent; KPay holder is Daw san san win. Catalog and payment tests pass.
 - [x] Fix Control room card, tab, and service-control overflow without changing the customer design; preview compiles and routing test passes. Signed-in visual check awaits admin access.
 - [x] Secure admin actions, atomic wallet credits and adjustments with notes, and preserve edited service prices.

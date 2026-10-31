@@ -99,6 +99,7 @@ export type Database = {
         Row: {
           admin_customized: boolean
           api_service_id: number
+          average_time: string | null
           category: string
           deleted_at: string | null
           description: string | null
@@ -114,6 +115,7 @@ export type Database = {
         Insert: {
           admin_customized?: boolean
           api_service_id?: number
+          average_time?: string | null
           category?: string
           deleted_at?: string | null
           description?: string | null
@@ -129,6 +131,7 @@ export type Database = {
         Update: {
           admin_customized?: boolean
           api_service_id?: number
+          average_time?: string | null
           category?: string
           deleted_at?: string | null
           description?: string | null

@@ -12,6 +12,7 @@
 ## Architecture rules
 - Wallet payment destinations live in a shared payment-methods configuration; why: the displayed accounts can be verified without loading an authenticated page.
 - All upstream SMM provider calls and wallet balance changes go through server functions in src/lib/smm.functions.ts; why: keep the API key server-side and balances tamper-proof.
+- Provider catalog normalization is client-safe, while public-page detail retrieval is isolated in a server-only helper called by catalog sync; why: match descriptions and completion estimates by provider ID without shipping parsing or credentials to the browser.
 - Balances change only via the service-role `adjust_balance` SQL function; why: atomic, never negative, users cannot edit their own balance.
 - Roles live in `user_roles` (checked with `has_role`); the first registered user becomes admin; why: avoid privilege escalation via profile edits.
 - Advisor order links carry validated service IDs and quantities in new-order search parameters; resolve them against the active catalog before initializing the form so recommendations survive navigation and reload without bypassing order validation.

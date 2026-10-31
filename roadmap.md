@@ -1,4 +1,5 @@
 - [x] Expand /admin dashboard, top-ups, orders, services and users without changing existing design.
+- [ ] Refresh all non-deleted SocialBoostMM services without changing the URL; use genuine descriptions/average times where supplied and update KPay holder to Daw san san win.
 - [x] Fix Control room card, tab, and service-control overflow without changing the customer design; preview compiles and routing test passes. Signed-in visual check awaits admin access.
 - [x] Secure admin actions, atomic wallet credits and adjustments with notes, and preserve edited service prices.
 - [x] Verify top-up approve flow credits wallet exactly once (tested at database level with a disposable top-up; cleaned up).

@@ -35,9 +35,9 @@ export async function fetchProviderDetails(ids: number[]) {
         });
         if (!res.ok) throw new Error("Description unavailable");
         const data: unknown = await res.json();
-        if (!data || typeof data !== "object" || !("description" in data) || typeof data.description !== "string") throw new Error("Description unavailable");
+        if (!data || typeof data !== "object" || !("description" in data) || (data.description !== null && typeof data.description !== "string")) throw new Error("Description unavailable");
         const current = details.get(id) ?? { description: null, average_time: null };
-        details.set(id, { ...current, description: plainText(data.description) || null });
+        details.set(id, { ...current, description: typeof data.description === "string" ? plainText(data.description) || null : null });
       } catch {
         unavailableDescriptions++;
       }

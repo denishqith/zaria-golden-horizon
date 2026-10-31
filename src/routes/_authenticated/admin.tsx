@@ -50,6 +50,7 @@ function Admin() {
     try {
       const r = await sync();
       toast.success(`Synced ${r.count} services with +50% markup`);
+      if (r.unavailableDescriptions) toast.warning(`Provider descriptions could not be retrieved for ${r.unavailableDescriptions} services.`);
       qc.invalidateQueries({ queryKey: ["services"] });
       qc.invalidateQueries({ queryKey: ["admin-services"] });
       qc.invalidateQueries({ queryKey: ["admin-dashboard"] });

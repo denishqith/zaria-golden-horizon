@@ -18,6 +18,7 @@ export function useServices() {
           .from("services")
           .select("*")
           .eq("is_active", true)
+           .is("deleted_at", null)
           .order("category")
           .order("selling_rate")
           .range(from, from + 999);
@@ -37,6 +38,8 @@ export function ServiceCatalog() {
   const [platform, setPlatform] = useState<Platform>("All");
   const [q, setQ] = useState("");
   const [shown, setShown] = useState(PAGE);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [detailId, setDetailId] = useState<string | null>(null);
 
   const groups = useMemo(() => {
     const rows = data
@@ -69,16 +72,18 @@ export function ServiceCatalog() {
               <span className="num shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-[11px] text-primary">{items.length}</span>
             </div>
             <ul className="divide-y divide-border/50">
-              {items.slice(0, 5).map((s) => (
+              {(expanded[cat] ? items : items.slice(0, 5)).map((s) => (
                 <li key={s.id} className="flex items-center justify-between gap-4 px-5 py-3 transition-colors hover:bg-secondary/50">
                   <div className="min-w-0">
-                    <p className="truncate text-sm">{s.name}</p>
+                    <Button variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-left text-sm text-foreground" onClick={() => setDetailId(detailId === s.id ? null : s.id)}>{s.name}</Button>
                     <p className="num text-[11px] text-muted-foreground">#{s.api_service_id} · {s.min_order.toLocaleString()}–{s.max_order.toLocaleString()}</p>
+                    {s.average_time && <p className="mt-1 text-xs text-muted-foreground">Average time: {s.average_time}</p>}
+                    {detailId === s.id && <p className="mt-2 whitespace-pre-line text-xs text-muted-foreground [overflow-wrap:anywhere]">{s.description || "No description provided."}</p>}
                   </div>
                   <span className="num shrink-0 text-sm font-medium text-primary">{formatKs(s.selling_rate)}</span>
                 </li>
               ))}
-              {items.length > 5 && <li className="px-5 py-2.5 text-xs text-muted-foreground">+{items.length - 5} more</li>}
+              {items.length > 5 && <li className="px-5 py-2.5"><Button variant="link" className="h-auto p-0 text-xs" onClick={() => setExpanded(v => ({ ...v, [cat]: !v[cat] }))}>{expanded[cat] ? "Show fewer" : `+${items.length - 5} more`}</Button></li>}
             </ul>
           </div>
         ))}

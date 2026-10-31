@@ -14,6 +14,7 @@ export type OrderService = {
   min_order: number;
   max_order: number;
   description?: string | null;
+  average_time?: string | null;
 };
 
 export function resolveOrderSelection(services: OrderService[], serviceId?: string, quantity?: number) {

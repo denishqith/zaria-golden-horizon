@@ -4,3 +4,7 @@ import { PAYMENT_METHODS } from "@/lib/payment-methods";
 it("uses the provided KPay number for wallet top-ups", () => {
   expect(PAYMENT_METHODS.find((method) => method.id === "KBZPay")?.account).toBe("09402728621");
 });
+
+it("uses the provided KPay account holder", () => {
+  expect(PAYMENT_METHODS.find((method) => method.id === "KBZPay")?.holder).toBe("Daw san san win");
+});

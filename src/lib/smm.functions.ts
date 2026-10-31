@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { buildDescription, normalizeStatus, orderCharge, sellingRate } from "@/lib/pricing";
+import { normalizeStatus, orderCharge } from "@/lib/pricing";
+import { isDeletedProviderService, providerServiceRow, type ProviderService } from "@/lib/provider-catalog";
 import { serviceInput, walletInput, orderStatusInput } from "@/lib/admin-validation";
 
 async function smm(params: Record<string, string | number>) {
@@ -41,17 +42,13 @@ export const syncServices = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const list = await smm({ action: "services" });
     if (!Array.isArray(list)) throw new Error("Unexpected services response");
-    const rows = list.map((s: any) => ({
-      api_service_id: Number(s.service),
-      name: String(s.name ?? "Service"),
-      category: String(s.category ?? "Other"),
-      original_rate: Number(s.rate ?? 0),
-      selling_rate: sellingRate(s.rate ?? 0),
-      min_order: Number(s.min ?? 1),
-      max_order: Number(s.max ?? 1000000),
-      description: buildDescription(s),
-      updated_at: new Date().toISOString(),
-    }));
+    const active = (list as ProviderService[]).filter(s => !isDeletedProviderService(s));
+    const { fetchProviderDetails } = await import("@/lib/provider-details.server");
+    const { details, unavailableDescriptions } = await fetchProviderDetails(active.map(s => Number(s.service)));
+    const rows = active.map(s => {
+      const detail = details.get(Number(s.service));
+      return providerServiceRow({ ...s, description: detail?.description ?? s.description, average_time: detail?.average_time ?? s.average_time }, new Date().toISOString());
+    });
     const db = await admin();
     const protectedIds = new Set<number>();
     for (let from = 0; ; from += 1000) {
@@ -65,8 +62,17 @@ export const syncServices = createServerFn({ method: "POST" })
       const { error } = await db.from("services").upsert(imported.slice(i, i + 500), { onConflict: "api_service_id" });
       if (error) throw new Error(error.message);
     }
-    await db.from("services").update({ is_active: false }).ilike("category", "%deleted%");
-    return { count: rows.length };
+    // Refresh provider metadata without overwriting administrator prices or activation choices.
+    for (const row of rows.filter(s => protectedIds.has(s.api_service_id))) {
+      const { error } = await db.from("services").update({ description: row.description, average_time: row.average_time, updated_at: row.updated_at }).eq("api_service_id", row.api_service_id);
+      if (error) throw new Error(error.message);
+    }
+    const deletedIds = list.filter(isDeletedProviderService).map(s => Number(s.service));
+    for (let i = 0; i < deletedIds.length; i += 500) {
+      const { error } = await db.from("services").update({ is_active: false }).in("api_service_id", deletedIds.slice(i, i + 500));
+      if (error) throw new Error(error.message);
+    }
+    return { count: rows.length, unavailableDescriptions };
   });
 
 export const providerBalance = createServerFn({ method: "POST" })

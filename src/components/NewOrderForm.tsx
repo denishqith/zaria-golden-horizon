@@ -99,7 +99,7 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
             <span>Min {svc.min_order.toLocaleString()}</span>
             <span>Max {svc.max_order.toLocaleString()}</span>
             <span>Rate {formatKs(svc.selling_rate)} / 1,000</span>
-            <span>Speed: usually starts within 0–6 hours</span>
+            <span>Average time: {svc.average_time || "Not provided"}</span>
           </div>
         </div>
       )}

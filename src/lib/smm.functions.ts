@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeStatus, orderCharge } from "@/lib/pricing";
-import { isDeletedProviderService, providerServiceRow, type ProviderService } from "@/lib/provider-catalog";
+import { isDeletedProviderService, isPurchasableService, providerServiceRow, type ProviderService } from "@/lib/provider-catalog";
 import { serviceInput, walletInput, orderStatusInput } from "@/lib/admin-validation";
 
 async function smm(params: Record<string, string | number>) {
@@ -92,7 +92,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     const db = await admin();
     const { data: svc, error } = await db.from("services").select("*").eq("id", data.serviceId).eq("is_active", true).maybeSingle();
     if (error || !svc) throw new Error("Service not available");
-    if (svc.deleted_at) throw new Error("Service not available");
+    if (!isPurchasableService(svc)) throw new Error("Service not available");
     if (data.quantity < svc.min_order || data.quantity > svc.max_order)
       throw new Error(`Quantity must be between ${svc.min_order} and ${svc.max_order}`);
     const charge = orderCharge(data.quantity, svc.selling_rate);

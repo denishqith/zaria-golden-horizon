@@ -13,7 +13,7 @@ import { orderSelectionSearchSchema } from "@/lib/order-selection";
 import { authDestination } from "@/lib/auth-destination";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>) => ({
+  validateSearch: (s: Record<string, unknown>): { mode?: "signup" | undefined; redirect?: "new-order" | undefined; serviceId?: string | undefined; quantity?: number | undefined } => ({
     mode: s["mode"] === "signup" ? "signup" as const : undefined,
     redirect: s["redirect"] === "new-order" ? "new-order" as const : undefined,
     ...orderSelectionSearchSchema.parse(s),

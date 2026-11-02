@@ -21,6 +21,10 @@ export function isDeletedProviderService(service: Pick<ProviderService, "name" |
   return /deleted/i.test(`${service.category ?? ""} ${service.name ?? ""}`);
 }
 
+export function isPurchasableService(service: { name?: string; category?: string; is_active?: boolean; deleted_at?: string | null }) {
+  return service.is_active === true && !service.deleted_at && !isDeletedProviderService(service);
+}
+
 export function providerServiceRow(service: ProviderService, updatedAt: string) {
   const time = service.average_time ?? service.avg_time;
   return {
@@ -33,7 +37,7 @@ export function providerServiceRow(service: ProviderService, updatedAt: string) 
     max_order: Number(service.max ?? 1000000),
     description: buildDescription(service),
     average_time: typeof time === "string" && time.trim() ? time.trim() : null,
-    is_active: true,
+    is_active: !isDeletedProviderService(service),
     updated_at: updatedAt,
   };
 }

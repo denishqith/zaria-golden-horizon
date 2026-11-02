@@ -3,6 +3,8 @@ import { ArrowRight } from "lucide-react";
 import logo from "@/assets/zaria-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { ServiceCatalog } from "@/components/ServiceCatalog";
+import { useSession } from "@/hooks/use-auth";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,6 +21,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { user, ready } = useSession();
   return (
     <main>
       <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.1fr_1fr] md:items-center md:pt-20">
@@ -31,10 +34,15 @@ function Index() {
             Zaria helps creators and brands across Myanmar grow on TikTok, Facebook, Instagram, YouTube and Telegram — with honest prices in Kyat and top-ups through KBZPay or WavePay.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
+            {!ready ? <Skeleton className="h-12 w-64" /> : user ? <>
+              <Button asChild size="lg"><Link to="/dashboard">Dashboard <ArrowRight /></Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/new-order">New order</Link></Button>
+            </> : <>
             <Button asChild size="lg">
               <Link to="/auth" search={{ mode: "signup" }}>Get started <ArrowRight /></Link>
             </Button>
             <Button asChild size="lg" variant="outline"><Link to="/auth">Sign in</Link></Button>
+            </>}
           </div>
         </div>
         <div className="glass rounded-3xl p-4"><img src={logo.url} alt="Zaria — Social Media Services" width={1254} height={1254} className="aspect-square w-full rounded-2xl object-cover" /></div>

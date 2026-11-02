@@ -14,6 +14,7 @@ import { AdminServices } from "@/components/AdminServices";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RowsSkeleton } from "@/components/LoadingSkeleton";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async () => {
@@ -116,7 +117,7 @@ function Topups() {
   const review = useServerFn(reviewTopup);
   const getUrl = useServerFn(receiptUrl);
   const { data: users = [] } = useAdminUsers();
-  const { data = [] } = useQuery({
+  const { data = [], isPending, error } = useQuery({
     queryKey: ["admin-topups"],
     queryFn: async () => {
       const { data, error } = await supabase.from("topups").select("*").order("created_at", { ascending: false }).limit(200);
@@ -138,7 +139,9 @@ function Topups() {
   }
   return (
     <div className="mt-4 space-y-2">
-      {data.length === 0 && <p className="text-sm text-muted-foreground">No top-up requests.</p>}
+      {isPending && <RowsSkeleton />}
+      {error && <p role="alert" className="text-destructive">Could not load top-ups.</p>}
+      {!isPending && !error && data.length === 0 && <p className="text-sm text-muted-foreground">No top-up requests.</p>}
       {data.map((t) => (
         <div key={t.id} className="hairline-card flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="min-w-0">
@@ -163,7 +166,7 @@ function AllOrders() {
   const setStatus = useServerFn(updateOrderStatus);
   const { data: users = [] } = useAdminUsers();
   const [busyId, setBusyId] = useState<string | null>(null);
-  const { data = [] } = useQuery({
+  const { data = [], isPending, error } = useQuery({
     queryKey: ["admin-orders"],
     queryFn: async () => {
       const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(300);
@@ -196,7 +199,9 @@ function AllOrders() {
   }
   return (
     <div className="mt-4 space-y-2">
-      {data.length === 0 && <p className="text-sm text-muted-foreground">No orders yet.</p>}
+      {isPending && <RowsSkeleton />}
+      {error && <p role="alert" className="text-destructive">Could not load orders.</p>}
+      {!isPending && !error && data.length === 0 && <p className="text-sm text-muted-foreground">No orders yet.</p>}
       {data.map((o) => (
         <div key={o.id} className="hairline-card flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="min-w-0 basis-full sm:flex-1 sm:basis-auto">

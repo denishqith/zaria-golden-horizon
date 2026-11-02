@@ -9,9 +9,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { orderSelectionSearchSchema } from "@/lib/order-selection";
+import { authDestination } from "@/lib/auth-destination";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
+  validateSearch: (s: Record<string, unknown>) => ({
+    mode: s["mode"] === "signup" ? "signup" as const : undefined,
+    redirect: s["redirect"] === "new-order" ? "new-order" as const : undefined,
+    ...orderSelectionSearchSchema.parse(s),
+  }),
   head: () => ({
     meta: [
       { title: "Sign in — Zaria" },
@@ -29,18 +35,20 @@ const emailSchema = z.string().trim().email("Enter a valid email").max(255);
 const pwSchema = z.string().min(8, "Password must be at least 8 characters").max(72);
 
 function AuthPage() {
-  const { mode } = Route.useSearch();
+  const search = Route.useSearch();
+  const { mode, redirect, serviceId, quantity } = search;
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => data.user && navigate({ to: "/dashboard" }));
+    const destination = authDestination({ redirect, serviceId, quantity });
+    supabase.auth.getUser().then(({ data }) => data.user && navigate(destination));
     const { data } = supabase.auth.onAuthStateChange((e, s) => {
-      if (e === "SIGNED_IN" && s) navigate({ to: "/dashboard" });
+      if (e === "SIGNED_IN" && s) navigate(destination);
     });
     return () => data.subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, redirect, serviceId, quantity]);
 
   async function signIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,7 +82,11 @@ function AuthPage() {
   }
 
   async function google() {
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    const returnUrl = new URL("/auth", window.location.origin);
+    if (redirect) returnUrl.searchParams.set("redirect", redirect);
+    if (serviceId) returnUrl.searchParams.set("serviceId", serviceId);
+    if (quantity) returnUrl.searchParams.set("quantity", String(quantity));
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: returnUrl.href });
     if (r.error) toast.error(r.error.message ?? "Google sign-in failed");
   }
 

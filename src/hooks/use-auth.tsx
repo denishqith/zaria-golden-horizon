@@ -22,10 +22,14 @@ export function useProfile(userId: string | undefined) {
     queryKey: ["profile", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const [{ data: profile }, { data: roles }] = await Promise.all([
-        supabase.from("profiles").select("*").eq("id", userId!).maybeSingle(),
-        supabase.from("user_roles").select("role").eq("user_id", userId!),
+      if (!userId) throw new Error("Sign in to view your profile");
+      const [profileResult, rolesResult] = await Promise.all([
+        supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", userId),
       ]);
+      if (profileResult.error) throw profileResult.error;
+      if (rolesResult.error) throw rolesResult.error;
+      const profile = profileResult.data, roles = rolesResult.data;
       return { profile, isAdmin: !!roles?.some((r) => r.role === "admin") };
     },
   });

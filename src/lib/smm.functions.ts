@@ -83,6 +83,20 @@ export const providerBalance = createServerFn({ method: "POST" })
     return { balance: String(data.balance ?? "0"), currency: String(data.currency ?? "") };
   });
 
+export const getMyOrders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const all = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await context.supabase.from("orders").select("*").eq("user_id", context.userId)
+        .order("created_at", { ascending: false }).order("id").range(from, from + 999);
+      if (error) throw new Error(error.message);
+      all.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
+    }
+    return all;
+  });
+
 export const placeOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
@@ -254,9 +268,10 @@ export const recommendServices = createServerFn({ method: "POST" })
         .from("services")
         .select("id, api_service_id, name, category, selling_rate, min_order, max_order")
         .eq("is_active", true)
+        .is("deleted_at", null)
         .range(from, from + 999);
       if (error) throw new Error(error.message);
-      all.push(...(rows ?? []));
+      all.push(...(rows ?? []).filter(s => !isDeletedProviderService(s)));
       if (!rows || rows.length < 1000) break;
     }
     if (!all.length) throw new Error("No services available yet");

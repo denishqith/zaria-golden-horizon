@@ -16,6 +16,8 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { isDeletedProviderService } from "@/lib/provider-catalog";
+import { RowsSkeleton } from "@/components/LoadingSkeleton";
 
 type Service = Database["public"]["Tables"]["services"]["Row"];
 export function AdminServices() {
@@ -33,7 +35,7 @@ export function AdminServices() {
       all.push(...(data ?? []));
       if (!data || data.length < 1000) break;
     }
-    return all;
+    return all.filter(s => !isDeletedProviderService(s));
   }});
   const filtered = (query.data ?? []).filter(s => `${s.name} ${s.category} ${s.api_service_id}`.toLowerCase().includes(q.toLowerCase()));
   function invalidate() { qc.invalidateQueries({ queryKey: ["admin-services"] }); qc.invalidateQueries({ queryKey: ["services"] }); qc.invalidateQueries({ queryKey: ["admin-dashboard"] }); }
@@ -53,7 +55,7 @@ export function AdminServices() {
   }
   return <div className="mt-4 min-w-0 space-y-3">
     <div className="flex flex-wrap gap-3 justify-between"><Input aria-label="Search services" placeholder="Search services" value={q} onChange={e => { setQ(e.target.value); setPage(0); }} className="max-w-sm" /><Button onClick={() => edit(null)}><Plus />Add service</Button></div>
-    {query.isPending && <p>Loading services…</p>}{query.error && <p role="alert" className="text-destructive">Could not load services. <Button variant="outline" onClick={() => query.refetch()}>Retry</Button></p>}
+    {query.isPending && <RowsSkeleton />}{query.error && <p role="alert" className="text-destructive">Could not load services. <Button variant="outline" onClick={() => query.refetch()}>Retry</Button></p>}
     {filtered.slice(page * 30, (page + 1) * 30).map(s => <div key={s.id} className="hairline-card flex flex-wrap items-center justify-between gap-3 p-4">
       <div className="flex min-w-0 basis-full items-start gap-3 sm:flex-1 sm:basis-auto"><div className="shrink-0"><PlatformLogo platform={platformForService(`${s.category} ${s.name}`)} /></div><div className="min-w-0"><p className="text-sm [overflow-wrap:anywhere]">{s.name}</p><p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{s.category}</p><p className="num break-words text-xs text-muted-foreground">{formatKs(s.selling_rate)} / 1,000 · {s.min_order.toLocaleString()}–{s.max_order.toLocaleString()}</p></div></div>
       <div className="flex shrink-0 items-center gap-2"><Switch aria-label={`Activate ${s.name}`} checked={s.is_active} disabled={busy} onCheckedChange={async v => { setBusy(true); try { await toggle({ data: { id: s.id, active: v } }); invalidate(); } catch (e) { toast.error(e instanceof Error ? e.message : "Update failed"); } finally { setBusy(false); } }} />

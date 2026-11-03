@@ -28,7 +28,7 @@ function Index() {
   return (
     <main>
       <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.1fr_1fr] md:items-center md:pt-20">
-        <div>
+        <div className="stagger">
           <p className="eyebrow">Social media services · Myanmar</p>
           <h1 className="mt-5 text-5xl leading-[1.05] md:text-7xl">
             Grow your social, <span className="text-gradient">like royalty.</span>
@@ -62,6 +62,14 @@ function Index() {
           <div className="flex flex-wrap justify-center gap-2">
             {PAYMENT_METHODS.map((m) => <span key={m.id} className="num rounded-full border border-border px-3 py-1 text-xs text-primary">{m.name}</span>)}
           </div>
+        </div>
+      </section>
+
+      <section aria-hidden="true" className="marquee mx-auto max-w-6xl px-5 pb-10">
+        <div className="marquee-track">
+          {[0, 1].flatMap((r) => PLATFORMS.filter((p) => p !== "All").map((p) => (
+            <span key={`${r}-${p}`} className="flex items-center gap-2 font-serif text-lg text-muted-foreground"><PlatformLogo platform={p} className="size-6" />{p}</span>
+          )))}
         </div>
       </section>
 

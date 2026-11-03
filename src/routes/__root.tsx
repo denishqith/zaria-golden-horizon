@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PageSkeleton } from "@/components/LoadingSkeleton";
+import { useReveal } from "@/hooks/use-reveal";
 
 function NotFoundComponent() {
   return (
@@ -113,6 +114,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const pending = useRouterState({ select: state => state.isLoading || state.status === "pending" });
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  useReveal(`${pathname}:${pending}`);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
@@ -125,8 +128,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <div aria-hidden="true" className="aurora"><span /><span /><span /></div>
+      <div aria-hidden="true" className="vignette" />
+      <div aria-hidden="true" className="grain" />
       <SiteHeader />
-      {pending ? <PageSkeleton /> : <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>}
+      <div key={pending ? "loading" : pathname} className="page-fade">
+        {pending ? <PageSkeleton /> : <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>}
+      </div>
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

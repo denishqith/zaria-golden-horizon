@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-gold-gradient text-gold-foreground shadow-lg shadow-gold/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-gold/40 hover:brightness-110",
+        default: "btn-shine relative overflow-hidden bg-gold-gradient text-gold-foreground shadow-lg shadow-gold/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-gold/40 hover:brightness-110",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
           "glass hover:bg-secondary",

@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { ServiceCatalog } from "@/components/ServiceCatalog";
 import { useSession } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PlatformLogo } from "@/components/PlatformLogo";
+import { PLATFORMS } from "@/lib/pricing";
+import { PAYMENT_METHODS } from "@/lib/payment-methods";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -45,7 +48,21 @@ function Index() {
             </>}
           </div>
         </div>
-        <div className="glass rounded-3xl p-4"><img src={logo.url} alt="Zaria — Social Media Services" width={1254} height={1254} className="aspect-square w-full rounded-2xl object-cover" /></div>
+        <div className="relative">
+          <div aria-hidden="true" className="hero-glow absolute -inset-10" />
+          <div className="glass animate-float relative rounded-3xl p-4"><img src={logo.url} alt="Zaria — Social Media Services" width={1254} height={1254} className="aspect-square w-full rounded-2xl object-cover" /></div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pb-10">
+        <div className="hairline-card flex flex-wrap items-center justify-center gap-3 px-5 py-4 sm:justify-between">
+          <div className="flex flex-wrap justify-center gap-2">
+            {PLATFORMS.filter((p) => p !== "All").map((p) => <PlatformLogo key={p} platform={p} className="size-9" />)}
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
+            {PAYMENT_METHODS.map((m) => <span key={m.id} className="num rounded-full border border-border px-3 py-1 text-xs text-primary">{m.name}</span>)}
+          </div>
+        </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-5">

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RowsSkeleton } from "@/components/LoadingSkeleton";
+import { CountUp } from "@/components/CountUp";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async () => {
@@ -78,7 +79,7 @@ function Admin() {
         {stats.map((s) => (
           <div key={s.label} className="hairline-card min-w-0 p-4 sm:p-5">
             <p className="eyebrow min-h-8 break-words sm:min-h-0">{s.label}</p>
-            <p className="num mt-3 break-words text-xl sm:text-2xl">{dash.error ? "Unavailable" : s.value}</p>
+            <p className="num mt-3 break-words text-xl sm:text-2xl"><CountUp text={dash.error ? "Unavailable" : s.value} /></p>
           </div>
         ))}
       </div>
@@ -87,7 +88,7 @@ function Admin() {
         <div className="hairline-card min-w-0 p-5">
           <p className="eyebrow">Provider balance · SocialBoostMm</p>
            <p className="num mt-3 break-words text-2xl">
-            {bal.isLoading ? "…" : bal.error ? "Unavailable" : `${bal.data?.balance} ${bal.data?.currency}`}
+            <CountUp text={bal.isLoading ? "…" : bal.error ? "Unavailable" : `${bal.data?.balance} ${bal.data?.currency}`} />
           </p>
         </div>
         <div className="hairline-card flex min-w-0 flex-col justify-between gap-3 p-5">

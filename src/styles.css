@@ -259,3 +259,87 @@ header nav a:hover::after, header nav a[data-status="active"]::after { transform
   .btn-shine::after { display: none; }
   .hairline-card:hover { transform: none; }
 }
+
+/* Additive motion: existing palette and dimensions remain authoritative. */
+html, body { overflow-x: hidden; }
+.scroll-progress {
+  position: fixed; inset: 0 0 auto; height: 2px; z-index: 100;
+  background: var(--gold); transform: scaleX(0); transform-origin: left;
+  pointer-events: none;
+}
+.count-up { position: relative; }
+.count-up-frame { position: absolute; inset: 0 auto auto 0; white-space: nowrap; }
+.hero-actions { isolation: isolate; }
+.cta-pulse-ring {
+  position: absolute; left: 2rem; top: -0.65rem; width: 9rem; height: 3.75rem;
+  border: 1px solid var(--gold); border-radius: 50%; opacity: 0;
+  pointer-events: none; z-index: -1; animation: royal-ring 5s ease-out infinite;
+}
+@keyframes royal-ring {
+  0%, 100% { transform: scale(0.8); opacity: 0; }
+  35% { opacity: 0.17; }
+  80% { transform: scale(1.45); opacity: 0; }
+}
+.hero-sparkles { position: absolute; inset: -1rem; pointer-events: none; }
+.hero-sparkles span {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  background: var(--gold-bright); opacity: 0;
+  animation: royal-sparkle 7s ease-in-out infinite;
+}
+.hero-sparkles span:nth-child(1) { left: 4%; top: 20%; animation-delay: -1s; }
+.hero-sparkles span:nth-child(2) { left: 24%; top: 1%; animation-delay: -4s; }
+.hero-sparkles span:nth-child(3) { right: 4%; top: 32%; animation-delay: -2s; }
+.hero-sparkles span:nth-child(4) { right: 21%; bottom: 3%; animation-delay: -5s; }
+.hero-sparkles span:nth-child(5) { left: 7%; bottom: 23%; animation-delay: -3s; }
+.hero-sparkles span:nth-child(6) { right: 31%; top: 5%; animation-delay: -6s; }
+.hero-sparkles span:nth-child(7) { right: 2%; bottom: 20%; animation-delay: -1.5s; }
+.hero-sparkles span:nth-child(8) { left: 35%; bottom: 2%; animation-delay: -4.5s; }
+@keyframes royal-sparkle {
+  0%, 100% { transform: translate3d(0, 6px, 0) scale(0.6); opacity: 0; }
+  45% { transform: translate3d(3px, -6px, 0) scale(1.2); opacity: 0.65; }
+  75% { transform: translate3d(-2px, -12px, 0) scale(0.8); opacity: 0; }
+}
+.btn-shine { transition: transform 240ms cubic-bezier(.2,.8,.2,1), box-shadow 300ms ease; }
+.btn-shine:active { transform: translateY(1px) scale(0.96); }
+.btn-shine::after { transition: transform 750ms cubic-bezier(.2,.7,.2,1); }
+.reveal { transition-timing-function: cubic-bezier(.16,1,.3,1); }
+.reveal:not(.in) { filter: blur(2px); }
+.reveal.in { filter: none; }
+.motion-expand { transform-origin: top; animation: disclosure-in 260ms cubic-bezier(.16,1,.3,1) both; }
+.motion-disclosure { transform-origin: top; }
+.motion-disclosure[data-state="open"] { animation: disclosure-in 260ms cubic-bezier(.16,1,.3,1) both; }
+.motion-disclosure[data-state="closed"] { animation: disclosure-out 180ms ease both; }
+@keyframes disclosure-in { from { opacity: 0; transform: translateY(-5px) scaleY(0.97); } to { opacity: 1; transform: none; } }
+@keyframes disclosure-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px) scaleY(0.97); } }
+
+/* Static base plus a translating highlight instead of animated background paint. */
+[data-slot="skeleton"], .animate-pulse {
+  position: relative; overflow: hidden; background: var(--muted) !important; animation: none !important;
+}
+[data-slot="skeleton"]::after, .animate-pulse::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 14%, transparent), transparent);
+  transform: translateX(-100%); animation: skeleton-sweep 1.8s ease-in-out infinite;
+}
+@keyframes skeleton-sweep { to { transform: translateX(100%); } }
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .hero-parallax { transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0); transition: transform 350ms ease-out; }
+  .service-tilt.in:hover {
+    transform: perspective(1100px) translateY(-4px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition-delay: 0ms; transition-duration: 240ms;
+  }
+}
+@media (max-width: 767px) {
+  .hero-sparkles span:nth-child(n+4) { display: none; }
+  .hero-sparkles span { animation-duration: 10s; }
+  .reveal { transition-duration: 550ms; }
+  .reveal:not(.in) { filter: none; }
+  .cta-pulse-ring { animation-duration: 7s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-sparkles, .cta-pulse-ring { display: none; }
+  .hero-parallax, .service-tilt.in:hover, .btn-shine:active { transform: none; transition: none; }
+  .motion-expand, .motion-disclosure { animation: none !important; }
+  .reveal:not(.in) { filter: none; }
+  [data-slot="skeleton"]::after, .animate-pulse::after { display: none; animation: none; }
+}

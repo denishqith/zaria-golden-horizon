@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useSession } from "@/hooks/use-auth";
 import { formatKs } from "@/lib/pricing";
 import { NewOrderForm } from "@/components/NewOrderForm";
+import { CountUp } from "@/components/CountUp";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -56,7 +57,7 @@ function Stat({ label, value, action }: { label: string; value: string; action?:
   return (
     <div className="hairline-card p-5">
       <p className="eyebrow">{label}</p>
-      <p className="num mt-3 text-2xl">{value}</p>
+      <p className="num mt-3 text-2xl"><CountUp text={value} /></p>
       {action && <div className="mt-2">{action}</div>}
     </div>
   );

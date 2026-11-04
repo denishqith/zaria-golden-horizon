@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/use-auth";
 import { isPurchasableService } from "@/lib/provider-catalog";
 import { RowsSkeleton } from "@/components/LoadingSkeleton";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 export function useServices() {
   return useQuery({
@@ -71,7 +72,7 @@ export function ServiceCatalog() {
 
       <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
         {groups.slice(0, shown).map(([cat, items]) => (
-          <div key={cat} className="hairline-card min-w-0 overflow-hidden rounded-lg">
+          <div key={cat} className="service-tilt hairline-card min-w-0 overflow-hidden rounded-lg">
             <div className="flex items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
               <PlatformLogo platform={platformForService(cat)} />
               <h3 title={cat} className="min-w-0 flex-1 break-words text-sm font-semibold leading-relaxed">{cat}</h3>
@@ -80,18 +81,20 @@ export function ServiceCatalog() {
             <ul className="divide-y divide-border/50">
               {(expanded[cat] ? items : items.slice(0, 5)).map((s) => (
                 <li key={s.id} className="flex items-center justify-between gap-4 px-5 py-3 transition-colors hover:bg-secondary/50">
+                  <Collapsible asChild open={detailId === s.id} onOpenChange={(open) => setDetailId(open ? s.id : null)}>
                   <div className="min-w-0">
-                    <Button variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-left text-sm text-foreground" onClick={() => setDetailId(detailId === s.id ? null : s.id)}>{s.name}</Button>
+                    <CollapsibleTrigger asChild><Button variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-left text-sm text-foreground">{s.name}</Button></CollapsibleTrigger>
                     <p className="num text-[11px] text-muted-foreground">#{s.api_service_id} · {s.min_order.toLocaleString()}–{s.max_order.toLocaleString()}</p>
                     {s.average_time && <p className="mt-1 text-xs text-muted-foreground">Average time: {s.average_time}</p>}
-                    {detailId === s.id && <div className="mt-2 space-y-3">
+                    <CollapsibleContent className="mt-2 space-y-3">
                       <p className="whitespace-pre-line text-xs text-muted-foreground [overflow-wrap:anywhere]">{s.description || "No description provided."}</p>
                       <Button asChild size="sm">{user
                         ? <Link to="/new-order" search={{ serviceId: s.id, quantity: s.min_order }}>Order this</Link>
                         : <Link to="/auth" search={{ redirect: "new-order", serviceId: s.id, quantity: s.min_order }}>Sign in to order</Link>}
                       </Button>
-                    </div>}
+                    </CollapsibleContent>
                   </div>
+                  </Collapsible>
                   <span className="num shrink-0 text-sm font-medium text-primary">{formatKs(s.selling_rate)}</span>
                 </li>
               ))}

@@ -18,6 +18,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PageSkeleton } from "@/components/LoadingSkeleton";
 import { useReveal } from "@/hooks/use-reveal";
+import { MotionEffects } from "@/components/MotionEffects";
 
 function NotFoundComponent() {
   return (
@@ -128,6 +129,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <MotionEffects />
       <div aria-hidden="true" className="aurora"><span /><span /><span /></div>
       <div aria-hidden="true" className="vignette" />
       <div aria-hidden="true" className="grain" />

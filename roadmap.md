@@ -1,4 +1,6 @@
 - [x] Expand /admin dashboard, top-ups, orders, services and users without changing existing design.
+- [x] Add animation-only hero effects, button feedback, service tilt/reveals, real-number count-up, scroll progress, and collapsible polish; desktop/mobile and reduced motion checked without changing records.
+- [ ] Verify count-up against signed-in dashboard/admin statistics — blocked: requesting account has no matching sign-in session.
 - [ ] Fix homepage order/sign-in links, navigation skeletons, shared dashboard/order reads, deleted-service visibility, and KPay-only top-ups; verify read-only flows without changing records.
 - [ ] Reconcile actual SocialBoostMM service names and rates by provider ID, preserving the existing markup and historical orders; verify the customer catalog.
 - [x] Refresh all 416 non-deleted SocialBoostMM services without changing the URL; import 183 supplied descriptions and 198 supplied average times, retain API specifications when descriptions are absent; KPay holder is Daw san san win. Catalog and payment tests pass.

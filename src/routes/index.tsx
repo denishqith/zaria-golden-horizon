@@ -27,7 +27,7 @@ function Index() {
   const { user, ready } = useSession();
   return (
     <main>
-      <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.1fr_1fr] md:items-center md:pt-20">
+      <section className="motion-hero mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.1fr_1fr] md:items-center md:pt-20">
         <div className="stagger">
           <p className="eyebrow">Social media services · Myanmar</p>
           <h1 className="mt-5 text-5xl leading-[1.05] md:text-7xl">
@@ -36,7 +36,8 @@ function Index() {
           <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
             Zaria helps creators and brands across Myanmar grow on TikTok, Facebook, Instagram, YouTube and Telegram — with honest prices in Kyat and top-ups through KBZPay or WavePay.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="hero-actions relative mt-8 flex flex-wrap gap-3">
+            <span aria-hidden="true" className="cta-pulse-ring" />
             {!ready ? <Skeleton className="h-12 w-64" /> : user ? <>
               <Button asChild size="lg"><Link to="/dashboard">Dashboard <ArrowRight /></Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/new-order">New order</Link></Button>
@@ -48,8 +49,9 @@ function Index() {
             </>}
           </div>
         </div>
-        <div className="relative">
+        <div className="hero-parallax relative">
           <div aria-hidden="true" className="hero-glow absolute -inset-10" />
+          <div aria-hidden="true" className="hero-sparkles">{Array.from({ length: 8 }, (_, i) => <span key={i} />)}</div>
           <div className="glass animate-float relative rounded-3xl p-4"><img src={logo.url} alt="Zaria — Social Media Services" width={1254} height={1254} className="aspect-square w-full rounded-2xl object-cover" /></div>
         </div>
       </section>
@@ -74,7 +76,7 @@ function Index() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5">
-        <div className="glass grid gap-8 rounded-3xl p-8 md:grid-cols-3">
+        <div data-cascade className="glass grid gap-8 rounded-3xl p-8 md:grid-cols-3">
           {[
             ["01", "Top up", "Send Kyat via KBZPay or WavePay and share the last six digits."],
             ["02", "Choose", "Pick a service, paste your link, and see the exact price before you pay."],

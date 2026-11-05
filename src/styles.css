@@ -69,13 +69,13 @@
 
 :root {
   --glass-surface: linear-gradient(135deg, oklch(1 0 0 / 0.84), oklch(1 0 0 / 0.46) 48%, oklch(1 0 0 / 0.64));
-  --glass-border: oklch(0.8 0.085 85 / 0.62);
-  --glass-shadow: 0 16px 36px -16px oklch(0.4 0.08 290 / 0.3), 0 4px 12px -6px oklch(0.55 0.08 85 / 0.16), inset 0 2px 0 oklch(1 0 0 / 0.95), inset 0 -1px 0 oklch(1 0 0 / 0.7);
+  --glass-border: oklch(0.78 0.06 295 / 0.7);
+  --glass-shadow: 0 16px 36px -16px oklch(0.4 0.08 290 / 0.3), 0 4px 12px -6px oklch(0.5 0.09 290 / 0.18), inset 0 2px 0 oklch(1 0 0 / 0.95), inset 0 -1px 0 oklch(1 0 0 / 0.7);
   --glass-backdrop-violet: oklch(0.77 0.14 295 / 0.52);
   --glass-backdrop-rose: oklch(0.85 0.095 355 / 0.58);
-  --glass-backdrop-gold: oklch(0.9 0.105 85 / 0.65);
-  --glass-page-backdrop: radial-gradient(ellipse 36rem 23rem at 88% 18%, var(--glass-backdrop-gold), transparent 72%), radial-gradient(ellipse 34rem 26rem at 66% 42%, var(--glass-backdrop-violet), transparent 73%), radial-gradient(ellipse 33rem 26rem at 8% 68%, var(--glass-backdrop-rose), transparent 72%), radial-gradient(ellipse 32rem 24rem at 82% 95%, var(--glass-backdrop-gold), transparent 72%), radial-gradient(ellipse 28rem 20rem at 10% -8%, var(--glass-backdrop-violet), transparent 74%);
-  --glass-hero-backdrop: radial-gradient(ellipse at 20% 30%, var(--glass-backdrop-violet), transparent 68%), radial-gradient(ellipse at 80% 35%, var(--glass-backdrop-gold), transparent 68%), radial-gradient(ellipse at 50% 90%, var(--glass-backdrop-rose), transparent 72%);
+  --glass-backdrop-lilac: oklch(0.86 0.075 315 / 0.55);
+  --glass-page-backdrop: radial-gradient(ellipse 36rem 23rem at 88% 18%, var(--glass-backdrop-lilac), transparent 72%), radial-gradient(ellipse 34rem 26rem at 66% 42%, var(--glass-backdrop-violet), transparent 73%), radial-gradient(ellipse 33rem 26rem at 8% 68%, var(--glass-backdrop-rose), transparent 72%), radial-gradient(ellipse 32rem 24rem at 82% 95%, var(--glass-backdrop-violet), transparent 72%), radial-gradient(ellipse 28rem 20rem at 10% -8%, var(--glass-backdrop-lilac), transparent 74%);
+  --glass-hero-backdrop: radial-gradient(ellipse at 20% 30%, var(--glass-backdrop-violet), transparent 68%), radial-gradient(ellipse at 80% 35%, var(--glass-backdrop-lilac), transparent 68%), radial-gradient(ellipse at 50% 90%, var(--glass-backdrop-rose), transparent 72%);
   --glass-shine: linear-gradient(110deg, transparent 25%, oklch(1 0 0 / 0.4) 50%, transparent 75%);
   --brand-gradient: linear-gradient(135deg, oklch(0.48 0.23 285), oklch(0.56 0.21 305));
   --page-wash: linear-gradient(120deg, oklch(0.96 0.02 295), oklch(0.91 0.06 295) 48%, oklch(0.98 0.01 290));
@@ -101,26 +101,26 @@
   --muted: oklch(0.94 0.02 295);
   --muted-foreground: oklch(0.5 0.04 285);
   --accent: oklch(0.68 0.17 300);
-  --accent-foreground: oklch(0.982 0.005 80);
+  --accent-foreground: oklch(0.99 0.004 295);
   --destructive: oklch(0.55 0.19 27);
-  --destructive-foreground: oklch(0.982 0.005 80);
+  --destructive-foreground: oklch(0.99 0.004 295);
   --success: oklch(0.55 0.1 160);
-  --warning: oklch(0.72 0.13 75);
+  --warning: oklch(0.55 0.02 285);
   --border: oklch(0.88 0.04 295 / 0.7);
   --input: oklch(0.86 0.04 295);
   --ring: oklch(0.52 0.22 290);
   --chart-1: oklch(0.37 0.055 165);
-  --chart-2: oklch(0.6 0.14 42);
+  --chart-2: oklch(0.6 0.16 300);
   --chart-3: oklch(0.55 0.014 286);
-  --chart-4: oklch(0.72 0.13 75);
+  --chart-4: oklch(0.72 0.13 315);
   --chart-5: oklch(0.55 0.1 160);
-  --sidebar: oklch(0.955 0.009 85);
+  --sidebar: oklch(0.955 0.012 295);
   --sidebar-foreground: oklch(0.21 0.006 286);
   --sidebar-primary: oklch(0.37 0.055 165);
-  --sidebar-primary-foreground: oklch(0.982 0.005 80);
-  --sidebar-accent: oklch(0.94 0.01 85);
+  --sidebar-primary-foreground: oklch(0.99 0.004 295);
+  --sidebar-accent: oklch(0.94 0.015 295);
   --sidebar-accent-foreground: oklch(0.21 0.006 286);
-  --sidebar-border: oklch(0.9 0.013 80);
+  --sidebar-border: oklch(0.9 0.02 295);
   --sidebar-ring: oklch(0.37 0.055 165);
 }
 

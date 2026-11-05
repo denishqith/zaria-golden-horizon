@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Glass surfaces share global surface, border, shadow, and backdrop tokens through glass/hairline-card utilities; why: visual refinements cover every existing card without altering page behavior or layout.
 - Decorative motion is isolated in MotionEffects/useReveal and CountUp preserves the final text footprint and accessible value; why: animation must not alter navigation, data, or page layout.
 - Wallet payment destinations live in a shared payment-methods configuration; why: the displayed accounts can be verified without loading an authenticated page.
 - All upstream SMM provider calls and wallet balance changes go through server functions in src/lib/smm.functions.ts; why: keep the API key server-side and balances tamper-proof.

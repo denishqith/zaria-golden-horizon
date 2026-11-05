@@ -1,3 +1,4 @@
+- [ ] Strengthen light frosted glass consistently without changing content or behavior; publish and check the live presentation.
 - [x] Expand /admin dashboard, top-ups, orders, services and users without changing existing design.
 - [x] Add animation-only hero effects, button feedback, service tilt/reveals, real-number count-up, scroll progress, and collapsible polish; desktop/mobile and reduced motion checked without changing records.
 - [ ] Verify count-up against signed-in dashboard/admin statistics — blocked: requesting account has no matching sign-in session.

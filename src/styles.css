@@ -68,9 +68,14 @@
 }
 
 :root {
-  --glass-surface: linear-gradient(135deg, oklch(1 0 0 / 0.8), oklch(1 0 0 / 0.38) 55%, oklch(0.94 0.04 295 / 0.48));
-  --glass-border: oklch(1 0 0 / 0.92);
-  --glass-shadow: 0 18px 42px -20px oklch(0.45 0.16 290 / 0.35), inset 0 2px 0 oklch(1 0 0 / 0.95), inset 0 -1px 0 oklch(0.65 0.1 295 / 0.12);
+  --glass-surface: linear-gradient(135deg, oklch(1 0 0 / 0.84), oklch(1 0 0 / 0.46) 48%, oklch(1 0 0 / 0.64));
+  --glass-border: oklch(0.8 0.085 85 / 0.62);
+  --glass-shadow: 0 16px 36px -16px oklch(0.4 0.08 290 / 0.3), 0 4px 12px -6px oklch(0.55 0.08 85 / 0.16), inset 0 2px 0 oklch(1 0 0 / 0.95), inset 0 -1px 0 oklch(1 0 0 / 0.7);
+  --glass-backdrop-violet: oklch(0.77 0.14 295 / 0.52);
+  --glass-backdrop-rose: oklch(0.85 0.095 355 / 0.58);
+  --glass-backdrop-gold: oklch(0.9 0.105 85 / 0.65);
+  --glass-page-backdrop: radial-gradient(ellipse 36rem 23rem at 88% 18%, var(--glass-backdrop-gold), transparent 72%), radial-gradient(ellipse 34rem 26rem at 66% 42%, var(--glass-backdrop-violet), transparent 73%), radial-gradient(ellipse 33rem 26rem at 8% 68%, var(--glass-backdrop-rose), transparent 72%), radial-gradient(ellipse 32rem 24rem at 82% 95%, var(--glass-backdrop-gold), transparent 72%), radial-gradient(ellipse 28rem 20rem at 10% -8%, var(--glass-backdrop-violet), transparent 74%);
+  --glass-hero-backdrop: radial-gradient(ellipse at 20% 30%, var(--glass-backdrop-violet), transparent 68%), radial-gradient(ellipse at 80% 35%, var(--glass-backdrop-gold), transparent 68%), radial-gradient(ellipse at 50% 90%, var(--glass-backdrop-rose), transparent 72%);
   --glass-shine: linear-gradient(110deg, transparent 25%, oklch(1 0 0 / 0.4) 50%, transparent 75%);
   --brand-gradient: linear-gradient(135deg, oklch(0.48 0.23 285), oklch(0.56 0.21 305));
   --page-wash: linear-gradient(120deg, oklch(0.96 0.02 295), oklch(0.91 0.06 295) 48%, oklch(0.98 0.01 290));
@@ -134,11 +139,7 @@
   body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: 0; }
   body {
-    background:
-      radial-gradient(60rem 40rem at 85% -10%, oklch(0.8 0.12 295 / 0.45), transparent 60%),
-      radial-gradient(50rem 35rem at -10% 30%, oklch(0.85 0.1 310 / 0.4), transparent 60%),
-      radial-gradient(40rem 30rem at 60% 110%, oklch(0.82 0.1 270 / 0.35), transparent 60%),
-      var(--background);
+    background: var(--glass-page-backdrop), var(--background);
     background-attachment: fixed;
     min-height: 100vh;
   }
@@ -196,7 +197,8 @@
 
 /* Light frosted presentation; only soft glass float and scroll fade remain. */
 html { overflow-x: clip; }
-header.glass { background: oklch(1 0 0 / 0.6); backdrop-filter: blur(36px) saturate(180%); box-shadow: 0 4px 24px -16px oklch(0.45 0.16 290 / 0.3); }
+header.glass { background: var(--glass-surface); backdrop-filter: blur(36px) saturate(180%); box-shadow: var(--glass-shadow); }
+.hero-glow { inset-inline: 0; background: var(--glass-hero-backdrop); filter: blur(20px); pointer-events: none; }
 .hero-glass { position: relative; isolation: isolate; }
 .hero-glass::before, .hero-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--glass-surface); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); pointer-events: none; z-index: -1; }
 .hero-glass::before { transform: translate(10px, 12px) rotate(2deg); }

@@ -157,10 +157,11 @@ export const notifyNewTopup = createServerFn({ method: "POST" })
     try {
       const { data: t } = await context.supabase.from("topups").select("*").eq("id", data.id).eq("user_id", context.userId).maybeSingle();
       if (!t || t.status !== "Pending") return { ok: false };
-      const { sendTelegram, escapeHtml: h, mmTime } = await import("@/lib/notify-telegram.server");
+      const { sendTelegram, topupKeyboard, escapeHtml: h, mmTime } = await import("@/lib/notify-telegram.server");
       const { data: p } = await context.supabase.from("profiles").select("full_name,email").eq("id", context.userId).maybeSingle();
       await sendTelegram(
         `💰 <b>New top-up pending approval</b>\nAmount: ${h(Number(t.amount).toLocaleString())} Ks\nMethod: ${h(t.payment_method)}\nTxn last 6: ${h(t.transaction_last_6_digits)}\nUser: ${h(p?.full_name || "—")} (${h(p?.email)})\nStatus: Pending\nTime: ${mmTime(t.created_at)}`,
+        topupKeyboard(t.id),
       );
     } catch (e) { console.error("Top-up alert failed:", e); }
     return { ok: true };
@@ -170,8 +171,15 @@ export const sendTestTelegram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const { sendTelegram, mmTime } = await import("@/lib/notify-telegram.server");
-    return sendTelegram(`✅ <b>Zaria test alert</b>\nTelegram notifications are working.\nTime: ${mmTime()}`);
+    const { sendTelegram, registerWebhook, mmTime } = await import("@/lib/notify-telegram.server");
+    const first = await sendTelegram(`✅ <b>Zaria test alert</b>\nTelegram notifications are working.\nTime: ${mmTime()}`);
+    if (!first.ok) return first;
+    const hook = await registerWebhook();
+    if (!hook.ok) return { ok: false, error: `Test sent, but button setup failed: ${hook.error}` };
+    return sendTelegram(
+      `🧪 <b>[TEST] New top-up pending approval</b>\nAmount: 1,000 Ks\nMethod: KBZPay\nTxn last 6: 000000\nUser: Demo (demo@example.com)\nStatus: Pending\nTime: ${mmTime()}\n\n<i>Demo only — tapping these buttons changes no real top-up.</i>`,
+      [[{ text: "✅ Approve", callback_data: "test:approve" }, { text: "❌ Reject", callback_data: "test:reject" }]],
+    );
   });
 
 export const refreshOrders = createServerFn({ method: "POST" })

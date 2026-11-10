@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { adminDashboard, providerBalance, receiptUrl, reviewTopup, syncServices, updateOrderStatus } from "@/lib/smm.functions";
+import { adminDashboard, providerBalance, receiptUrl, reviewTopup, sendTestTelegram, syncServices, updateOrderStatus } from "@/lib/smm.functions";
 import { ORDER_STATUSES } from "@/lib/admin-validation";
 import { formatKs } from "@/lib/pricing";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -44,6 +44,8 @@ function Admin() {
   const getBal = useServerFn(providerBalance);
   const getDash = useServerFn(adminDashboard);
   const [syncing, setSyncing] = useState(false);
+  const testTg = useServerFn(sendTestTelegram);
+  const [testing, setTesting] = useState(false);
   const bal = useQuery({ queryKey: ["provider-balance"], queryFn: () => getBal(), retry: false });
   const dash = useQuery({ queryKey: ["admin-dashboard"], queryFn: () => getDash(), retry: false });
 
@@ -94,6 +96,7 @@ function Admin() {
         <div className="hairline-card flex min-w-0 flex-col justify-between gap-3 p-5">
           <p className="eyebrow">Catalogue</p>
           <Button className="h-auto min-h-10 w-full whitespace-normal px-3 py-2 text-center" onClick={doSync} disabled={syncing}>{syncing ? "Syncing…" : "Sync services from SocialBoostMm (+50% markup)"}</Button>
+          <Button variant="outline" className="h-auto min-h-10 w-full whitespace-normal px-3 py-2" disabled={testing} onClick={async () => { setTesting(true); try { const r = await testTg(); if (r.ok) toast.success("Test message sent to Telegram"); else toast.error(r.error ?? "Telegram failed"); } catch (e: any) { toast.error(e?.message ?? "Telegram failed"); } finally { setTesting(false); } }}>{testing ? "Sending…" : "Send test Telegram message"}</Button>
         </div>
       </div>
 

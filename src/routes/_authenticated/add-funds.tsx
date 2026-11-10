@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PAYMENT_METHODS } from "@/lib/payment-methods";
+import { useServerFn } from "@tanstack/react-start";
+import { notifyNewTopup } from "@/lib/smm.functions";
 
 export const Route = createFileRoute("/_authenticated/add-funds")({
   head: () => ({
@@ -31,6 +33,7 @@ function AddFunds() {
   const qc = useQueryClient();
   const [method, setMethod] = useState<"KBZPay" | "WavePay">("KBZPay");
   const [busy, setBusy] = useState(false);
+  const notifyTopup = useServerFn(notifyNewTopup);
   const { data: topups = [] } = useQuery({
     queryKey: ["topups", user?.id],
     enabled: !!user,
@@ -60,10 +63,11 @@ function AddFunds() {
         if (error) throw error;
         screenshot_url = path;
       }
-      const { error } = await supabase.from("topups").insert({
+      const { data: inserted, error } = await supabase.from("topups").insert({
         user_id: user!.id, amount, payment_method: method, transaction_last_6_digits: digits, screenshot_url,
-      });
+      }).select("id").single();
       if (error) throw error;
+      if (inserted) void notifyTopup({ data: { id: inserted.id } }).catch(() => {});
       toast.success("Top-up submitted. We'll review it shortly.");
       form.reset();
       qc.invalidateQueries({ queryKey: ["topups"] });

@@ -140,7 +140,38 @@ export const placeOrder = createServerFn({ method: "POST" })
       .select()
       .single();
     if (insErr) throw new Error(insErr.message);
+    try {
+      const { sendTelegram, escapeHtml: h, mmTime } = await import("@/lib/notify-telegram.server");
+      const { data: p } = await db.from("profiles").select("full_name,email").eq("id", context.userId).maybeSingle();
+      await sendTelegram(
+        `🛒 <b>New order</b>\nService: ${h(svc.name)}\nQuantity: ${data.quantity.toLocaleString()}\nTotal: ${h(charge.toLocaleString())} Ks\nLink: ${h(data.link)}\nUser: ${h(p?.full_name || "—")} (${h(p?.email)})\nStatus: Pending\nTime: ${mmTime(order.created_at)}`,
+      );
+    } catch (e) { console.error("Order alert failed:", e); }
     return order;
+  });
+
+export const notifyNewTopup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    try {
+      const { data: t } = await context.supabase.from("topups").select("*").eq("id", data.id).eq("user_id", context.userId).maybeSingle();
+      if (!t || t.status !== "Pending") return { ok: false };
+      const { sendTelegram, escapeHtml: h, mmTime } = await import("@/lib/notify-telegram.server");
+      const { data: p } = await context.supabase.from("profiles").select("full_name,email").eq("id", context.userId).maybeSingle();
+      await sendTelegram(
+        `💰 <b>New top-up pending approval</b>\nAmount: ${h(Number(t.amount).toLocaleString())} Ks\nMethod: ${h(t.payment_method)}\nTxn last 6: ${h(t.transaction_last_6_digits)}\nUser: ${h(p?.full_name || "—")} (${h(p?.email)})\nStatus: Pending\nTime: ${mmTime(t.created_at)}`,
+      );
+    } catch (e) { console.error("Top-up alert failed:", e); }
+    return { ok: true };
+  });
+
+export const sendTestTelegram = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { sendTelegram, mmTime } = await import("@/lib/notify-telegram.server");
+    return sendTelegram(`✅ <b>Zaria test alert</b>\nTelegram notifications are working.\nTime: ${mmTime()}`);
   });
 
 export const refreshOrders = createServerFn({ method: "POST" })

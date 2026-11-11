@@ -75,7 +75,7 @@ export function ServiceCatalog() {
           <div key={cat} className="service-tilt hairline-card min-w-0 overflow-hidden rounded-lg">
             <div className="flex items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
               <PlatformLogo platform={platformForService(cat)} />
-              <h3 title={cat} className="min-w-0 flex-1 break-words text-sm font-semibold leading-relaxed">{cat}</h3>
+              <h3 title={cat} className="min-w-0 flex-1 my-text break-words text-sm font-semibold">{cat}</h3>
               <span className="num shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-[11px] text-primary">{items.length}</span>
             </div>
             <ul className="divide-y divide-border/50">
@@ -83,7 +83,7 @@ export function ServiceCatalog() {
                 <li key={s.id} className="flex items-center justify-between gap-4 px-5 py-3 transition-colors hover:bg-secondary/50">
                   <Collapsible asChild open={detailId === s.id} onOpenChange={(open) => setDetailId(open ? s.id : null)}>
                   <div className="min-w-0">
-                    <CollapsibleTrigger asChild><Button variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-left text-sm text-foreground">{s.name}</Button></CollapsibleTrigger>
+                    <CollapsibleTrigger asChild><Button variant="link" className="h-auto max-w-full justify-start whitespace-normal my-text p-0 text-left text-sm text-foreground">{s.name}</Button></CollapsibleTrigger>
                     <p className="num text-[11px] text-muted-foreground">#{s.api_service_id} · {s.min_order.toLocaleString()}–{s.max_order.toLocaleString()}</p>
                     {s.average_time && <p className="mt-1 text-xs text-muted-foreground">Average time: {s.average_time}</p>}
                     <CollapsibleContent className="mt-2 space-y-3">

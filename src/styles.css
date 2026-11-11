@@ -54,8 +54,8 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-platform-ink: var(--platform-ink);
-  --font-serif: "Sora", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Sora", "Noto Sans Myanmar", "Pyidaungsu", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Myanmar", "Pyidaungsu", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -215,3 +215,13 @@ header.glass { background: var(--glass-surface); backdrop-filter: blur(36px) sat
 .platform-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.5rem; }
 .platform-strip > :nth-child(n+6) { display: none; }
 @media (prefers-reduced-motion: reduce) { .glass-float { animation: none; } .reveal { opacity: 1; transform: none; transition: none; } .btn-shine::after { display: none; } }
+
+/* Platform ticker: one row, seamless left loop, pauses on hover */
+.marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee-track { display: flex; flex-wrap: nowrap; width: max-content; gap: 3rem; padding-right: 3rem; animation: marquee-x 24s linear infinite; will-change: transform; }
+.marquee-track > * { flex-shrink: 0; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee-x { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+/* Burmese glyphs need taller lines so stacked marks never overlap */
+:lang(my), .my-text { line-height: 1.8; }

@@ -13,8 +13,10 @@ export function formatKs(n: number | string | null | undefined): string {
   return `${v.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} Ks`;
 }
 
-export const PLATFORMS = ["All", "TikTok", "Facebook", "Instagram", "YouTube", "Telegram"] as const;
-export type Platform = (typeof PLATFORMS)[number];
+export const ALL_PLATFORMS = ["All", "TikTok", "Facebook", "Instagram", "YouTube", "Telegram"] as const;
+export type Platform = (typeof ALL_PLATFORMS)[number];
+// Only advertise platforms the provider currently sells (no YouTube services exist yet).
+export const PLATFORMS: readonly Platform[] = ALL_PLATFORMS.filter((p) => p !== "YouTube");
 
 export function matchesPlatform(text: string, p: Platform): boolean {
   if (p === "All") return true;

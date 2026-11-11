@@ -13,7 +13,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Zaria — Quiet, honest social growth for Myanmar" },
-      { name: "description", content: "Followers, likes and views for TikTok, Facebook, Instagram, YouTube and Telegram. Transparent prices in Kyat, top up with KBZPay or WavePay." },
+      { name: "description", content: "Followers, likes and views for TikTok, Facebook, Instagram and Telegram. Transparent prices in Kyat, top up with KBZPay or WavePay." },
       { property: "og:title", content: "Zaria — Quiet, honest social growth for Myanmar" },
       { property: "og:description", content: "Transparent SMM services for creators and brands in Myanmar. Pay with KBZPay or WavePay." },
       { property: "og:type", content: "website" },
@@ -34,7 +34,7 @@ function Index() {
             Grow your social, <span className="text-gradient">like royalty.</span>
           </h1>
           <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
-            Zaria helps creators and brands across Myanmar grow on TikTok, Facebook, Instagram, YouTube and Telegram — with honest prices in Kyat and top-ups through KBZPay or WavePay.
+            Zaria helps creators and brands across Myanmar grow on TikTok, Facebook, Instagram and Telegram — with honest prices in Kyat and top-ups through KBZPay or WavePay.
           </p>
           <div className="hero-actions relative mt-8 flex flex-wrap gap-3">
             <span aria-hidden="true" className="cta-pulse-ring" />
@@ -46,6 +46,10 @@ function Index() {
               <Link to="/auth" search={{ mode: "signup" }}>Get started <ArrowRight /></Link>
             </Button>
             <Button asChild size="lg" variant="outline"><Link to="/auth">Sign in</Link></Button>
+            </>}
+            {ready && <>
+              <Button asChild size="lg" variant="outline"><Link to="/add-funds">Top up</Link></Button>
+              <Button asChild size="lg" variant="outline"><a href="#catalogue">View catalogue</a></Button>
             </>}
           </div>
         </div>
@@ -70,7 +74,7 @@ function Index() {
       <section aria-hidden="true" className="marquee mx-auto max-w-6xl px-5 pb-10">
         <div className="marquee-track">
           {[0, 1].flatMap((r) => PLATFORMS.filter((p) => p !== "All").map((p) => (
-            <span key={`${r}-${p}`} className="flex items-center gap-2 font-serif text-lg text-muted-foreground"><PlatformLogo platform={p} className="size-6" />{p}</span>
+            <span key={`${r}-${p}`} className="flex shrink-0 items-center gap-2 whitespace-nowrap font-serif text-lg text-muted-foreground"><PlatformLogo platform={p} className="size-6" />{p}</span>
           )))}
         </div>
       </section>
@@ -91,7 +95,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl overflow-hidden px-5 py-16">
+      <section id="catalogue" className="mx-auto w-full max-w-6xl scroll-mt-20 overflow-hidden px-5 py-16">
         <p className="eyebrow">The catalogue</p>
         <h2 className="mt-3 text-4xl md:text-5xl">Services & rates</h2>
         <p className="mt-3 max-w-lg text-sm text-muted-foreground">Prices shown per 1,000. No hidden fees.</p>

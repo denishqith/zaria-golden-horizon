@@ -27,6 +27,7 @@ export type Database = {
           total_charge: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           api_order_id?: string | null
           created_at?: string
@@ -77,6 +78,7 @@ export type Database = {
           full_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           balance?: number
@@ -112,6 +114,7 @@ export type Database = {
           selling_rate: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_customized?: boolean
           api_service_id?: number
@@ -157,6 +160,7 @@ export type Database = {
           transaction_last_6_digits: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -193,6 +197,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -216,6 +221,7 @@ export type Database = {
           topup_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_id: string
           amount: number
@@ -266,7 +272,7 @@ export type Database = {
         Args: { _admin: string; _delta: number; _note?: string; _user: string }
         Returns: number
       }
-      admin_dashboard: { Args: never; Returns: Json }
+      admin_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_review_topup: {
         Args: { _admin: string; _approve: boolean; _id: string }
         Returns: number

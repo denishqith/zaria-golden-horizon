@@ -12,6 +12,7 @@ import { useSession } from "@/hooks/use-auth";
 import { isPurchasableService } from "@/lib/provider-catalog";
 import { RowsSkeleton } from "@/components/LoadingSkeleton";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export function useServices() {
   return useQuery({
@@ -43,26 +44,43 @@ export function ServiceCatalog() {
   const { user } = useSession();
   const [platform, setPlatform] = useState<Platform>("All");
   const [q, setQ] = useState("");
-  const [shown, setShown] = useState(PAGE);
+  const [category, setCategory] = useState("All");
+  const [page, setPage] = useState(1);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [detailId, setDetailId] = useState<string | null>(null);
 
   const groups = useMemo(() => {
     const rows = data
       .filter((s) => matchesPlatform(`${s.category} ${s.name}`, platform))
+      .filter((s) => category === "All" || s.category === category)
       .filter((s) => !q || `${s.name} ${s.category}`.toLowerCase().includes(q.toLowerCase()));
     const map = new Map<string, any[]>();
     for (const s of rows) map.set(s.category, [...(map.get(s.category) ?? []), s]);
     return [...map.entries()];
-  }, [data, platform, q]);
+  }, [data, platform, category, q]);
+
+  const categories = useMemo(() => [...new Set(data
+    .filter((s) => matchesPlatform(`${s.category} ${s.name}`, platform))
+    .map((s) => s.category))].sort(), [data, platform]);
+  const pageCount = Math.max(1, Math.ceil(groups.length / PAGE));
+  const visibleGroups = groups.slice((page - 1) * PAGE, page * PAGE);
 
   return (
     <div>
       <div className="flex min-w-0 flex-col gap-5">
-        <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setShown(PAGE); }} options={PLATFORMS} />
-        <div className="relative w-full md:max-w-sm md:self-end">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Search services" value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} className="glass rounded-full pl-9" />
+        <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setCategory("All"); setPage(1); }} options={PLATFORMS} />
+        <div className="flex w-full flex-col gap-3 md:max-w-sm md:self-end">
+          <div className="relative w-full">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input placeholder="Search services" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="glass rounded-full pl-9" />
+          </div>
+          <Select value={category} onValueChange={(value) => { setCategory(value); setPage(1); }}>
+            <SelectTrigger aria-label="Filter by category" className="glass w-full rounded-full"><SelectValue placeholder="All categories" /></SelectTrigger>
+            <SelectContent className="max-w-[calc(100vw-2rem)]">
+              <SelectItem value="All">All categories</SelectItem>
+              {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -71,7 +89,7 @@ export function ServiceCatalog() {
       {!isLoading && !error && groups.length === 0 && <p className="glass mt-6 rounded-2xl p-6 text-sm text-muted-foreground">No services found.</p>}
 
       <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-        {groups.slice(0, shown).map(([cat, items]) => (
+        {visibleGroups.map(([cat, items]) => (
           <div key={cat} className="service-tilt hairline-card min-w-0 overflow-hidden rounded-lg">
             <div className="flex items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
               <PlatformLogo platform={platformForService(cat)} />
@@ -103,12 +121,14 @@ export function ServiceCatalog() {
           </div>
         ))}
       </div>
-      {groups.length > shown && (
-        <div className="mt-6 text-center">
-          <Button variant="outline" onClick={() => setShown((n) => n + PAGE)}>
-            Show more categories
-          </Button>
-        </div>
+      {!isLoading && !error && groups.length > 0 && (
+        <nav aria-label="Catalogue pages" className="glass mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm">
+          <span className="num text-muted-foreground">Page {page} of {pageCount} · {groups.length} categories</span>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Previous</Button>
+            <Button variant="outline" size="sm" disabled={page >= pageCount} onClick={() => setPage((p) => Math.min(pageCount, p + 1))}>Next</Button>
+          </div>
+        </nav>
       )}
     </div>
   );

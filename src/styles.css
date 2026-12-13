@@ -68,9 +68,9 @@
 }
 
 :root {
-  --glass-surface: linear-gradient(135deg, oklch(1 0 0 / 0.84), oklch(1 0 0 / 0.46) 48%, oklch(1 0 0 / 0.64));
-  --glass-border: oklch(0.78 0.06 295 / 0.7);
-  --glass-shadow: 0 16px 36px -16px oklch(0.4 0.08 290 / 0.3), 0 4px 12px -6px oklch(0.5 0.09 290 / 0.18), inset 0 2px 0 oklch(1 0 0 / 0.95), inset 0 -1px 0 oklch(1 0 0 / 0.7);
+  --glass-surface: linear-gradient(135deg, oklch(1 0 0 / 0.92), oklch(1 0 0 / 0.6) 48%, oklch(1 0 0 / 0.76));
+  --glass-border: oklch(0.76 0.075 295 / 0.72);
+  --glass-shadow: 0 22px 48px -18px oklch(0.4 0.08 290 / 0.3), 0 6px 18px -8px oklch(0.5 0.09 290 / 0.2), inset 0 2px 0 oklch(1 0 0 / 0.98), inset 0 -1px 0 oklch(1 0 0 / 0.78);
   --glass-backdrop-violet: oklch(0.77 0.14 295 / 0.52);
   --glass-backdrop-rose: oklch(0.85 0.095 355 / 0.58);
   --glass-backdrop-lilac: oklch(0.86 0.075 315 / 0.55);

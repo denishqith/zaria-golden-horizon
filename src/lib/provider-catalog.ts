@@ -38,6 +38,7 @@ export function providerServiceRow(service: ProviderService, updatedAt: string) 
     description: buildDescription(service),
     average_time: typeof time === "string" && time.trim() ? time.trim() : null,
     is_active: !isDeletedProviderService(service),
+    deleted_at: null,
     updated_at: updatedAt,
   };
 }

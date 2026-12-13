@@ -33,8 +33,8 @@ export function SiteHeader() {
   const name = data?.profile?.full_name || user?.email?.split("@")[0] || "";
 
   return (
-    <header className="sticky top-0 z-40 glass border-x-0 border-t-0">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+    <header className="sticky top-3 z-40 mx-auto w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl glass">
+      <div className="mx-auto flex h-16 items-center justify-between px-4 sm:px-5">
         <Link to="/" className="flex items-center gap-2">
           <img src={icon.url} alt="Zaria logo" className="size-9 object-contain" />
           <span className="font-serif text-xl font-bold tracking-[0.18em]">ZARIA</span>

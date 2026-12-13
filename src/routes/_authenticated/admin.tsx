@@ -53,7 +53,7 @@ function Admin() {
     setSyncing(true);
     try {
       const r = await sync();
-      toast.success(`Synced ${r.count} services with +50% markup`);
+      toast.success(`Sync API: ${r.providerTotal} received · ${r.inserted} added · ${r.updated} updated · ${r.removed} removed · ${r.deletedSkipped} deleted skipped`);
       if (r.unavailableDescriptions) toast.warning(`Provider descriptions could not be retrieved for ${r.unavailableDescriptions} services.`);
       qc.invalidateQueries({ queryKey: ["services"] });
       qc.invalidateQueries({ queryKey: ["admin-services"] });
@@ -95,7 +95,7 @@ function Admin() {
         </div>
         <div className="hairline-card flex min-w-0 flex-col justify-between gap-3 p-5">
           <p className="eyebrow">Catalogue</p>
-          <Button className="h-auto min-h-10 w-full whitespace-normal px-3 py-2 text-center" onClick={doSync} disabled={syncing}>{syncing ? "Syncing…" : "Sync services from SocialBoostMm (+50% markup)"}</Button>
+          <Button className="h-auto min-h-10 w-full whitespace-normal px-3 py-2 text-center" onClick={doSync} disabled={syncing}>{syncing ? "Syncing…" : "Sync API (+10% markup)"}</Button>
           <Button variant="outline" className="h-auto min-h-10 w-full whitespace-normal px-3 py-2" disabled={testing} onClick={async () => { setTesting(true); try { const r = await testTg(); if (r.ok) toast.success("Test message sent to Telegram"); else toast.error(r.error ?? "Telegram failed"); } catch (e: any) { toast.error(e?.message ?? "Telegram failed"); } finally { setTesting(false); } }}>{testing ? "Sending…" : "Send test Telegram message"}</Button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-export const MARKUP = 1.5;
+export const MARKUP = 1.1;
 
 export function sellingRate(originalRate: number | string): number {
   return Math.round(Number(originalRate) * MARKUP * 10000) / 10000;

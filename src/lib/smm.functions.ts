@@ -7,7 +7,7 @@ import { serviceInput, walletInput, orderStatusInput } from "@/lib/admin-validat
 
 async function smm(params: Record<string, string | number>) {
   const url = process.env["SMM_API_URL"] || "https://socialboostmm.com/api/v2";
-  const key = process.env["SMM_API_KEY"];
+  const key = process.env["SOCIALBOOST_API_KEY"];
   if (!key) throw new Error("Provider API key is not configured");
   const body = new URLSearchParams({ key, ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) });
   const res = await fetch(url, {
@@ -50,29 +50,34 @@ export const syncServices = createServerFn({ method: "POST" })
       return providerServiceRow({ ...s, description: detail?.description ?? s.description, average_time: detail?.average_time ?? s.average_time }, new Date().toISOString());
     });
     const db = await admin();
-    const protectedIds = new Set<number>();
+    const existingRows: { api_service_id: number; deleted_at: string | null }[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data: existing, error } = await db.from("services").select("api_service_id").eq("admin_customized", true).range(from, from + 999);
+      const { data: existing, error } = await db.from("services").select("api_service_id, deleted_at").range(from, from + 999);
       if (error) throw new Error(error.message);
-      for (const s of existing ?? []) protectedIds.add(s.api_service_id);
+      existingRows.push(...(existing ?? []));
       if (!existing || existing.length < 1000) break;
     }
-    const imported = rows.filter(s => !protectedIds.has(s.api_service_id));
-    for (let i = 0; i < imported.length; i += 500) {
-      const { error } = await db.from("services").upsert(imported.slice(i, i + 500), { onConflict: "api_service_id" });
+    const existingIds = new Set(existingRows.map(s => s.api_service_id));
+    const inserted = rows.filter(s => !existingIds.has(s.api_service_id)).length;
+    const updated = rows.length - inserted;
+    for (let i = 0; i < rows.length; i += 500) {
+      const { error } = await db.from("services").upsert(rows.slice(i, i + 500), { onConflict: "api_service_id" });
       if (error) throw new Error(error.message);
     }
-    // Refresh provider metadata without overwriting administrator prices or activation choices.
-    for (const row of rows.filter(s => protectedIds.has(s.api_service_id))) {
-      const { error } = await db.from("services").update({ description: row.description, average_time: row.average_time, updated_at: row.updated_at }).eq("api_service_id", row.api_service_id);
+    const providerIds = new Set(list.map(s => Number(s.service)));
+    const deletedIds = new Set(list.filter(isDeletedProviderService).map(s => Number(s.service)));
+    const removedIds = existingRows
+      .filter(s => s.api_service_id > 0 && (!providerIds.has(s.api_service_id) || deletedIds.has(s.api_service_id)))
+      .map(s => s.api_service_id);
+    const removed = existingRows.filter(s => s.api_service_id > 0 && !s.deleted_at && removedIds.includes(s.api_service_id)).length;
+    const retiredAt = new Date().toISOString();
+    for (let i = 0; i < removedIds.length; i += 500) {
+      const { error } = await db.from("services").update({ is_active: false, deleted_at: retiredAt, updated_at: retiredAt }).in("api_service_id", removedIds.slice(i, i + 500));
       if (error) throw new Error(error.message);
     }
-    const deletedIds = list.filter(isDeletedProviderService).map(s => Number(s.service));
-    for (let i = 0; i < deletedIds.length; i += 500) {
-      const { error } = await db.from("services").update({ is_active: false }).in("api_service_id", deletedIds.slice(i, i + 500));
-      if (error) throw new Error(error.message);
-    }
-    return { count: rows.length, unavailableDescriptions };
+    const { count: activeTotal, error: countError } = await db.from("services").select("id", { count: "exact", head: true }).eq("is_active", true).is("deleted_at", null);
+    if (countError) throw new Error(countError.message);
+    return { count: rows.length, providerTotal: list.length, inserted, updated, removed, deletedSkipped: deletedIds.size, activeTotal: activeTotal ?? 0, unavailableDescriptions };
   });
 
 export const providerBalance = createServerFn({ method: "POST" })

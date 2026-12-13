@@ -1,6 +1,6 @@
-- [ ] Apply white liquid-glass presentation without changing routes or copy.
-- [ ] Switch provider sync to SOCIALBOOST_API_KEY, 10% markup, full active import, stale/deleted retirement, and detailed counts.
-- [ ] Add catalogue search, exact category filtering, and pagination; keep admin one-click Sync API.
+- [x] Apply white liquid-glass presentation without changing routes or copy.
+- [x] Switch provider sync to SOCIALBOOST_API_KEY, 10% markup, full active import, stale/deleted retirement, and detailed counts; 932 received, 166 inserted, 217 updated, 623 retired, 549 deleted skipped, 383 active.
+- [x] Add catalogue search, exact category filtering, and pagination; keep admin one-click Sync API.
 - [ ] Verify prices, sync counts, mobile/desktop UI and tests; publish only to the existing domain.
 - [x] Strengthen light frosted glass consistently without changing content or behavior; public site returns HTTP 200 with the new finish visibly confirmed. Desktop/mobile preview and 5 navigation/payment/pricing tests pass; signed-in card inspection unavailable because no account matches the requester.
 - [x] Expand /admin dashboard, top-ups, orders, services and users without changing existing design.

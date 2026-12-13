@@ -5,6 +5,7 @@ import {
   createRootRouteWithContext,
   useRouter,
   useRouterState,
+  useHydrated,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -114,7 +115,9 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const pending = useRouterState({ select: state => state.isLoading || state.status === "pending" });
+  const hydrated = useHydrated();
+  const routePending = useRouterState({ select: state => state.isLoading || state.status === "pending" });
+  const pending = hydrated && routePending;
   const pathname = useRouterState({ select: state => state.location.pathname });
   useReveal(`${pathname}:${pending}`);
 

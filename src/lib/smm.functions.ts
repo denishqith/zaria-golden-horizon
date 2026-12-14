@@ -1,9 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { normalizeStatus, orderCharge } from "@/lib/pricing";
+import { normalizeStatus } from "@/lib/pricing";
 import { isDeletedProviderService, isPurchasableService, providerServiceRow, type ProviderService } from "@/lib/provider-catalog";
 import { serviceInput, walletInput, orderStatusInput } from "@/lib/admin-validation";
+
+class ProviderRejectedError extends Error {}
 
 async function smm(params: Record<string, string | number>) {
   const url = process.env["SMM_API_URL"] || "https://socialboostmm.com/api/v2";
@@ -22,7 +24,7 @@ async function smm(params: Record<string, string | number>) {
   } catch {
     throw new Error(`Provider returned an invalid response (${res.status})`);
   }
-  if (data && typeof data === "object" && !Array.isArray(data) && data.error) throw new Error(String(data.error));
+  if (data && typeof data === "object" && !Array.isArray(data) && data.error) throw new ProviderRejectedError(String(data.error));
   return data;
 }
 
@@ -50,18 +52,20 @@ export const syncServices = createServerFn({ method: "POST" })
       return providerServiceRow({ ...s, description: detail?.description ?? s.description, average_time: detail?.average_time ?? s.average_time }, new Date().toISOString());
     });
     const db = await admin();
-    const existingRows: { api_service_id: number; deleted_at: string | null }[] = [];
+    const existingRows: { api_service_id: number; deleted_at: string | null; admin_customized: boolean }[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data: existing, error } = await db.from("services").select("api_service_id, deleted_at").range(from, from + 999);
+      const { data: existing, error } = await db.from("services").select("api_service_id, deleted_at, admin_customized").range(from, from + 999);
       if (error) throw new Error(error.message);
       existingRows.push(...(existing ?? []));
       if (!existing || existing.length < 1000) break;
     }
     const existingIds = new Set(existingRows.map(s => s.api_service_id));
+    const customizedIds = new Set(existingRows.filter(s => s.admin_customized).map(s => s.api_service_id));
+    const upsertRows = rows.filter(s => !customizedIds.has(s.api_service_id));
     const inserted = rows.filter(s => !existingIds.has(s.api_service_id)).length;
-    const updated = rows.length - inserted;
-    for (let i = 0; i < rows.length; i += 500) {
-      const { error } = await db.from("services").upsert(rows.slice(i, i + 500), { onConflict: "api_service_id" });
+    const updated = upsertRows.length - inserted;
+    for (let i = 0; i < upsertRows.length; i += 500) {
+      const { error } = await db.from("services").upsert(upsertRows.slice(i, i + 500), { onConflict: "api_service_id" });
       if (error) throw new Error(error.message);
     }
     const providerIds = new Set(list.map(s => Number(s.service)));
@@ -105,54 +109,64 @@ export const getMyOrders = createServerFn({ method: "GET" })
 export const placeOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({ serviceId: z.string().uuid(), link: z.string().trim().min(4).max(500), quantity: z.number().int().positive() }).parse(d),
+    z.object({ serviceId: z.string().uuid(), link: z.string().trim().min(4).max(500), quantity: z.number().int().positive(), requestId: z.string().uuid() }).parse(d),
   )
   .handler(async ({ data, context }) => {
     const db = await admin();
-    const { data: svc, error } = await db.from("services").select("*").eq("id", data.serviceId).eq("is_active", true).maybeSingle();
-    if (error || !svc) throw new Error("Service not available");
-    if (!isPurchasableService(svc)) throw new Error("Service not available");
-    if (data.quantity < svc.min_order || data.quantity > svc.max_order)
-      throw new Error(`Quantity must be between ${svc.min_order} and ${svc.max_order}`);
-    const charge = orderCharge(data.quantity, svc.selling_rate);
-    const { error: debitErr } = await db.rpc("adjust_balance", { _user: context.userId, _delta: -charge });
-    if (debitErr) throw new Error("Insufficient balance. Please add funds.");
-    let apiOrderId: string;
-    try {
-      if (svc.api_service_id < 0) {
-        apiOrderId = "";
-      } else {
-      const res = await smm({ action: "add", service: svc.api_service_id, link: data.link, quantity: data.quantity });
-      if (!res.order) throw new Error("Provider did not return an order ID");
-      apiOrderId = String(res.order);
-      }
-    } catch (e) {
-      await db.rpc("adjust_balance", { _user: context.userId, _delta: charge });
-      throw e;
+    const { data: reservedJson, error: reserveError } = await db.rpc("reserve_order", {
+      _user: context.userId, _service: data.serviceId, _link: data.link, _quantity: data.quantity, _request: data.requestId,
+    });
+    if (reserveError) {
+      if (/insufficient balance/i.test(reserveError.message)) throw new Error("Balance မလောက်ပါ။ ကျေးဇူးပြုပြီး အရင် Top up လုပ်ပါ။");
+      throw new Error(reserveError.message);
     }
-    const { data: order, error: insErr } = await db
-      .from("orders")
-      .insert({
-        user_id: context.userId,
-        api_order_id: apiOrderId || null,
-        service_id: svc.id,
-        service_name: svc.name,
-        target_link: data.link,
-        quantity: data.quantity,
-        total_charge: charge,
-        status: "Pending",
-      })
-      .select()
-      .single();
-    if (insErr) throw new Error(insErr.message);
+    const reserved = reservedJson as { order: any; newlyReserved: boolean };
+    let order = reserved.order;
+    if (["Accepted", "Rejected", "Needs review"].includes(order.provider_submission_status)) return order;
+
+    const { data: claimed, error: claimError } = await db.rpc("claim_order_submission", { _order: order.id });
+    if (claimError) throw new Error(claimError.message);
+    if (!claimed) {
+      const { data: current } = await db.from("orders").select("*").eq("id", order.id).single();
+      return current ?? order;
+    }
+
     try {
-      const { sendTelegram, escapeHtml: h, mmTime } = await import("@/lib/notify-telegram.server");
-      const { data: p } = await db.from("profiles").select("full_name,email").eq("id", context.userId).maybeSingle();
-      await sendTelegram(
-        `🛒 <b>New order</b>\nService: ${h(svc.name)}\nQuantity: ${data.quantity.toLocaleString()}\nTotal: ${h(charge.toLocaleString())} Ks\nLink: ${h(data.link)}\nUser: ${h(p?.full_name || "—")} (${h(p?.email)})\nStatus: Pending\nTime: ${mmTime(order.created_at)}`,
-      );
-    } catch (e) { console.error("Order alert failed:", e); }
-    return order;
+      let apiOrderId = "";
+      if (order.service_id) {
+        const { data: svc, error: serviceError } = await db.from("services").select("api_service_id").eq("id", order.service_id).single();
+        if (serviceError || !svc) throw new Error("Service details are unavailable");
+        if (svc.api_service_id >= 0) {
+          const res = await smm({ action: "add", service: svc.api_service_id, link: data.link, quantity: data.quantity });
+          if (!res.order) throw new Error("Provider did not return an order ID");
+          apiOrderId = String(res.order);
+        }
+      }
+      const { data: completedJson, error: completeError } = await db.rpc("complete_order_submission", { _order: order.id, _provider_id: apiOrderId });
+      if (completeError) throw completeError;
+      order = completedJson;
+      try {
+        const { sendTelegram, escapeHtml: h, mmTime } = await import("@/lib/notify-telegram.server");
+        const { data: p } = await db.from("profiles").select("full_name,email").eq("id", context.userId).maybeSingle();
+        await sendTelegram(
+          `🛒 <b>New order</b>\nService: ${h(order.service_name)}\nQuantity: ${Number(order.quantity).toLocaleString()}\nTotal: ${h(Number(order.total_charge).toLocaleString())} Ks\nLink: ${h(order.target_link)}\nUser: ${h(p?.full_name || "—")} (${h(p?.email)})\nStatus: Pending\nTime: ${mmTime(order.created_at)}`,
+        );
+      } catch (e) { console.error("Order alert failed:", e); }
+      return order;
+    } catch (e) {
+      if (e instanceof ProviderRejectedError) {
+        const { data: refundedJson, error: refundError } = await db.rpc("reject_order_and_refund", { _order: order.id, _message: "Provider rejected the order; wallet refunded." });
+        if (!refundError) return refundedJson;
+        console.error("Order refund failed:", refundError);
+      }
+      const { data: reviewJson, error: reviewError } = await db.rpc("mark_order_needs_review", {
+        _order: order.id,
+        _message: e instanceof ProviderRejectedError ? "Provider rejected the order, but the refund needs review." : "Provider response was unclear; no automatic refund was made.",
+      });
+      if (!reviewError) return reviewJson;
+      console.error("Could not mark order for review:", reviewError);
+      throw new Error("Order needs review. Please contact support before trying again.");
+    }
   });
 
 export const notifyNewTopup = createServerFn({ method: "POST" })
@@ -192,7 +206,7 @@ export const refreshOrders = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ orderIds: z.array(z.string().uuid()).max(100).optional() }).parse(d))
   .handler(async ({ data, context }) => {
     // RLS limits this to the caller's orders (or all for admins)
-    let q = context.supabase.from("orders").select("id, api_order_id, status").not("api_order_id", "is", null);
+    let q = context.supabase.from("orders").select("id, api_order_id, status").not("api_order_id", "is", null).or("provider_submission_status.eq.Accepted,provider_submission_status.is.null");
     if (data.orderIds?.length) q = q.in("id", data.orderIds);
     else q = q.in("status", ["Pending", "In progress"]).limit(100);
     const { data: orders, error } = await q;
@@ -205,7 +219,8 @@ export const refreshOrders = createServerFn({ method: "POST" })
         const res = await smm({ action: "status", order: o.api_order_id });
         const status = normalizeStatus(res.status);
         if (status !== o.status) {
-          await db.from("orders").update({ status }).eq("id", o.id);
+          const { error: updateError } = await db.from("orders").update({ status }).eq("id", o.id);
+          if (updateError) throw updateError;
           updated++;
         }
       } catch {

@@ -1,25 +1,42 @@
 export const MARKUP = 1.1;
 
+export type PricedService = { selling_rate: number | string; min_order: number; max_order: number };
+
 export function sellingRate(originalRate: number | string): number {
-  return Math.round(Number(originalRate) * MARKUP * 10000) / 10000;
+  return Math.round(Number(originalRate) * MARKUP);
 }
 
-export function orderCharge(quantity: number, ratePer1000: number | string): number {
-  return Math.round((quantity / 1000) * Number(ratePer1000) * 100) / 100;
+export function isPerItem(service: Pick<PricedService, "min_order" | "max_order">): boolean {
+  return service.min_order === 1 && service.max_order === 1;
+}
+
+export function orderCharge(quantity: number, rate: number | string, perItem = false): number {
+  return Math.round(quantity * Number(rate) / (perItem ? 1 : 1000));
+}
+
+export function serviceCharge(quantity: number, service: PricedService): number {
+  return orderCharge(quantity, service.selling_rate, isPerItem(service));
+}
+
+export function rateUnit(service: Pick<PricedService, "min_order" | "max_order">): string {
+  return isPerItem(service) ? "per item" : "per 1,000";
 }
 
 export function formatKs(n: number | string | null | undefined): string {
-  const v = Number(n ?? 0);
-  return `${v.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} Ks`;
+  const value = Number(n ?? 0);
+  return `${Math.round(Number.isFinite(value) ? value : 0).toLocaleString("en-US")} Ks`;
 }
 
-export const ALL_PLATFORMS = ["All", "TikTok", "Facebook", "Instagram", "YouTube", "Telegram"] as const;
+export const ALL_PLATFORMS = ["All", "TikTok", "Facebook", "Instagram", "YouTube", "Telegram", "Other"] as const;
 export type Platform = (typeof ALL_PLATFORMS)[number];
 // Only advertise platforms the provider currently sells (no YouTube services exist yet).
 export const PLATFORMS: readonly Platform[] = ALL_PLATFORMS.filter((p) => p !== "YouTube");
 
 export function matchesPlatform(text: string, p: Platform): boolean {
   if (p === "All") return true;
+  if (p === "Other") {
+    return !ALL_PLATFORMS.some((other) => other !== "All" && other !== "Other" && other !== "YouTube" && matchesPlatform(text, other));
+  }
   const t = text.toLowerCase();
   if (p === "YouTube") return t.includes("youtube") || t.includes("yt ");
   if (p === "Facebook") return t.includes("facebook") || t.includes("fb ");

@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { placeOrder } from "@/lib/smm.functions";
-import { formatKs, matchesPlatform, orderCharge, PLATFORMS, type Platform } from "@/lib/pricing";
+import { formatKs, matchesPlatform, PLATFORMS, rateUnit, serviceCharge, type Platform } from "@/lib/pricing";
 import { useServices } from "@/components/ServiceCatalog";
 import { PlatformPills } from "@/components/PlatformPills";
 import { Button } from "@/components/ui/button";
@@ -12,8 +13,25 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { resolveOrderSelection, type OrderService } from "@/lib/order-selection";
+import { canonicalCategory, usefulAverageTime } from "@/lib/service-display";
 
 type OrderFormProps = { balance: number; initialServiceId?: string | undefined; initialQuantity?: number | undefined };
+type OrderIntent = { serviceId: string; link: string; quantity: number; requestId: string };
+const INTENT_KEY = "zaria-order-intent";
+
+function storedRequest(intent: Omit<OrderIntent, "requestId">): string {
+  try {
+    const previous = JSON.parse(sessionStorage.getItem(INTENT_KEY) ?? "null") as OrderIntent | null;
+    if (previous && previous.serviceId === intent.serviceId && previous.link === intent.link && previous.quantity === intent.quantity) return previous.requestId;
+  } catch { /* A new request ID is safe when storage is unavailable. */ }
+  const requestId = crypto.randomUUID();
+  try { sessionStorage.setItem(INTENT_KEY, JSON.stringify({ ...intent, requestId })); } catch { /* The server still prevents concurrent duplicates. */ }
+  return requestId;
+}
+
+function clearStoredRequest() {
+  try { sessionStorage.removeItem(INTENT_KEY); } catch { /* no-op */ }
+}
 
 export function NewOrderForm(props: OrderFormProps) {
   const { data: services = [], isLoading, isError } = useServices();
@@ -30,90 +48,142 @@ export function NewOrderForm(props: OrderFormProps) {
 
 function OrderForm({ balance, services, initialServiceId, initialQuantity }: OrderFormProps & { services: OrderService[] }) {
   const initial = resolveOrderSelection(services, initialServiceId, initialQuantity);
+  const normalized = useMemo(() => services.map((service) => ({ ...service, category: canonicalCategory(service.category) })), [services]);
   const [platform, setPlatform] = useState<Platform>("All");
-  const [category, setCategory] = useState(initial.service?.category ?? "");
+  const [category, setCategory] = useState(initial.service ? canonicalCategory(initial.service.category) : "");
   const [serviceId, setServiceId] = useState(initial.service?.id ?? "");
   const [link, setLink] = useState("");
   const [qty, setQty] = useState(initial.quantity);
   const [busy, setBusy] = useState(false);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const [insufficient, setInsufficient] = useState(false);
+  const submissionGuard = useRef(false);
   const place = useServerFn(placeOrder);
   const qc = useQueryClient();
   const navigate = useNavigate();
 
-  const filtered = useMemo(() => services.filter((s) => matchesPlatform(`${s.category} ${s.name}`, platform)), [services, platform]);
-  const categories = useMemo(() => [...new Set(filtered.map((s) => s.category))], [filtered]);
+  const filtered = useMemo(() => normalized.filter((s) => matchesPlatform(`${s.category} ${s.name}`, platform)), [normalized, platform]);
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const service of filtered) counts.set(service.category, (counts.get(service.category) ?? 0) + 1);
+    return [...counts.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [filtered]);
+  const visibleCategories = showAllCategories ? categories : categories.slice(0, 8);
   const inCat = filtered.filter((s) => s.category === category);
-  const svc = services.find((s) => s.id === serviceId);
+  const svc = normalized.find((s) => s.id === serviceId);
   const quantity = Number(qty) || 0;
-  const charge = svc ? orderCharge(quantity, svc.selling_rate) : 0;
-  const qtyOk = svc && quantity >= svc.min_order && quantity <= svc.max_order;
+  const charge = svc ? serviceCharge(quantity, svc) : 0;
+  const qtyOk = !!svc && quantity >= svc.min_order && quantity <= svc.max_order;
+  const averageTime = usefulAverageTime(svc?.average_time);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (submissionGuard.current) return;
     if (!svc) { toast.error("Choose a service"); return; }
     if (!qtyOk) { toast.error(`Quantity must be between ${svc.min_order} and ${svc.max_order}`); return; }
-    if (charge > balance) { toast.error("Insufficient balance. Please add funds."); return; }
+    if (charge < 1) { toast.error("Order total must be at least 1 Ks. Please increase the quantity."); return; }
+    if (balance <= 0 || charge > balance) {
+      setInsufficient(true);
+      toast.error("Balance မလောက်ပါ။ ကျေးဇူးပြုပြီး အရင် Top up လုပ်ပါ။");
+      return;
+    }
+    submissionGuard.current = true;
     setBusy(true);
+    setInsufficient(false);
     try {
-      await place({ data: { serviceId: svc.id, link: link.trim(), quantity } });
-      toast.success("Order placed");
+      const normalizedLink = link.trim();
+      const requestId = storedRequest({ serviceId: svc.id, link: normalizedLink, quantity });
+      const order = await place({ data: { serviceId: svc.id, link: normalizedLink, quantity, requestId } });
       qc.invalidateQueries();
+      if (order.status === "Refunded") {
+        clearStoredRequest();
+        toast.error("Provider rejected the order. Your wallet was refunded.");
+      } else if (order.status === "Needs review") {
+        toast.warning("Provider response was unclear. Your order is marked Needs review; no automatic refund was made.");
+      } else if (order.provider_submission_status === "Accepted") {
+        clearStoredRequest();
+        toast.success("Order placed");
+      } else {
+        toast.info("This order is already being processed. No duplicate order was created.");
+      }
       navigate({ to: "/orders" });
     } catch (err: any) {
-      toast.error(err?.message ?? "Could not place order");
+      const message = err?.message ?? "Could not place order";
+      if (/insufficient balance|Balance မလောက်ပါ/i.test(message)) setInsufficient(true);
+      toast.error(message);
     } finally {
+      submissionGuard.current = false;
       setBusy(false);
     }
   }
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setCategory(""); setServiceId(""); }} options={PLATFORMS} />
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="min-w-0 space-y-1.5">
-          <Label>Category</Label>
-          <Select value={category} onValueChange={(v) => { setCategory(v); setServiceId(""); }}>
-            <SelectTrigger className="w-full [&>span]:truncate"><SelectValue placeholder="Choose a category" /></SelectTrigger>
-            <SelectContent className="max-w-[calc(100vw-2rem)]">{categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-          </Select>
-        </div>
-        <div className="min-w-0 space-y-1.5">
-          <Label>Service</Label>
-          <Select value={serviceId} onValueChange={setServiceId} disabled={!category}>
-            <SelectTrigger className="w-full [&>span]:truncate"><SelectValue placeholder="Choose a service" /></SelectTrigger>
-            <SelectContent className="max-w-[calc(100vw-2rem)]">
-              {inCat.map((s) => (
-                <SelectItem key={s.id} value={s.id}>{s.name} — {formatKs(s.selling_rate)}/1k</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+      <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setCategory(""); setServiceId(""); setShowAllCategories(false); }} options={PLATFORMS} />
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-sm font-medium">Category</legend>
+        {categories.length === 0 ? <p className="glass rounded-2xl p-5 text-sm text-muted-foreground">No categories available for this platform.</p> : (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+            {visibleCategories.map((item) => {
+              const selected = category === item.name;
+              return (
+                <button
+                  key={item.name}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => { setCategory(item.name); setServiceId(""); }}
+                  className={`hairline-card relative min-h-24 min-w-0 rounded-2xl p-4 text-left transition-all ${selected ? "border-primary ring-2 ring-primary/25" : "hover:-translate-y-0.5"}`}
+                >
+                  {selected && <span className="absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" /></span>}
+                  <span className="my-text block break-words pr-6 text-sm font-medium">{item.name}</span>
+                  <span className="num mt-2 block text-xs text-muted-foreground">{item.count} {item.count === 1 ? "service" : "services"}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {categories.length > 8 && (
+          <Button type="button" variant="link" className="mt-3" onClick={() => setShowAllCategories((value) => !value)}>
+            {showAllCategories ? <ChevronUp /> : <ChevronDown />}{showAllCategories ? "Show fewer categories" : `Show all ${categories.length} categories`}
+          </Button>
+        )}
+      </fieldset>
+
+      <div className="min-w-0 space-y-1.5">
+        <Label>Service</Label>
+        <Select value={serviceId} onValueChange={setServiceId} disabled={!category}>
+          <SelectTrigger className="w-full [&>span]:truncate"><SelectValue placeholder={category ? "Choose a service" : "Choose a category first"} /></SelectTrigger>
+          <SelectContent className="max-w-[calc(100vw-2rem)]">
+            {inCat.map((s) => <SelectItem key={s.id} value={s.id}>{s.name} — {formatKs(s.selling_rate)} {rateUnit(s)}</SelectItem>)}
+          </SelectContent>
+        </Select>
       </div>
 
       {svc && (
         <div className="hairline-card p-5 text-sm">
           <p className="eyebrow">Service details</p>
-          <p className="mt-2">{svc.name}</p>
+          <p className="my-text mt-2 break-words">{svc.name}</p>
           {svc.description && <p className="mt-2 whitespace-pre-line text-muted-foreground">{svc.description}</p>}
           <div className="num mt-4 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
             <span>Min {svc.min_order.toLocaleString()}</span>
             <span>Max {svc.max_order.toLocaleString()}</span>
-            <span>Rate {formatKs(svc.selling_rate)} / 1,000</span>
-            <span>Average time: {svc.average_time || "Not provided"}</span>
+            <span>Rate {formatKs(svc.selling_rate)} {rateUnit(svc)}</span>
+            <span>Average time: {averageTime ?? "Information unavailable"}</span>
           </div>
         </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="min-w-0 space-y-1.5">
-          <Label htmlFor="link">Target link</Label>
-          <Input id="link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" required maxLength={500} />
-        </div>
-        <div className="min-w-0 space-y-1.5">
-          <Label htmlFor="qty">Quantity</Label>
-          <Input id="qty" type="number" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} placeholder={svc ? `${svc.min_order} – ${svc.max_order}` : ""} required />
-        </div>
+        <div className="min-w-0 space-y-1.5"><Label htmlFor="link">Target link</Label><Input id="link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" required maxLength={500} /></div>
+        <div className="min-w-0 space-y-1.5"><Label htmlFor="qty">Quantity</Label><Input id="qty" type="number" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} placeholder={svc ? `${svc.min_order} – ${svc.max_order}` : ""} required /></div>
       </div>
+
+      {(insufficient || (svc && qtyOk && charge > balance)) && (
+        <div role="alert" className="hairline-card flex flex-wrap items-center justify-between gap-3 border-primary/40 p-4">
+          <p className="my-text text-sm">Balance မလောက်ပါ။ ကျေးဇူးပြုပြီး အရင် Top up လုပ်ပါ။</p>
+          <Button asChild variant="outline" size="sm"><Link to="/add-funds">Top up</Link></Button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-4 border-t border-border pt-6 md:flex-row md:items-center md:justify-between">
         <div>

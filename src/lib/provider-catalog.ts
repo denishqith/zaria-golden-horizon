@@ -1,4 +1,5 @@
 import { buildDescription, sellingRate } from "@/lib/pricing";
+import { canonicalCategory } from "@/lib/service-display";
 
 export type ProviderService = {
   service: string | number;
@@ -30,7 +31,7 @@ export function providerServiceRow(service: ProviderService, updatedAt: string) 
   return {
     api_service_id: Number(service.service),
     name: String(service.name ?? "Service"),
-    category: String(service.category ?? "Other"),
+    category: canonicalCategory(String(service.category ?? "Other")),
     original_rate: Number(service.rate ?? 0),
     selling_rate: sellingRate(service.rate ?? 0),
     min_order: Number(service.min ?? 1),

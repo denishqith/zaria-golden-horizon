@@ -29,6 +29,13 @@
       "when": 1793418090496,
       "tag": "0003_provider_service_average_time",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797238358122,
+      "tag": "0004_idempotent_order_reservations_and_wallet_protection",
+      "breakpoints": true
     }
   ]
 }

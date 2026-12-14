@@ -17,9 +17,13 @@ export type Database = {
       orders: {
         Row: {
           api_order_id: string | null
+          client_request_id: string | null
           created_at: string
+          failure_message: string | null
           id: string
+          provider_submission_status: string | null
           quantity: number
+          refunded_at: string | null
           service_id: string | null
           service_name: string
           status: string
@@ -30,9 +34,13 @@ export type Database = {
         ComputedFields: never
         Insert: {
           api_order_id?: string | null
+          client_request_id?: string | null
           created_at?: string
+          failure_message?: string | null
           id?: string
+          provider_submission_status?: string | null
           quantity: number
+          refunded_at?: string | null
           service_id?: string | null
           service_name: string
           status?: string
@@ -42,9 +50,13 @@ export type Database = {
         }
         Update: {
           api_order_id?: string | null
+          client_request_id?: string | null
           created_at?: string
+          failure_message?: string | null
           id?: string
+          provider_submission_status?: string | null
           quantity?: number
+          refunded_at?: string | null
           service_id?: string | null
           service_name?: string
           status?: string
@@ -277,12 +289,35 @@ export type Database = {
         Args: { _admin: string; _approve: boolean; _id: string }
         Returns: number
       }
+      claim_order_submission: { Args: { _order: string }; Returns: boolean }
+      complete_order_submission: {
+        Args: { _order: string; _provider_id: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      mark_order_needs_review: {
+        Args: { _message: string; _order: string }
+        Returns: Json
+      }
+      reject_order_and_refund: {
+        Args: { _message: string; _order: string }
+        Returns: Json
+      }
+      reserve_order: {
+        Args: {
+          _link: string
+          _quantity: number
+          _request: string
+          _service: string
+          _user: string
+        }
+        Returns: Json
       }
     }
     Enums: {

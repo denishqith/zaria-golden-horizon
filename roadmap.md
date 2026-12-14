@@ -1,21 +1,10 @@
-- [x] Apply white liquid-glass presentation without changing routes or copy.
-- [x] Switch provider sync to SOCIALBOOST_API_KEY, 10% markup, full active import, stale/deleted retirement, and detailed counts; 932 received, 166 inserted, 217 updated, 623 retired, 549 deleted skipped, 383 active.
-- [x] Add catalogue search, exact category filtering, and pagination; keep admin one-click Sync API.
-- [x] Verify prices, sync counts, mobile/desktop UI and tests; 12 tests pass, no build errors or price mismatches; publishing requested for the existing domain.
-- [x] Strengthen light frosted glass consistently without changing content or behavior; public site returns HTTP 200 with the new finish visibly confirmed. Desktop/mobile preview and 5 navigation/payment/pricing tests pass; signed-in card inspection unavailable because no account matches the requester.
-- [x] Expand /admin dashboard, top-ups, orders, services and users without changing existing design.
-- [x] Add animation-only hero effects, button feedback, service tilt/reveals, real-number count-up, scroll progress, and collapsible polish; desktop/mobile and reduced motion checked without changing records.
-- [ ] Verify count-up against signed-in dashboard/admin statistics — blocked: requesting account has no matching sign-in session.
-- [ ] Fix homepage order/sign-in links, navigation skeletons, shared dashboard/order reads, deleted-service visibility, and KPay-only top-ups; verify read-only flows without changing records.
-- [ ] Reconcile actual SocialBoostMM service names and rates by provider ID, preserving the existing markup and historical orders; verify the customer catalog.
-- [x] Refresh all 416 non-deleted SocialBoostMM services without changing the URL; import 183 supplied descriptions and 198 supplied average times, retain API specifications when descriptions are absent; KPay holder is Daw san san win. Catalog and payment tests pass.
-- [x] Fix Control room card, tab, and service-control overflow without changing the customer design; preview compiles and routing test passes. Signed-in visual check awaits admin access.
-- [x] Secure admin actions, atomic wallet credits and adjustments with notes, and preserve edited service prices.
-- [x] Verify top-up approve flow credits wallet exactly once (tested at database level with a disposable top-up; cleaned up).
-- [ ] Browser-level admin UI test (sign in as admin, click Approve) — blocked: admin sign-in approval declined twice; user can sign in themselves in the preview.
-- [ ] Upgrade the existing admin into the uploaded ZARIA Control Center: secure explicit admin authorization and isolated navigation.
-- [ ] Extend deposit review, wallet ledger, audit history, refunds, suspension, and idempotent financial operations.
-- [ ] Add service/category administration, bulk price preview and confirmation, and order details/history.
-- [ ] Add persisted payment settings and independently configurable website/admin settings with draft, preview, and publish.
-- [ ] Add real-data overview, reports, CSV exports, notifications, and optional securely configured Telegram integration.
-- [ ] Verify authorization, customer isolation, financial race conditions, CRUD, and mobile/desktop layouts end to end.
+# Current Zaria upgrade
+
+- [ ] Fresh provider sync; reconcile API, active website, added, updated, retired and deleted-service counts, including 417/383/208 discrepancy.
+- [ ] Round displayed selling rates and wallet charges consistently to whole Kyat; report three real API/markup/display/charge samples.
+- [ ] Make order submission idempotent with server/database balance enforcement, insufficient-balance Top up action, and explicit failure refunds; test zero balance and duplicate submissions without spending provider funds unless approved.
+- [ ] Fix catalogue/category search, Other platform, clear/reset, per-item labels, category alias grouping, grammar and internal IDs.
+- [ ] Replace New order category dropdown with responsive selectable liquid-glass cards, selected check, counts and bounded Show more.
+- [ ] Add official KBZPay/WavePay logos and configured WavePay destination; add support, top-up instructions, Terms, Privacy and Refund links.
+- [ ] Check API secret containment, Sync API, mobile/desktop layouts, tests and build; publish only the existing domain after a clean build.
+- [ ] Hide the editor badge if the current plan supports it.

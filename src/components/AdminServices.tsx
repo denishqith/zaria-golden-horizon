@@ -41,7 +41,7 @@ export function AdminServices() {
   function invalidate() { qc.invalidateQueries({ queryKey: ["admin-services"] }); qc.invalidateQueries({ queryKey: ["services"] }); qc.invalidateQueries({ queryKey: ["admin-dashboard"] }); }
   function edit(s: Service | null) {
     setEditing(s); const p = platformForService(`${s?.category ?? ""} ${s?.name ?? ""}`);
-    setPlatform(p === "All" ? "TikTok" : p); setActive(s?.is_active ?? true); setOpen(true);
+    setPlatform(p === "All" || p === "Other" ? "TikTok" : p); setActive(s?.is_active ?? true); setOpen(true);
   }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true);

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PAYMENT_METHODS } from "@/lib/payment-methods";
+import { PaymentLogo } from "@/components/PaymentLogo";
 import { useServerFn } from "@tanstack/react-start";
 import { notifyNewTopup } from "@/lib/smm.functions";
 
@@ -38,7 +39,8 @@ function AddFunds() {
     queryKey: ["topups", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from("topups").select("*").eq("user_id", user!.id).order("created_at", { ascending: false });
+      if (!user) throw new Error("Sign in to view your top-ups");
+      const { data, error } = await supabase.from("topups").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -46,6 +48,7 @@ function AddFunds() {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!user) { toast.error("Please sign in"); return; }
     const form = e.currentTarget;
     const f = new FormData(form);
     const amount = Number(f.get("amount"));
@@ -58,13 +61,13 @@ function AddFunds() {
       let screenshot_url: string | null = null;
       if (file && file.size > 0) {
         if (file.size > 5 * 1024 * 1024) throw new Error("Receipt must be under 5 MB");
-        const path = `${user!.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "")}`;
+        const path = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "")}`;
         const { error } = await supabase.storage.from("receipts").upload(path, file);
         if (error) throw error;
         screenshot_url = path;
       }
       const { data: inserted, error } = await supabase.from("topups").insert({
-        user_id: user!.id, amount, payment_method: method, transaction_last_6_digits: digits, screenshot_url,
+        user_id: user.id, amount, payment_method: method, transaction_last_6_digits: digits, screenshot_url,
       }).select("id").single();
       if (error) throw error;
       if (inserted) void notifyTopup({ data: { id: inserted.id } }).catch(() => {});
@@ -84,15 +87,17 @@ function AddFunds() {
       <h1 className="mt-2 text-4xl md:text-5xl">Add funds</h1>
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         {PAYMENT_METHODS.map((m) => (
-          <button key={m.id} type="button" onClick={() => setMethod(m.id)}
-            className={`hairline-card p-5 text-left transition-colors ${method === m.id ? "border-primary ring-1 ring-primary" : ""}`}>
+          <div key={m.id} className={`hairline-card p-5 text-left transition-colors ${method === m.id ? "border-primary ring-1 ring-primary" : ""}`}>
+            <Button type="button" variant="outline" aria-label={m.name} aria-pressed={method === m.id} onClick={() => setMethod(m.id)} className="mb-3 h-auto w-full justify-start gap-3 whitespace-normal px-3 text-foreground">
+              <PaymentLogo method={m.id} /><span className="font-serif text-3xl">{m.name}</span>
+            </Button>
             <p className="eyebrow">Pay with</p>
-            <p className="mt-2 font-serif text-3xl">{m.name}</p>
             <div className="mt-3 flex items-center gap-2">
               <p className="num text-sm">{m.account}</p>
-              <span
-                role="button"
-                tabIndex={0}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
                 aria-label={`Copy ${m.name} account number`}
                 title="Copy account number"
                 className="inline-flex cursor-pointer items-center justify-center rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
@@ -105,13 +110,12 @@ function AddFunds() {
                     toast.error("Could not copy");
                   }
                 }}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); navigator.clipboard.writeText(m.account).then(() => toast.success(`${m.name} number copied`)).catch(() => toast.error("Could not copy")); } }}
               >
                 <Copy className="size-4" />
-              </span>
+              </Button>
             </div>
             <p className="text-xs text-muted-foreground">Account name: {m.holder}</p>
-          </button>
+          </div>
         ))}
       </div>
       <p className="mt-4 text-sm text-muted-foreground">Send the amount to the account above, then submit the form with the last 6 digits of your transaction ID.</p>

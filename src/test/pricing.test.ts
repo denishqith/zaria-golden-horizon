@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { isPerItem, matchesPlatform, orderCharge, sellingRate, serviceCharge } from "@/lib/pricing";
+import { formatKs, isPerItem, matchesPlatform, orderCharge, sellingRate, serviceCharge } from "@/lib/pricing";
 
 describe("pricing", () => {
+  it("rounds half-Kyat rates upward after markup", () => {
+    expect(sellingRate(15)).toBe(17);
+  });
+  it("uses the rounded displayed rate for the wallet charge even for older decimal rates", () => {
+    expect(serviceCharge(1000, { selling_rate: 2456.42, min_order: 100, max_order: 10000 })).toBe(2456);
+    expect(orderCharge(750, 17)).toBe(13);
+  });
+  it("formats existing wallet balances without changing their numeric value", () => {
+    const balance = 2456.42;
+    expect(formatKs(balance)).toBe("2,456 Ks");
+    expect(balance).toBe(2456.42);
+  });
   it("adds exactly a 10% markup and rounds the selling rate to whole Kyat", () => {
     expect(sellingRate(1000)).toBe(1100);
     expect(sellingRate("2.4")).toBe(3);

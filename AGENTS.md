@@ -16,7 +16,10 @@
 - Wallet payment destinations live in a shared payment-methods configuration; why: the displayed accounts can be verified without loading an authenticated page.
 - All upstream SMM provider calls and wallet balance changes go through server functions in src/lib/smm.functions.ts; why: keep the API key server-side and balances tamper-proof.
 - Provider catalog normalization is client-safe, while public-page detail retrieval is isolated in a server-only helper called by catalog sync; why: match descriptions and completion estimates by provider ID without shipping parsing or credentials to the browser.
-- Balances change only via the service-role `adjust_balance` SQL function; why: atomic, never negative, users cannot edit their own balance.
+- Balances change only via the service-role `adjust_balance` SQL function, with orders reserved atomically by `reserve_order`; why: atomic, never negative, users cannot edit their own balance.
 - Roles live in `user_roles` (checked with `has_role`); the first registered user becomes admin; why: avoid privilege escalation via profile edits.
 - Advisor order links carry validated service IDs and quantities in new-order search parameters; resolve them against the active catalog before initializing the form so recommendations survive navigation and reload without bypassing order validation.
 - Social platform controls and catalog headers share PlatformLogo using Simple Icons paths and semantic platform color tokens; why: keep recognizable marks and selection styling consistent across pages without external image requests.
+- Shared pricing and `reserve_order` round the selling rate before quantity calculation and round the final charge; why: legacy decimal rates must debit the exact amount shown to customers without rewriting balances.
+- Category selection uses a controlled glass popover with a bounded card grid; why: keep the order form reachable on phones even with a large catalogue.
+- Payment marks use shared CDN-backed PaymentLogo at fixed dimensions; why: both payment areas show matching genuine artwork without duplicating assets.

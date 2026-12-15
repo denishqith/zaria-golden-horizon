@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { placeOrder } from "@/lib/smm.functions";
@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { resolveOrderSelection, type OrderService } from "@/lib/order-selection";
 import { canonicalCategory, usefulAverageTime } from "@/lib/service-display";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 type OrderFormProps = { balance: number; initialServiceId?: string | undefined; initialQuantity?: number | undefined };
 type OrderIntent = { serviceId: string; link: string; quantity: number; requestId: string };
@@ -55,7 +56,7 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
   const [link, setLink] = useState("");
   const [qty, setQty] = useState(initial.quantity);
   const [busy, setBusy] = useState(false);
-  const [showAllCategories, setShowAllCategories] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [insufficient, setInsufficient] = useState(false);
   const submissionGuard = useRef(false);
   const place = useServerFn(placeOrder);
@@ -68,7 +69,6 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
     for (const service of filtered) counts.set(service.category, (counts.get(service.category) ?? 0) + 1);
     return [...counts.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
   }, [filtered]);
-  const visibleCategories = showAllCategories ? categories : categories.slice(0, 8);
   const inCat = filtered.filter((s) => s.category === category);
   const svc = normalized.find((s) => s.id === serviceId);
   const quantity = Number(qty) || 0;
@@ -119,34 +119,39 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setCategory(""); setServiceId(""); setShowAllCategories(false); }} options={PLATFORMS} />
+      <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setCategory(""); setServiceId(""); setCategoriesOpen(false); }} options={PLATFORMS} />
       <fieldset className="min-w-0">
         <legend className="mb-2 text-sm font-medium">Category</legend>
-        {categories.length === 0 ? <p className="glass rounded-2xl p-5 text-sm text-muted-foreground">No categories available for this platform.</p> : (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-            {visibleCategories.map((item) => {
+        <Popover open={categoriesOpen} onOpenChange={setCategoriesOpen}>
+          <PopoverTrigger asChild>
+            <Button type="button" variant="outline" aria-label="Choose category" disabled={categories.length === 0} className="glass h-auto min-h-14 w-full justify-between gap-3 whitespace-normal rounded-lg px-4 py-3 text-left">
+              <span className="min-w-0 break-words">{category || "Choose a category"}</span>
+              <ChevronDown className="shrink-0" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" aria-label="Categories" className="glass w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] rounded-lg p-3">
+          <div className="grid max-h-[min(24rem,55vh)] grid-cols-2 gap-3 overflow-y-auto p-1 md:grid-cols-3 xl:grid-cols-4">
+            {categories.map((item) => {
               const selected = category === item.name;
               return (
-                <button
+                <Button
                   key={item.name}
                   type="button"
+                  variant="outline"
                   aria-pressed={selected}
-                  onClick={() => { setCategory(item.name); setServiceId(""); }}
-                  className={`hairline-card relative min-h-24 min-w-0 rounded-2xl p-4 text-left transition-all ${selected ? "border-primary ring-2 ring-primary/25" : "hover:-translate-y-0.5"}`}
+                  onClick={() => { setCategory(item.name); setServiceId(""); setCategoriesOpen(false); }}
+                  className={`hairline-card relative block h-auto min-h-24 min-w-0 whitespace-normal rounded-lg p-3 text-left transition-all ${selected ? "border-primary ring-2 ring-primary/25" : "hover:-translate-y-0.5"}`}
                 >
                   {selected && <span className="absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" /></span>}
-                  <span className="my-text block break-words pr-6 text-sm font-medium">{item.name}</span>
+                  <span className="my-text block [overflow-wrap:anywhere] pr-5 text-sm font-medium">{item.name}</span>
                   <span className="num mt-2 block text-xs text-muted-foreground">{item.count} {item.count === 1 ? "service" : "services"}</span>
-                </button>
+                </Button>
               );
             })}
           </div>
-        )}
-        {categories.length > 8 && (
-          <Button type="button" variant="link" className="mt-3" onClick={() => setShowAllCategories((value) => !value)}>
-            {showAllCategories ? <ChevronUp /> : <ChevronDown />}{showAllCategories ? "Show fewer categories" : `Show all ${categories.length} categories`}
-          </Button>
-        )}
+          </PopoverContent>
+        </Popover>
+        {categories.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No categories available for this platform.</p>}
       </fieldset>
 
       <div className="min-w-0 space-y-1.5">

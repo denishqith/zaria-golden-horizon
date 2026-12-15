@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PlatformLogo } from "@/components/PlatformLogo";
 import { PLATFORMS } from "@/lib/pricing";
 import { PAYMENT_METHODS } from "@/lib/payment-methods";
+import { PaymentLogo } from "@/components/PaymentLogo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -66,7 +67,7 @@ function Index() {
             {PLATFORMS.filter((p) => p !== "All").map((p) => <PlatformLogo key={p} platform={p} className="size-9" />)}
           </div>
           <div className="flex flex-wrap justify-center gap-2">
-            {PAYMENT_METHODS.map((m) => <span key={m.id} className="num rounded-full border border-border px-3 py-1 text-xs text-primary">{m.name}</span>)}
+            {PAYMENT_METHODS.map((m) => <span key={m.id} className="num inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-primary"><PaymentLogo method={m.id} />{m.name}</span>)}
           </div>
         </div>
       </section>

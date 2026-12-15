@@ -11,7 +11,7 @@ export function isPerItem(service: Pick<PricedService, "min_order" | "max_order"
 }
 
 export function orderCharge(quantity: number, rate: number | string, perItem = false): number {
-  return Math.round(quantity * Number(rate) / (perItem ? 1 : 1000));
+  return Math.round(quantity * Math.round(Number(rate)) / (perItem ? 1 : 1000));
 }
 
 export function serviceCharge(quantity: number, service: PricedService): number {

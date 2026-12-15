@@ -36,6 +36,13 @@
       "when": 1797238358122,
       "tag": "0004_idempotent_order_reservations_and_wallet_protection",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797303130052,
+      "tag": "0005_round_order_rates_before_wallet_charge",
+      "breakpoints": true
     }
   ]
 }

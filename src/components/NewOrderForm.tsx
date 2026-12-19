@@ -5,7 +5,8 @@ import { Check, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { placeOrder } from "@/lib/smm.functions";
-import { formatKs, matchesPlatform, PLATFORMS, rateUnit, serviceCharge, type Platform } from "@/lib/pricing";
+import { formatKs, matchesPlatform, PLATFORMS, rateUnit, type Platform } from "@/lib/pricing";
+import { INSUFFICIENT_BALANCE, validateOrder } from "@/lib/order-validation";
 import { useServices } from "@/components/ServiceCatalog";
 import { PlatformPills } from "@/components/PlatformPills";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import { resolveOrderSelection, type OrderService } from "@/lib/order-selection"
 import { canonicalCategory, usefulAverageTime } from "@/lib/service-display";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-type OrderFormProps = { balance: number; initialServiceId?: string | undefined; initialQuantity?: number | undefined };
+type OrderFormProps = { balance: number | undefined; initialServiceId?: string | undefined; initialQuantity?: number | undefined };
 type OrderIntent = { serviceId: string; link: string; quantity: number; requestId: string };
 const INTENT_KEY = "zaria-order-intent";
 
@@ -71,20 +72,20 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
   }, [filtered]);
   const inCat = filtered.filter((s) => s.category === category);
   const svc = normalized.find((s) => s.id === serviceId);
-  const quantity = Number(qty) || 0;
-  const charge = svc ? serviceCharge(quantity, svc) : 0;
-  const qtyOk = !!svc && quantity >= svc.min_order && quantity <= svc.max_order;
+  const validation = validateOrder(svc, qty, balance);
+  const { quantity, charge, quantityValid: qtyOk } = validation;
   const averageTime = usefulAverageTime(svc?.average_time);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (submissionGuard.current) return;
     if (!svc) { toast.error("Choose a service"); return; }
-    if (!qtyOk) { toast.error(`Quantity must be between ${svc.min_order} and ${svc.max_order}`); return; }
+    if (!qtyOk) { toast.error(validation.quantityError ?? "Enter a quantity."); return; }
     if (charge < 1) { toast.error("Order total must be at least 1 Ks. Please increase the quantity."); return; }
-    if (balance <= 0 || charge > balance) {
+    if (balance === undefined) { toast.error("Wallet balance is loading. Please try again shortly."); return; }
+    if (validation.insufficientBalance) {
       setInsufficient(true);
-      toast.error("Balance မလောက်ပါ။ ကျေးဇူးပြုပြီး အရင် Top up လုပ်ပါ။");
+      toast.error(INSUFFICIENT_BALANCE);
       return;
     }
     submissionGuard.current = true;
@@ -180,12 +181,15 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="min-w-0 space-y-1.5"><Label htmlFor="link">Target link</Label><Input id="link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" required maxLength={500} /></div>
-        <div className="min-w-0 space-y-1.5"><Label htmlFor="qty">Quantity</Label><Input id="qty" type="number" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} placeholder={svc ? `${svc.min_order} – ${svc.max_order}` : ""} required /></div>
+        <div className="min-w-0 space-y-1.5"><Label htmlFor="qty">Quantity</Label><Input id="qty" type="number" inputMode="numeric" min={svc?.min_order} max={svc?.max_order} step={1} aria-invalid={!!validation.quantityError} aria-describedby={validation.quantityError ? "quantity-error" : undefined} value={qty} onChange={(e) => setQty(e.target.value)} placeholder={svc ? `${svc.min_order} – ${svc.max_order}` : ""} required />
+          {validation.quantityError && <p id="quantity-error" role="alert" className="text-sm text-destructive">{validation.quantityError}</p>}
+          {validation.totalError && <p role="alert" className="text-sm text-destructive">{validation.totalError}</p>}
+        </div>
       </div>
 
-      {(insufficient || (svc && qtyOk && charge > balance)) && (
+      {(insufficient || validation.insufficientBalance) && (
         <div role="alert" className="hairline-card flex flex-wrap items-center justify-between gap-3 border-primary/40 p-4">
-          <p className="my-text text-sm">Balance မလောက်ပါ။ ကျေးဇူးပြုပြီး အရင် Top up လုပ်ပါ။</p>
+          <p className="my-text text-sm">{INSUFFICIENT_BALANCE}</p>
           <Button asChild variant="outline" size="sm"><Link to="/add-funds">Top up</Link></Button>
         </div>
       )}
@@ -194,9 +198,9 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
         <div>
           <p className="eyebrow">Total charge</p>
           <p className="num mt-1 text-3xl">{formatKs(charge)}</p>
-          <p className="mt-1 text-xs text-muted-foreground">Balance: <span className="num">{formatKs(balance)}</span></p>
+          <p className="mt-1 text-xs text-muted-foreground">Balance: <span className="num">{balance === undefined ? "Loading…" : formatKs(balance)}</span></p>
         </div>
-        <Button size="lg" disabled={busy || !svc}>{busy ? "Placing…" : "Place order"}</Button>
+        <Button size="lg" disabled={busy || !validation.canSubmit}>{busy ? "Placing…" : "Place order"}</Button>
       </div>
     </form>
   );

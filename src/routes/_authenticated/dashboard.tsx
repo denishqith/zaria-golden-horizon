@@ -34,14 +34,14 @@ function Dashboard() {
       return { total: all.count ?? 0, active: active.count ?? 0 };
     },
   });
-  const balance = Number(data?.profile?.balance ?? 0);
+  const balance = data?.profile ? Number(data.profile.balance) : undefined;
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-10">
       <p className="eyebrow">Dashboard</p>
       <h1 className="mt-2 text-4xl md:text-5xl">Hello, {data?.profile?.full_name?.split(" ")[0] || "friend"}.</h1>
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <Stat label="Wallet balance" value={formatKs(balance)} action={<Link to="/add-funds" className="text-xs text-primary hover:underline">Add funds →</Link>} />
+        <Stat label="Wallet balance" value={balance === undefined ? "Loading…" : formatKs(balance)} action={<Link to="/add-funds" className="text-xs text-primary hover:underline">Add funds →</Link>} />
         <Stat label="Total orders" value={String(stats?.total ?? 0)} />
         <Stat label="Active orders" value={String(stats?.active ?? 0)} />
       </div>

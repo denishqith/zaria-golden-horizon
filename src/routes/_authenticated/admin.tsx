@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { adminDashboard, providerBalance, receiptUrl, reviewTopup, sendTestTelegram, syncServices, updateOrderStatus } from "@/lib/smm.functions";
 import { ORDER_STATUSES } from "@/lib/admin-validation";
 import { formatKs } from "@/lib/pricing";
+import { orderSubmissionMessage } from "@/lib/order-display";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AdminUsers, useAdminUsers } from "@/components/AdminUsers";
 import { AdminServices } from "@/components/AdminServices";
@@ -210,11 +211,13 @@ function AllOrders() {
         <div key={o.id} className="hairline-card flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="min-w-0 basis-full sm:flex-1 sm:basis-auto">
             <p className="text-sm [overflow-wrap:anywhere]">{o.service_name}</p>
-            <p className="num break-all text-xs text-muted-foreground">#{o.api_order_id ?? "manual"} · {users.find((u) => u.id === o.user_id)?.email} · {o.quantity.toLocaleString()} · {formatKs(o.total_charge)}</p>
+            <p className="num break-all text-xs text-muted-foreground">{o.api_order_id ? `#${o.api_order_id}` : "No provider ID"} · {users.find((u) => u.id === o.user_id)?.email} · {o.quantity.toLocaleString()} · {formatKs(o.total_charge)}</p>
+            {orderSubmissionMessage(o) && <p className="mt-1 text-xs text-muted-foreground">{orderSubmissionMessage(o)}</p>}
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Button size="icon" variant="outline" aria-label="Copy order link" title="Copy link" onClick={() => copyLink(o.target_link)}><Copy className="size-4" /></Button>
-            <Select value={o.status} disabled={busyId === o.id} onValueChange={(v) => changeStatus(o.id, v)}>
+            <StatusBadge status={o.status} />
+            <Select value={o.status} disabled={busyId === o.id || o.status === "Refunded" || o.status === "Needs review"} onValueChange={(v) => changeStatus(o.id, v)}>
               <SelectTrigger aria-label="Order status" className="w-36"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {ORDER_STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}

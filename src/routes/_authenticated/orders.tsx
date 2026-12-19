@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-auth";
 import { refreshOrders } from "@/lib/smm.functions";
 import { formatKs } from "@/lib/pricing";
+import { orderSubmissionMessage } from "@/lib/order-display";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 
@@ -70,17 +71,18 @@ function Orders() {
         {orders.map((o) => (
           <div key={o.id} className="hairline-card grid gap-3 p-5 md:grid-cols-[110px_1fr_90px_110px_110px_40px] md:items-center">
             <div>
-              <p className="num text-xs">#{o.api_order_id ?? "—"}</p>
+              <p className="num text-xs">{o.api_order_id ? `#${o.api_order_id}` : "Awaiting confirmation"}</p>
               <p className="num text-xs text-muted-foreground">{new Date(o.created_at).toLocaleDateString()}</p>
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm">{o.service_name}</p>
               <a href={o.target_link} target="_blank" rel="noreferrer" className="block truncate text-xs text-muted-foreground hover:underline">{o.target_link}</a>
+              {orderSubmissionMessage(o) && <p className="mt-1 text-xs text-muted-foreground">{orderSubmissionMessage(o)}</p>}
             </div>
             <span className="num text-sm">{o.quantity.toLocaleString()}</span>
             <span className="num text-sm">{formatKs(o.total_charge)}</span>
             <StatusBadge status={o.status} />
-            <Button variant="ghost" size="icon" onClick={() => run(o.id)} disabled={!!busy} aria-label="Refresh status">
+            <Button variant="ghost" size="icon" onClick={() => run(o.id)} disabled={!!busy || !o.api_order_id} aria-label="Refresh status">
               <RefreshCw className={busy === o.id ? "animate-spin" : ""} />
             </Button>
           </div>

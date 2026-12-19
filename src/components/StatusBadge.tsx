@@ -8,6 +8,8 @@ const tone: Record<string, string> = {
   Partial: "text-accent border-accent/30 bg-accent/10",
   Canceled: "text-destructive border-destructive/30 bg-destructive/10",
   Rejected: "text-destructive border-destructive/30 bg-destructive/10",
+  Refunded: "text-success border-success/30 bg-success/10",
+  "Needs review": "text-destructive border-destructive/30 bg-destructive/10",
 };
 
 export function StatusBadge({ status }: { status: string }) {

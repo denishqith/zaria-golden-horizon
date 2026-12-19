@@ -26,7 +26,7 @@ function Page() {
     <main className="mx-auto max-w-3xl px-5 py-10">
       <p className="eyebrow">Order</p>
       <h1 className="mt-2 text-4xl md:text-5xl">Place a new order</h1>
-      <div className="mt-8"><NewOrderForm balance={Number(data?.profile?.balance ?? 0)} initialServiceId={serviceId} initialQuantity={quantity} /></div>
+      <div className="mt-8"><NewOrderForm balance={data?.profile ? Number(data.profile.balance) : undefined} initialServiceId={serviceId} initialQuantity={quantity} /></div>
     </main>
   );
 }

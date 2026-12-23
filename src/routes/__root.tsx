@@ -16,6 +16,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PageSkeleton } from "@/components/LoadingSkeleton";
 import { useReveal } from "@/hooks/use-reveal";
@@ -140,6 +141,7 @@ function RootComponent() {
       <div key={pending ? "loading" : pathname} className="page-fade">
         {pending ? <PageSkeleton /> : <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>}
       </div>
+      <SiteFooter />
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

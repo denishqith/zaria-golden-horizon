@@ -14,6 +14,7 @@ import { PAYMENT_METHODS } from "@/lib/payment-methods";
 import { PaymentLogo } from "@/components/PaymentLogo";
 import { useServerFn } from "@tanstack/react-start";
 import { notifyNewTopup } from "@/lib/smm.functions";
+import { MIN_TOPUP, validateTopup } from "@/lib/topup-validation";
 
 export const Route = createFileRoute("/_authenticated/add-funds")({
   head: () => ({
@@ -34,6 +35,8 @@ function AddFunds() {
   const qc = useQueryClient();
   const [method, setMethod] = useState<"KBZPay" | "WavePay">("KBZPay");
   const [busy, setBusy] = useState(false);
+  const [amountText, setAmountText] = useState("");
+  const [transactionDigits, setTransactionDigits] = useState("");
   const notifyTopup = useServerFn(notifyNewTopup);
   const { data: topups = [] } = useQuery({
     queryKey: ["topups", user?.id],
@@ -46,6 +49,8 @@ function AddFunds() {
     },
   });
 
+  const validation = validateTopup(amountText, transactionDigits, topups);
+
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!user) { toast.error("Please sign in"); return; }
@@ -54,7 +59,7 @@ function AddFunds() {
     const amount = Number(f.get("amount"));
     const digits = String(f.get("digits") ?? "").trim();
     const file = f.get("receipt") as File | null;
-    if (!(amount >= 1000)) { toast.error("Minimum top-up is 1,000 Ks"); return; }
+    if (!validation.canSubmit) { toast.error(validation.duplicate ? "A pending top-up with this amount and transaction ID already exists." : validation.amountError ?? validation.digitsError ?? "Enter the amount and transaction digits."); return; }
     if (!/^\d{6}$/.test(digits)) { toast.error("Enter exactly the last 6 digits"); return; }
     setBusy(true);
     try {
@@ -73,6 +78,8 @@ function AddFunds() {
       if (inserted) void notifyTopup({ data: { id: inserted.id } }).catch(() => {});
       toast.success("Top-up submitted. We'll review it shortly.");
       form.reset();
+      setAmountText("");
+      setTransactionDigits("");
       qc.invalidateQueries({ queryKey: ["topups"] });
     } catch (err: any) {
       toast.error(err?.message ?? "Could not submit");
@@ -119,14 +126,16 @@ function AddFunds() {
         ))}
       </div>
       <p className="mt-4 text-sm text-muted-foreground">Send the amount to the account above, then submit the form with the last 6 digits of your transaction ID.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Minimum top-up: {formatKs(MIN_TOPUP)}. Top-ups require admin review; a receipt does not automatically credit your wallet.</p>
 
       <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.2fr]">
         <form onSubmit={submit} className="space-y-4">
           <h2 className="text-2xl">Submit top-up · {method}</h2>
-          <div className="space-y-1.5"><Label htmlFor="amount">Amount (Ks)</Label><Input id="amount" name="amount" type="number" min={1000} required /></div>
-          <div className="space-y-1.5"><Label htmlFor="digits">Last 6 digits of transaction ID</Label><Input id="digits" name="digits" inputMode="numeric" maxLength={6} required className="num" /></div>
+          <div className="space-y-1.5"><Label htmlFor="amount">Amount (Ks)</Label><Input id="amount" name="amount" type="number" min={MIN_TOPUP} step={1} value={amountText} onChange={e => setAmountText(e.target.value)} aria-invalid={!!validation.amountError} required />{validation.amountError && <p role="alert" className="text-sm text-destructive">{validation.amountError}</p>}</div>
+          <div className="space-y-1.5"><Label htmlFor="digits">Last 6 digits of transaction ID</Label><Input id="digits" name="digits" inputMode="numeric" maxLength={6} value={transactionDigits} onChange={e => setTransactionDigits(e.target.value)} required className="num" />{validation.digitsError && <p role="alert" className="text-sm text-destructive">{validation.digitsError}</p>}</div>
+          {validation.duplicate && <p role="alert" className="text-sm text-destructive">A pending top-up with this amount and transaction ID already exists. Please wait for review instead of submitting again.</p>}
           <div className="space-y-1.5"><Label htmlFor="receipt">Receipt screenshot (optional)</Label><Input id="receipt" name="receipt" type="file" accept="image/*" /></div>
-          <Button className="w-full" disabled={busy}>{busy ? "Submitting…" : "Submit for review"}</Button>
+          <Button className="w-full" disabled={busy || !validation.canSubmit}>{busy ? "Submitting…" : "Submit for review"}</Button>
         </form>
         <div>
           <h2 className="text-2xl">History</h2>

@@ -1,4 +1,4 @@
-export const MARKUP = 1.1;
+export const MARKUP = 1.3;
 
 export type PricedService = { selling_rate: number | string; min_order: number; max_order: number };
 

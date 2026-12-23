@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { normalizeStatus } from "@/lib/pricing";
+import { normalizeStatus, MARKUP } from "@/lib/pricing";
 import { isDeletedProviderService, isPurchasableService, providerServiceRow, type ProviderService } from "@/lib/provider-catalog";
 import { serviceInput, walletInput, orderStatusInput } from "@/lib/admin-validation";
 
@@ -60,8 +60,7 @@ export const syncServices = createServerFn({ method: "POST" })
       if (!existing || existing.length < 1000) break;
     }
     const existingIds = new Set(existingRows.map(s => s.api_service_id));
-    const customizedIds = new Set(existingRows.filter(s => s.admin_customized).map(s => s.api_service_id));
-    const upsertRows = rows.filter(s => !customizedIds.has(s.api_service_id));
+    const upsertRows = rows;
     const inserted = rows.filter(s => !existingIds.has(s.api_service_id)).length;
     const updated = upsertRows.length - inserted;
     for (let i = 0; i < upsertRows.length; i += 500) {
@@ -297,6 +296,7 @@ export const saveService = createServerFn({ method: "POST" }).middleware([requir
     const category = fields.category.toLowerCase().startsWith(platform.toLowerCase()) ? fields.category : `${platform} | ${fields.category}`;
     const row = {
       ...fields,
+      ...(id ? {} : { original_rate: fields.selling_rate / MARKUP }),
       category,
       admin_customized: true,
       updated_at: new Date().toISOString(),

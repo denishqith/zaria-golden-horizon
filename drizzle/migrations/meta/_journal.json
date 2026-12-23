@@ -43,6 +43,13 @@
       "when": 1797303130052,
       "tag": "0005_round_order_rates_before_wallet_charge",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798015312204,
+      "tag": "0006_enforce_service_markup_and_topup_submission",
+      "breakpoints": true
     }
   ]
 }

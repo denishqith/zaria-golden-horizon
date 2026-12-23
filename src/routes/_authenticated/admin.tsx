@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { adminDashboard, providerBalance, receiptUrl, reviewTopup, sendTestTelegram, syncServices, updateOrderStatus } from "@/lib/smm.functions";
 import { ORDER_STATUSES } from "@/lib/admin-validation";
 import { formatKs } from "@/lib/pricing";
-import { orderSubmissionMessage } from "@/lib/order-display";
+import { orderSubmissionMessage, orderDisplayStatus } from "@/lib/order-display";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AdminUsers, useAdminUsers } from "@/components/AdminUsers";
 import { AdminServices } from "@/components/AdminServices";
@@ -91,12 +91,12 @@ function Admin() {
         <div className="hairline-card min-w-0 p-5">
           <p className="eyebrow">Provider balance · SocialBoostMm</p>
            <p className="num mt-3 break-words text-2xl">
-            <CountUp text={bal.isLoading ? "…" : bal.error ? "Unavailable" : `${bal.data?.balance} ${bal.data?.currency}`} />
+            <CountUp text={bal.isLoading ? "…" : bal.error ? "Unavailable" : `${Math.round(Number(bal.data?.balance ?? 0)).toLocaleString("en-US")} ${bal.data?.currency ?? ""}`} />
           </p>
         </div>
         <div className="hairline-card flex min-w-0 flex-col justify-between gap-3 p-5">
           <p className="eyebrow">Catalogue</p>
-          <Button className="h-auto min-h-10 w-full whitespace-normal px-3 py-2 text-center" onClick={doSync} disabled={syncing}>{syncing ? "Syncing…" : "Sync API (+10% markup)"}</Button>
+          <Button className="h-auto min-h-10 w-full whitespace-normal px-3 py-2 text-center" onClick={doSync} disabled={syncing}>{syncing ? "Syncing…" : "Sync API (+30% markup)"}</Button>
           <Button variant="outline" className="h-auto min-h-10 w-full whitespace-normal px-3 py-2" disabled={testing} onClick={async () => { setTesting(true); try { const r = await testTg(); if (r.ok) toast.success("Test message sent to Telegram"); else toast.error(r.error ?? "Telegram failed"); } catch (e: any) { toast.error(e?.message ?? "Telegram failed"); } finally { setTesting(false); } }}>{testing ? "Sending…" : "Send test Telegram message"}</Button>
         </div>
       </div>
@@ -216,8 +216,8 @@ function AllOrders() {
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Button size="icon" variant="outline" aria-label="Copy order link" title="Copy link" onClick={() => copyLink(o.target_link)}><Copy className="size-4" /></Button>
-            <StatusBadge status={o.status} />
-            <Select value={o.status} disabled={busyId === o.id || o.status === "Refunded" || o.status === "Needs review"} onValueChange={(v) => changeStatus(o.id, v)}>
+            <StatusBadge status={orderDisplayStatus(o)} />
+            <Select value={orderDisplayStatus(o)} disabled={busyId === o.id || ["Refunded", "Needs review"].includes(orderDisplayStatus(o))} onValueChange={(v) => changeStatus(o.id, v)}>
               <SelectTrigger aria-label="Order status" className="w-36"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {ORDER_STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}

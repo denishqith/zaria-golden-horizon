@@ -55,7 +55,7 @@ export function SiteHeader() {
             </nav>
             <div className="hidden items-center gap-3 md:flex">
               <Link to="/add-funds" className="num rounded-full border border-border px-3 py-1 text-xs">
-                {formatKs(data?.profile?.balance)}
+                {data?.profile ? formatKs(data.profile.balance) : "Loading…"}
               </Link>
               <Avatar url={data?.profile?.avatar_url} name={name} />
               <Button variant="ghost" size="icon" onClick={signOut} aria-label="Log out">
@@ -80,7 +80,7 @@ export function SiteHeader() {
               <Avatar url={data?.profile?.avatar_url} name={name} />
               <span className="text-sm">{name}</span>
             </div>
-            <span className="num text-sm">{formatKs(data?.profile?.balance)}</span>
+            <span className="num text-sm">{data?.profile ? formatKs(data.profile.balance) : "Loading…"}</span>
           </div>
           <nav className="flex flex-col gap-1">
             {[...appLinks, ...(data?.isAdmin ? [{ to: "/admin", label: "Admin" } as const] : [])].map((l) => (

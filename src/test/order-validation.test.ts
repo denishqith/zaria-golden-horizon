@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateOrder } from "@/lib/order-validation";
-import { orderSubmissionMessage } from "@/lib/order-display";
+import { orderSubmissionMessage, orderDisplayStatus } from "@/lib/order-display";
 
 const service = { selling_rate: 1100, min_order: 100, max_order: 10000 };
 describe("order safety", () => {
@@ -32,6 +32,11 @@ describe("order safety", () => {
   });
   it("blocks zero-rounded charges", () => {
     expect(validateOrder({ ...service, selling_rate: 1 }, "100", 5000).canSubmit).toBe(false);
+  });
+  it("displays a single truthful refund or review status", () => {
+    expect(orderDisplayStatus({ status: "Pending", api_order_id: null, provider_submission_status: "Rejected", refunded_at: "2026-12-23" })).toBe("Refunded");
+    expect(orderDisplayStatus({ status: "Pending", api_order_id: null, provider_submission_status: "Needs review" })).toBe("Needs review");
+    expect(orderSubmissionMessage({ status: "Completed", api_order_id: null, provider_submission_status: "Reserved" })).not.toContain("pending");
   });
   it("shows refunded and review outcomes without promising a refund for review", () => {
     expect(orderSubmissionMessage({ status: "Refunded", api_order_id: null, provider_submission_status: "Rejected" })).toContain("returned to your wallet");

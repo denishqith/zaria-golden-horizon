@@ -1,9 +1,9 @@
-# Zaria — December 19 safety fixes
+# Zaria — pricing and reliability upgrade
 
-- [ ] A1–3: Inline quantity/balance errors and disabled ordering on both customer forms.
-- [ ] A4–5: Exercise server validation, atomic debit/reservation and idempotency using test data only.
-- [ ] A6–7: Clear refund/review information for customer/admin; verify whole-Kyat pricing.
-- [ ] A8: Run browser/unit/database safety checks without sending provider orders.
-- [ ] B9–12: Top-up field validation, duplicate warnings and consistent payment holder/copy checks (after A).
-- [ ] C13–22: Catalogue, provider reconciliation, admin IDs/balance, footer, auth and mobile/loading checks (after A).
-- [ ] Final: Point-by-point report and clean typecheck; publish only if checks pass.
+- [ ] 30% pricing everywhere; preserve all customer financial records.
+- [ ] Service ID badges/search; investigate 1508 and reconcile API counts.
+- [ ] Verify server/database order safety without real provider orders.
+- [ ] Confirm and enforce top-up minimum and duplicate warning.
+- [ ] Sync real catalogue through admin; check subscriptions and grammar.
+- [ ] Fix loading/status/payment labels and add honest footer policies.
+- [ ] Browser/mobile/tests/typecheck, record preservation check, same-link publish and report.

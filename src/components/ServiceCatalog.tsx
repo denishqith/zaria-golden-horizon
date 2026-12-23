@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { formatKs, matchesPlatform, PLATFORMS, type Platform } from "@/lib/pricing";
+import { formatKs, rateUnit, matchesPlatform, PLATFORMS, type Platform } from "@/lib/pricing";
 import { PlatformPills } from "@/components/PlatformPills";
 import { Input } from "@/components/ui/input";
 import { PlatformLogo, platformForService } from "@/components/PlatformLogo";
@@ -53,7 +53,7 @@ export function ServiceCatalog() {
     const rows = data
       .filter((s) => matchesPlatform(`${s.category} ${s.name}`, platform))
       .filter((s) => category === "All" || s.category === category)
-      .filter((s) => !q || `${s.name} ${s.category}`.toLowerCase().includes(q.toLowerCase()));
+      .filter((s) => !q || `${s.api_service_id} ${s.name} ${s.category}`.toLowerCase().includes(q.toLowerCase()));
     const map = new Map<string, any[]>();
     for (const s of rows) map.set(s.category, [...(map.get(s.category) ?? []), s]);
     return [...map.entries()];
@@ -72,7 +72,7 @@ export function ServiceCatalog() {
         <div className="flex w-full flex-col gap-3 md:max-w-sm md:self-end">
           <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search services" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="glass rounded-full pl-9" />
+            <Input aria-label="Search services" placeholder="Search services by name or ID" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="glass rounded-full pl-9" />
           </div>
           <Select value={category} onValueChange={(value) => { setCategory(value); setPage(1); }}>
             <SelectTrigger aria-label="Filter by category" className="glass w-full rounded-full"><SelectValue placeholder="All categories" /></SelectTrigger>
@@ -102,7 +102,7 @@ export function ServiceCatalog() {
                   <Collapsible asChild open={detailId === s.id} onOpenChange={(open) => setDetailId(open ? s.id : null)}>
                   <div className="min-w-0">
                     <CollapsibleTrigger asChild><Button variant="link" className="h-auto max-w-full justify-start whitespace-normal my-text p-0 text-left text-sm text-foreground">{s.name}</Button></CollapsibleTrigger>
-                    <p className="num text-[11px] text-muted-foreground">#{s.api_service_id} · {s.min_order.toLocaleString()}–{s.max_order.toLocaleString()}</p>
+                    <span className="num mt-1 inline-flex rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px]">Service ID: {s.api_service_id}</span><p className="num text-[11px] text-muted-foreground">{s.min_order.toLocaleString()}–{s.max_order.toLocaleString()}</p>
                     {s.average_time && <p className="mt-1 text-xs text-muted-foreground">Average time: {s.average_time}</p>}
                     <CollapsibleContent className="mt-2 space-y-3">
                       <p className="whitespace-pre-line text-xs text-muted-foreground [overflow-wrap:anywhere]">{s.description || "No description provided."}</p>
@@ -113,7 +113,7 @@ export function ServiceCatalog() {
                     </CollapsibleContent>
                   </div>
                   </Collapsible>
-                  <span className="num shrink-0 text-sm font-medium text-primary">{formatKs(s.selling_rate)}</span>
+                  <span className="num shrink-0 text-right text-sm font-medium text-primary">{formatKs(s.selling_rate)}<span className="block text-[11px] text-muted-foreground">{rateUnit(s)}</span></span>
                 </li>
               ))}
               {items.length > 5 && <li className="px-5 py-2.5"><Button variant="link" className="h-auto p-0 text-xs" onClick={() => setExpanded(v => ({ ...v, [cat]: !v[cat] }))}>{expanded[cat] ? "Show fewer" : `+${items.length - 5} more`}</Button></li>}
@@ -123,7 +123,7 @@ export function ServiceCatalog() {
       </div>
       {!isLoading && !error && groups.length > 0 && (
         <nav aria-label="Catalogue pages" className="glass mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm">
-          <span className="num text-muted-foreground">Page {page} of {pageCount} · {groups.length} categories</span>
+          <span className="num text-muted-foreground">Page {page} of {pageCount} · {groups.length} {groups.length === 1 ? "category" : "categories"}</span>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Previous</Button>
             <Button variant="outline" size="sm" disabled={page >= pageCount} onClick={() => setPage((p) => Math.min(pageCount, p + 1))}>Next</Button>

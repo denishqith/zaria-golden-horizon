@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-auth";
 import { refreshOrders } from "@/lib/smm.functions";
 import { formatKs } from "@/lib/pricing";
-import { orderSubmissionMessage } from "@/lib/order-display";
+import { orderSubmissionMessage, orderDisplayStatus } from "@/lib/order-display";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 
@@ -71,7 +71,7 @@ function Orders() {
         {orders.map((o) => (
           <div key={o.id} className="hairline-card grid gap-3 p-5 md:grid-cols-[110px_1fr_90px_110px_110px_40px] md:items-center">
             <div>
-              <p className="num text-xs">{o.api_order_id ? `#${o.api_order_id}` : "Awaiting confirmation"}</p>
+              <p className="num text-xs">{o.api_order_id ? `#${o.api_order_id}` : orderDisplayStatus(o) === "Pending" ? "Awaiting confirmation" : "No provider ID"}</p>
               <p className="num text-xs text-muted-foreground">{new Date(o.created_at).toLocaleDateString()}</p>
             </div>
             <div className="min-w-0">
@@ -81,7 +81,7 @@ function Orders() {
             </div>
             <span className="num text-sm">{o.quantity.toLocaleString()}</span>
             <span className="num text-sm">{formatKs(o.total_charge)}</span>
-            <StatusBadge status={o.status} />
+            <StatusBadge status={orderDisplayStatus(o)} />
             <Button variant="ghost" size="icon" onClick={() => run(o.id)} disabled={!!busy || !o.api_order_id} aria-label="Refresh status">
               <RefreshCw className={busy === o.id ? "animate-spin" : ""} />
             </Button>

@@ -53,6 +53,7 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
   const normalized = useMemo(() => services.map((service) => ({ ...service, category: canonicalCategory(service.category) })), [services]);
   const [platform, setPlatform] = useState<Platform>("All");
   const [category, setCategory] = useState(initial.service ? canonicalCategory(initial.service.category) : "");
+  const [search, setSearch] = useState("");
   const [serviceId, setServiceId] = useState(initial.service?.id ?? "");
   const [link, setLink] = useState("");
   const [qty, setQty] = useState(initial.quantity);
@@ -70,7 +71,7 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
     for (const service of filtered) counts.set(service.category, (counts.get(service.category) ?? 0) + 1);
     return [...counts.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
   }, [filtered]);
-  const inCat = filtered.filter((s) => s.category === category);
+  const inCat = filtered.filter((s) => (search.trim() || s.category === category) && `${s.api_service_id} ${s.name} ${s.category}`.toLowerCase().includes(search.toLowerCase().trim()));
   const svc = normalized.find((s) => s.id === serviceId);
   const validation = validateOrder(svc, qty, balance);
   const { quantity, charge, quantityValid: qtyOk } = validation;
@@ -156,11 +157,13 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
       </fieldset>
 
       <div className="min-w-0 space-y-1.5">
+        <Label htmlFor="service-search">Search services by name or ID</Label>
+        <Input id="service-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search services by name or ID" />
         <Label>Service</Label>
-        <Select value={serviceId} onValueChange={setServiceId} disabled={!category}>
-          <SelectTrigger className="w-full [&>span]:truncate"><SelectValue placeholder={category ? "Choose a service" : "Choose a category first"} /></SelectTrigger>
+        <Select value={serviceId} onValueChange={id => { setServiceId(id); const selected = normalized.find(s => s.id === id); if (selected) setCategory(selected.category); }} disabled={!category && !search.trim()}>
+          <SelectTrigger aria-label="Choose service" className="w-full [&>span]:truncate"><SelectValue placeholder={category ? "Choose a service" : "Choose a category first"} /></SelectTrigger>
           <SelectContent className="max-w-[calc(100vw-2rem)]">
-            {inCat.map((s) => <SelectItem key={s.id} value={s.id}>{s.name} — {formatKs(s.selling_rate)} {rateUnit(s)}</SelectItem>)}
+            {inCat.map((s) => <SelectItem key={s.id} value={s.id}><span className="num mr-2 inline-flex rounded-full border border-border bg-secondary px-2 py-0.5 text-xs">Service ID: {s.api_service_id}</span>{s.name} — {formatKs(s.selling_rate)} {rateUnit(s)}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -168,6 +171,7 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
       {svc && (
         <div className="hairline-card p-5 text-sm">
           <p className="eyebrow">Service details</p>
+          <span className="num mt-2 inline-flex rounded-full border border-border bg-secondary px-2 py-0.5 text-xs">Service ID: {svc.api_service_id}</span>
           <p className="my-text mt-2 break-words">{svc.name}</p>
           {svc.description && <p className="mt-2 whitespace-pre-line text-muted-foreground">{svc.description}</p>}
           <div className="num mt-4 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">

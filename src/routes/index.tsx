@@ -99,16 +99,11 @@ function Index() {
       <section id="catalogue" className="mx-auto w-full max-w-6xl scroll-mt-20 overflow-hidden px-5 py-16">
         <p className="eyebrow">The catalogue</p>
         <h2 className="mt-3 text-4xl md:text-5xl">Services & rates</h2>
-        <p className="mt-3 max-w-lg text-sm text-muted-foreground">Prices shown per 1,000. No hidden fees.</p>
+        <p className="mt-3 max-w-lg text-sm text-muted-foreground">Prices shown per 1,000, except services marked per item. No hidden fees.</p>
         <div className="mt-8 min-w-0"><ServiceCatalog /></div>
       </section>
 
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl justify-between px-5 py-8 text-xs text-muted-foreground">
-          <span className="font-serif text-base font-bold tracking-[0.18em] text-foreground">ZARIA</span>
-          <span>© {new Date().getFullYear()} Zaria · Myanmar</span>
-        </div>
-      </footer>
+
     </main>
   );
 }

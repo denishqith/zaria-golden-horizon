@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const ORDER_STATUSES = ["Pending", "In progress", "Completed", "Partial", "Canceled"] as const;
-export const SERVICE_PLATFORMS = ["TikTok", "Facebook", "Instagram", "YouTube", "Telegram"] as const;
+export const SERVICE_PLATFORMS = ["TikTok", "Facebook", "Instagram", "Telegram", "Other"] as const;
 export const serviceInput = z.object({
   id: z.string().uuid().optional(), name: z.string().trim().min(1).max(500),
   platform: z.enum(SERVICE_PLATFORMS), category: z.string().trim().min(1).max(300),

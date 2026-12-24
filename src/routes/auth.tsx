@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { orderSelectionSearchSchema } from "@/lib/order-selection";
+import { Eye, EyeOff } from "lucide-react";
 import { authDestination } from "@/lib/auth-destination";
 
 export const Route = createFileRoute("/auth")({
@@ -120,7 +121,7 @@ function AuthPage() {
                 <p id="password-rules" className="text-sm text-muted-foreground">Password: use 8–72 characters.</p>
                 <Field label="Full name" name="name" />
                 <Field label="Email" name="email" type="email" />
-                <Field label="Password" name="password" type="password" />
+                <Field label="Password" name="password" type="password" autoComplete="new-password" />
                 <p className="text-xs text-muted-foreground">Before creating an account, read our <Link to="/terms" className="text-primary underline">Terms</Link> and <Link to="/privacy" className="text-primary underline">Privacy policy</Link>.</p>
                 <Button className="w-full" disabled={busy}>Create account</Button>
               </form>
@@ -133,11 +134,33 @@ function AuthPage() {
   );
 }
 
-function Field({ label, name, type = "text" }: { label: string; name: string; type?: string }) {
+function Field({ label, name, type = "text", autoComplete }: { label: string; name: string; type?: string; autoComplete?: string }) {
+  const [show, setShow] = useState(false);
+  const isPassword = type === "password";
   return (
     <div className="space-y-1.5">
       <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} type={type} required autoComplete={type === "password" ? "current-password" : name} />
+      <div className="relative">
+        <Input
+          id={name}
+          name={name}
+          type={isPassword && show ? "text" : type}
+          required
+          autoComplete={autoComplete ?? (isPassword ? "current-password" : name)}
+          className={isPassword ? "pr-11" : undefined}
+        />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setShow(!show)}
+            aria-label={show ? "Hide password" : "Show password"}
+            aria-pressed={show}
+            className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {show ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

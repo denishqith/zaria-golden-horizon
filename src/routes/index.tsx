@@ -11,6 +11,7 @@ import { PlatformLogo } from "@/components/PlatformLogo";
 import { PLATFORMS } from "@/lib/pricing";
 import { PAYMENT_METHODS } from "@/lib/payment-methods";
 import { PaymentLogo } from "@/components/PaymentLogo";
+import { HomeFaq, HowItWorks, TrustBadges } from "@/components/HomeSections";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -92,21 +93,9 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5">
-        <div data-cascade className="glass grid gap-8 rounded-3xl p-8 md:grid-cols-3">
-          {[
-            ["01", "Top up", "Send Kyat via KBZPay or WavePay and share the last six digits."],
-            ["02", "Choose", "Pick a service, paste your link, and see the exact price before you pay."],
-            ["03", "Watch", "Orders start within minutes. Track every status from your dashboard."],
-          ].map(([n, t, d]) => (
-            <div key={n}>
-              <p className="num text-xs text-accent">{n}</p>
-              <h3 className="mt-2 text-2xl">{t}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <TrustBadges />
+
+      <HowItWorks />
 
       <section id="catalogue" className="mx-auto w-full max-w-6xl scroll-mt-20 overflow-hidden px-5 py-16">
         <p className="eyebrow">The catalogue</p>
@@ -115,7 +104,7 @@ function Index() {
         <div className="mt-8 min-w-0"><ServiceCatalog /></div>
       </section>
 
-
+      <HomeFaq />
     </main>
   );
 }

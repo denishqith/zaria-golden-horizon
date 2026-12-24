@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LayoutGrid, Wallet } from "lucide-react";
 import logo from "@/assets/zaria-logo.png";
 import { Button } from "@/components/ui/button";
 import { ServiceCatalog } from "@/components/ServiceCatalog";
@@ -64,12 +64,20 @@ function Index() {
               </div>
             )}
             {ready && (
-              <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                <a href="#catalogue" className="font-medium text-primary underline-offset-4 hover:underline">View catalogue</a>
-                {user
-                  ? <Link to="/add-funds" className="font-medium text-primary underline-offset-4 hover:underline">Top up</Link>
-                  : <button type="button" onClick={() => setTopupOpen(true)} className="font-medium text-primary underline-offset-4 hover:underline">Top up</button>}
-              </p>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:max-w-md">
+                <Button asChild variant="secondary" className="h-11 w-full rounded-full border border-primary/20 bg-primary/5 px-3 font-semibold text-primary shadow-sm hover:bg-primary/10">
+                  <a href="#catalogue"><LayoutGrid /> View catalogue</a>
+                </Button>
+                {user ? (
+                  <Button asChild variant="secondary" className="h-11 w-full rounded-full border border-primary/20 bg-primary/5 px-3 font-semibold text-primary shadow-sm hover:bg-primary/10">
+                    <Link to="/add-funds"><Wallet /> Top up</Link>
+                  </Button>
+                ) : (
+                  <Button type="button" variant="secondary" onClick={() => setTopupOpen(true)} className="h-11 w-full rounded-full border border-primary/20 bg-primary/5 px-3 font-semibold text-primary shadow-sm hover:bg-primary/10">
+                    <Wallet /> Top up
+                  </Button>
+                )}
+              </div>
             )}
           </div>
         </div>

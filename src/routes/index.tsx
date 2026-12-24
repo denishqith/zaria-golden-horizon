@@ -9,8 +9,6 @@ import { useSession } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlatformLogo } from "@/components/PlatformLogo";
 import { PLATFORMS } from "@/lib/pricing";
-import { PAYMENT_METHODS } from "@/lib/payment-methods";
-import { PaymentLogo } from "@/components/PaymentLogo";
 import { HomeFaq, HowItWorks, TrustBadges } from "@/components/HomeSections";
 
 export const Route = createFileRoute("/")({
@@ -41,16 +39,16 @@ function Index() {
           </div>
         </DialogContent>
       </Dialog>
-      <section className="motion-hero mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.1fr_1fr] md:items-center md:pt-20">
+      <section className="motion-hero mx-auto grid max-w-6xl gap-8 px-5 pb-10 pt-10 md:grid-cols-[1.1fr_1fr] md:items-center md:pb-14 md:pt-16">
         <div className="stagger">
           <p className="eyebrow">Social media services · Myanmar</p>
-          <h1 className="mt-5 text-5xl leading-[1.05] md:text-7xl">
+          <h1 className="mt-4 text-5xl leading-[1.05] md:text-7xl">
             Zaria — <span className="text-gradient">grow beyond limits.</span>
           </h1>
-          <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
-            Premium growth, local price. Zaria helps creators and brands across Myanmar grow on TikTok, Facebook, Instagram and Telegram — with honest prices in Kyat and top-ups through KBZPay or WavePay.
+          <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
+            Premium growth, local price. TikTok, Facebook, Instagram and Telegram services with honest prices in Kyat — top up with KBZPay or WavePay.
           </p>
-          <div className="hero-actions relative mt-8 flex flex-wrap gap-3">
+          <div className="hero-actions relative mt-7 flex flex-wrap gap-3">
             <span aria-hidden="true" className="cta-pulse-ring" />
             {!ready ? <Skeleton className="h-12 w-64" /> : user ? <>
               <Button asChild size="lg"><Link to="/dashboard">Dashboard <ArrowRight /></Link></Button>
@@ -74,22 +72,13 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 pb-10">
-        <div className="hairline-card flex flex-wrap items-center justify-center gap-3 px-5 py-4 sm:justify-between">
-          <div className="flex flex-wrap justify-center gap-2">
-            {PLATFORMS.filter((p) => p !== "All").map((p) => <PlatformLogo key={p} platform={p} className="size-9" />)}
-          </div>
-          <div className="flex flex-wrap justify-center gap-2">
-            {PAYMENT_METHODS.map((m) => <span key={m.id} className="num inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-primary"><PaymentLogo method={m.id} />{m.name}</span>)}
-          </div>
-        </div>
-      </section>
-
-      <section aria-hidden="true" className="marquee mx-auto max-w-6xl px-5 pb-10">
-        <div className="marquee-track">
-          {[0, 1].flatMap((r) => PLATFORMS.filter((p) => p !== "All").map((p) => (
-            <span key={`${r}-${p}`} className="flex shrink-0 items-center gap-2 whitespace-nowrap font-serif text-lg text-muted-foreground"><PlatformLogo platform={p} className="size-6" />{p}</span>
-          )))}
+      <section aria-label="Platforms" className="mx-auto max-w-6xl px-5 pb-8">
+        <div className="hairline-card flex flex-wrap items-center justify-center gap-x-6 gap-y-3 px-5 py-4">
+          {PLATFORMS.filter((p) => p !== "All").map((p) => (
+            <span key={p} className="flex items-center gap-2 text-sm text-muted-foreground">
+              <PlatformLogo platform={p} className="size-7" />{p}
+            </span>
+          ))}
         </div>
       </section>
 
@@ -97,11 +86,11 @@ function Index() {
 
       <HowItWorks />
 
-      <section id="catalogue" className="mx-auto w-full max-w-6xl scroll-mt-20 overflow-hidden px-5 py-16">
-        <p className="eyebrow">The catalogue</p>
-        <h2 className="mt-3 text-4xl md:text-5xl">Services & rates</h2>
+      <section id="catalogue" className="mx-auto w-full max-w-6xl scroll-mt-20 overflow-hidden px-5 py-12 md:py-16">
+        <p className="eyebrow">The catalogue · ဈေးနှုန်းများ</p>
+        <h2 className="mt-3 text-3xl md:text-4xl">Services & rates</h2>
         <p className="mt-3 max-w-lg text-sm text-muted-foreground">Prices shown per 1,000, except services marked per item. No hidden fees.</p>
-        <div className="mt-8 min-w-0"><ServiceCatalog /></div>
+        <div className="mt-7 min-w-0"><ServiceCatalog /></div>
       </section>
 
       <HomeFaq />

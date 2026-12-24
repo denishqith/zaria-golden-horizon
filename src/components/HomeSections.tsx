@@ -48,7 +48,7 @@ const faqs = [
 
 export function TrustBadges() {
   return (
-    <section aria-label="Why Zaria" className="mx-auto max-w-6xl px-5 pb-10">
+    <section aria-label="Why Zaria" className="mx-auto max-w-6xl px-5 pb-12">
       <div className="hairline-card grid grid-cols-2 gap-3 rounded-3xl px-5 py-5 lg:grid-cols-4">
         <div className="flex items-center gap-3">
           <span className="flex shrink-0 gap-1">
@@ -94,14 +94,14 @@ export function TrustBadges() {
 
 export function HowItWorks() {
   return (
-    <section aria-labelledby="how-it-works" className="mx-auto max-w-6xl px-5">
+    <section aria-labelledby="how-it-works" className="mx-auto max-w-6xl px-5 py-2">
       <p className="eyebrow">How it works · ဘယ်လိုအလုပ်လုပ်လဲ</p>
-      <h2 id="how-it-works" className="mt-3 text-4xl md:text-5xl">
+      <h2 id="how-it-works" className="mt-3 text-3xl md:text-4xl">
         သုံးဆင့်တည်းနဲ့ စလို့ရပြီ
       </h2>
-      <div data-cascade className="mt-8 grid gap-4 md:grid-cols-3">
+      <div data-cascade className="mt-7 grid gap-4 md:grid-cols-3">
         {steps.map((step, i) => (
-          <article key={step.title} className="glass rounded-3xl p-6">
+          <article key={step.title} className="glass rounded-3xl p-5 md:p-6">
             <div className="flex items-center justify-between">
               <span className="flex size-11 items-center justify-center rounded-2xl border border-border text-primary">
                 <step.icon aria-hidden="true" className="size-5" />
@@ -121,12 +121,12 @@ export function HowItWorks() {
 
 export function HomeFaq() {
   return (
-    <section aria-labelledby="home-faq" className="mx-auto max-w-6xl px-5 pb-16">
+    <section aria-labelledby="home-faq" className="mx-auto max-w-6xl px-5 pb-14">
       <p className="eyebrow">FAQ · မေးလေ့ရှိတဲ့ မေးခွန်းများ</p>
-      <h2 id="home-faq" className="mt-3 text-4xl md:text-5xl">
+      <h2 id="home-faq" className="mt-3 text-3xl md:text-4xl">
         သိချင်တာတွေ
       </h2>
-      <div className="mt-8 grid gap-3">
+      <div className="mt-7 grid gap-3">
         {faqs.map((item) => (
           <details key={item.q} className="hairline-card group rounded-3xl px-5 py-4">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">

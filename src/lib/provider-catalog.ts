@@ -26,14 +26,20 @@ export function isPurchasableService(service: { name?: string; category?: string
   return service.is_active === true && !service.deleted_at && !isDeletedProviderService(service);
 }
 
-export function providerServiceRow(service: ProviderService, updatedAt: string) {
+export function dedupeProviderServices(list: ProviderService[]): { services: ProviderService[]; duplicatesSkipped: number } {
+  const byId = new Map<number, ProviderService>();
+  for (const s of list) byId.set(Number(s.service), s); // last entry wins
+  return { services: [...byId.values()], duplicatesSkipped: list.length - byId.size };
+}
+
+export function providerServiceRow(service: ProviderService, updatedAt: string, markup?: number) {
   const time = service.average_time ?? service.avg_time;
   return {
     api_service_id: Number(service.service),
     name: String(service.name ?? "Service"),
     category: canonicalCategory(String(service.category ?? "Other")),
     original_rate: Number(service.rate ?? 0),
-    selling_rate: sellingRate(service.rate ?? 0),
+    selling_rate: sellingRate(service.rate ?? 0, markup),
     min_order: Number(service.min ?? 1),
     max_order: Number(service.max ?? 1000000),
     description: buildDescription(service),

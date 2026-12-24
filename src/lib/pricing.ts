@@ -2,8 +2,8 @@ export const MARKUP = 1.3;
 
 export type PricedService = { selling_rate: number | string; min_order: number; max_order: number };
 
-export function sellingRate(originalRate: number | string): number {
-  return Math.round(Number(originalRate) * MARKUP);
+export function sellingRate(originalRate: number | string, markup: number = MARKUP): number {
+  return Math.round(Number(originalRate) * markup);
 }
 
 export function isPerItem(service: Pick<PricedService, "min_order" | "max_order">): boolean {

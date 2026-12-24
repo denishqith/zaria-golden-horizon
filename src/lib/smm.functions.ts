@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeStatus, MARKUP } from "@/lib/pricing";
-import { isDeletedProviderService, isPurchasableService, providerServiceRow, type ProviderService } from "@/lib/provider-catalog";
+import { dedupeProviderServices, isDeletedProviderService, isPurchasableService, providerServiceRow, type ProviderService } from "@/lib/provider-catalog";
 import { serviceInput, walletInput, orderStatusInput } from "@/lib/admin-validation";
 
 class ProviderRejectedError extends Error {}
@@ -38,20 +38,72 @@ async function admin() {
   return supabaseAdmin;
 }
 
+// Markup percent lives in app_settings (migration 0007). Until that table
+// exists, fall back to the historical 30% so sync/admin keep working.
+async function markupPercent(db: any): Promise<number> {
+  try {
+    const { data, error } = await db.from("app_settings").select("value").eq("key", "markup_percent").maybeSingle();
+    const value = Number(data?.value);
+    if (!error && data?.value != null && Number.isFinite(value) && value >= 0 && value <= 200) return value;
+  } catch { /* table not created yet */ }
+  return (MARKUP - 1) * 100;
+}
+
+export const getMarkupSetting = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    return { markupPercent: await markupPercent(await admin()) };
+  });
+
+export const setMarkupSetting = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ markupPercent: z.number().min(0).max(200) }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const db: any = await admin();
+    const { error } = await db.from("app_settings").upsert(
+      { key: "markup_percent", value: data.markupPercent, updated_at: new Date().toISOString() },
+      { onConflict: "key" },
+    );
+    if (error) throw new Error("Markup setting is not available yet — apply database migration 0007 first.");
+    // Reprice from original_rate at the new markup. No wallet/order rows change.
+    const markup = 1 + data.markupPercent / 100;
+    const all: { id: string; original_rate: number }[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data: rows, error: listError } = await db.from("services")
+        .select("id, original_rate").is("deleted_at", null).range(from, from + 999);
+      if (listError) throw new Error(listError.message);
+      all.push(...(rows ?? []));
+      if (!rows || rows.length < 1000) break;
+    }
+    for (let i = 0; i < all.length; i += 20) {
+      const results = await Promise.all(all.slice(i, i + 20).map((s) =>
+        db.from("services").update({ selling_rate: Math.round(Number(s.original_rate) * markup) }).eq("id", s.id),
+      ));
+      const failed = results.find((r: any) => r.error);
+      if (failed) throw new Error(failed.error.message);
+    }
+    return { markupPercent: data.markupPercent };
+  });
+
 export const syncServices = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
     const list = await smm({ action: "services" });
     if (!Array.isArray(list)) throw new Error("Unexpected services response");
-    const active = (list as ProviderService[]).filter(s => !isDeletedProviderService(s));
+    const { services: active, duplicatesSkipped } = dedupeProviderServices(
+      (list as ProviderService[]).filter(s => !isDeletedProviderService(s)),
+    );
     const { fetchProviderDetails } = await import("@/lib/provider-details.server");
     const { details, unavailableDescriptions } = await fetchProviderDetails(active.map(s => Number(s.service)));
+    const db = await admin();
+    const markup = 1 + (await markupPercent(db)) / 100;
     const rows = active.map(s => {
       const detail = details.get(Number(s.service));
-      return providerServiceRow({ ...s, description: detail?.description ?? s.description, average_time: detail?.average_time ?? s.average_time }, new Date().toISOString());
+      return providerServiceRow({ ...s, description: detail?.description ?? s.description, average_time: detail?.average_time ?? s.average_time }, new Date().toISOString(), markup);
     });
-    const db = await admin();
     const existingRows: { api_service_id: number; deleted_at: string | null; admin_customized: boolean }[] = [];
     for (let from = 0; ; from += 1000) {
       const { data: existing, error } = await db.from("services").select("api_service_id, deleted_at, admin_customized").range(from, from + 999);
@@ -80,7 +132,7 @@ export const syncServices = createServerFn({ method: "POST" })
     }
     const { count: activeTotal, error: countError } = await db.from("services").select("id", { count: "exact", head: true }).eq("is_active", true).is("deleted_at", null);
     if (countError) throw new Error(countError.message);
-    return { count: rows.length, providerTotal: list.length, inserted, updated, removed, deletedSkipped: deletedIds.size, activeTotal: activeTotal ?? 0, unavailableDescriptions };
+    return { count: rows.length, providerTotal: list.length, inserted, updated, removed, deletedSkipped: deletedIds.size, duplicatesSkipped, activeTotal: activeTotal ?? 0, unavailableDescriptions };
   });
 
 export const providerBalance = createServerFn({ method: "POST" })
@@ -296,7 +348,7 @@ export const saveService = createServerFn({ method: "POST" }).middleware([requir
     const category = fields.category.toLowerCase().startsWith(platform.toLowerCase()) ? fields.category : `${platform} | ${fields.category}`;
     const row = {
       ...fields,
-      ...(id ? {} : { original_rate: fields.selling_rate / MARKUP }),
+      ...(id ? {} : { original_rate: fields.selling_rate / (1 + (await markupPercent(db)) / 100) }),
       category,
       admin_customized: true,
       updated_at: new Date().toISOString(),

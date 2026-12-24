@@ -224,7 +224,11 @@ header.glass { background: var(--glass-surface); backdrop-filter: blur(18px) sat
 @keyframes marquee-x { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
 /* Burmese glyphs need taller lines so stacked marks never overlap */
-:lang(my), .my-text { line-height: 1.8; }
+:lang(my), .my-text { line-height: 1.85; }
+/* Burmese stacked marks clip under tight Latin line-heights */
+body { line-height: 1.65; }
+p, li, dd, summary { line-height: 1.75; }
+h1, h2, h3 { line-height: 1.45; }
 
 /* Dark mode: same glass tokens, dark values */
 .dark {

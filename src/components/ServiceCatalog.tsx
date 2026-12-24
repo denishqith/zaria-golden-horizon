@@ -32,7 +32,8 @@ export function useServices() {
         all.push(...(data ?? []));
         if (!data || data.length < 1000) break;
       }
-      return all.filter(isPurchasableService);
+      const seen = new Set<string>();
+      return all.filter(isPurchasableService).filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
     },
   });
 }

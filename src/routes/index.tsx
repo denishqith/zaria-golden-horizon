@@ -44,10 +44,10 @@ function Index() {
         <div className="stagger">
           <p className="eyebrow">Social media services · Myanmar</p>
           <h1 className="mt-5 text-5xl leading-[1.05] md:text-7xl">
-            Grow your social, <span className="text-gradient">like royalty.</span>
+            Zaria — <span className="text-gradient">grow beyond limits.</span>
           </h1>
           <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
-            Zaria helps creators and brands across Myanmar grow on TikTok, Facebook, Instagram and Telegram — with honest prices in Kyat and top-ups through KBZPay or WavePay.
+            Premium growth, local price. Zaria helps creators and brands across Myanmar grow on TikTok, Facebook, Instagram and Telegram — with honest prices in Kyat and top-ups through KBZPay or WavePay.
           </p>
           <div className="hero-actions relative mt-8 flex flex-wrap gap-3">
             <span aria-hidden="true" className="cta-pulse-ring" />

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { adminDashboard, providerBalance, receiptUrl, reviewTopup, sendTestTelegram, syncServices, updateOrderStatus } from "@/lib/smm.functions";
+import { adminDashboard, getMarkupSetting, providerBalance, receiptUrl, reviewTopup, sendTestTelegram, setMarkupSetting, syncServices, updateOrderStatus } from "@/lib/smm.functions";
 import { ORDER_STATUSES } from "@/lib/admin-validation";
 import { formatKs } from "@/lib/pricing";
 import { orderSubmissionMessage, orderDisplayStatus } from "@/lib/order-display";
@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { AdminUsers, useAdminUsers } from "@/components/AdminUsers";
 import { AdminServices } from "@/components/AdminServices";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RowsSkeleton } from "@/components/LoadingSkeleton";
@@ -48,14 +49,33 @@ function Admin() {
   const testTg = useServerFn(sendTestTelegram);
   const [testing, setTesting] = useState(false);
   const bal = useQuery({ queryKey: ["provider-balance"], queryFn: () => getBal(), retry: false });
+  const getMarkup = useServerFn(getMarkupSetting);
+  const saveMarkup = useServerFn(setMarkupSetting);
+  const markup = useQuery({ queryKey: ["markup-setting"], queryFn: () => getMarkup(), retry: false });
+  const [markupInput, setMarkupInput] = useState("");
+  const [savingMarkup, setSavingMarkup] = useState(false);
+  async function doSaveMarkup() {
+    const value = Number(markupInput || markup.data?.markupPercent);
+    if (!Number.isFinite(value) || value < 0 || value > 200) { toast.error("Markup must be between 0% and 200%"); return; }
+    setSavingMarkup(true);
+    try {
+      await saveMarkup({ data: { markupPercent: value } });
+      toast.success(`Markup set to ${value}% — prices updated`);
+      qc.invalidateQueries({ queryKey: ["markup-setting"] });
+      qc.invalidateQueries({ queryKey: ["services"] });
+      qc.invalidateQueries({ queryKey: ["admin-services"] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Could not save markup");
+    } finally { setSavingMarkup(false); }
+  }
   const dash = useQuery({ queryKey: ["admin-dashboard"], queryFn: () => getDash(), retry: false });
 
   async function doSync() {
     setSyncing(true);
     try {
       const r = await sync();
-      toast.success(`Sync API: ${r.providerTotal} received · ${r.inserted} added · ${r.updated} updated · ${r.removed} removed · ${r.deletedSkipped} deleted skipped`);
-      if (r.unavailableDescriptions) toast.warning(`Provider descriptions could not be retrieved for ${r.unavailableDescriptions} services.`);
+      toast.success(`Sync API: ${r.providerTotal} received · ${r.inserted} added · ${r.updated} updated · ${r.removed} removed · ${r.deletedSkipped} deleted skipped${r.duplicatesSkipped ? ` · ${r.duplicatesSkipped} duplicates skipped` : ""}`);
+      if (r.unavailableDescriptions) toast.warning(`Provider descriptions could not be retrieved for ${r.unavailableDescriptions} ${r.unavailableDescriptions === 1 ? "service" : "services"}.`);
       qc.invalidateQueries({ queryKey: ["services"] });
       qc.invalidateQueries({ queryKey: ["admin-services"] });
       qc.invalidateQueries({ queryKey: ["admin-dashboard"] });
@@ -96,7 +116,12 @@ function Admin() {
         </div>
         <div className="hairline-card flex min-w-0 flex-col justify-between gap-3 p-5">
           <p className="eyebrow">Catalogue</p>
-          <Button className="h-auto min-h-10 w-full whitespace-normal px-3 py-2 text-center" onClick={doSync} disabled={syncing}>{syncing ? "Syncing…" : "Sync API (+30% markup)"}</Button>
+          <Button className="h-auto min-h-10 w-full whitespace-normal px-3 py-2 text-center" onClick={doSync} disabled={syncing}>{syncing ? "Syncing…" : `Sync API (+${markup.data?.markupPercent ?? 30}% markup)`}</Button>
+          <div className="flex items-center gap-2">
+            <Input aria-label="Markup percent" type="number" min={0} max={200} step="any" className="num" placeholder={markup.data ? String(markup.data.markupPercent) : "30"} value={markupInput} onChange={(e) => setMarkupInput(e.target.value)} />
+            <span className="text-sm text-muted-foreground">% markup</span>
+            <Button variant="outline" onClick={doSaveMarkup} disabled={savingMarkup}>{savingMarkup ? "Saving…" : "Save markup"}</Button>
+          </div>
           <Button variant="outline" className="h-auto min-h-10 w-full whitespace-normal px-3 py-2" disabled={testing} onClick={async () => { setTesting(true); try { const r = await testTg(); if (r.ok) toast.success("Test message sent to Telegram"); else toast.error(r.error ?? "Telegram failed"); } catch (e: any) { toast.error(e?.message ?? "Telegram failed"); } finally { setTesting(false); } }}>{testing ? "Sending…" : "Send test Telegram message"}</Button>
         </div>
       </div>

@@ -1,15 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { ArrowRight, LayoutGrid, Wallet } from "lucide-react";
-import logo from "@/assets/zaria-logo.png";
+import { ArrowRight, LayoutGrid, Wallet, ShieldCheck } from "lucide-react";
+import icon from "@/assets/zaria-icon.png";
 import { Button } from "@/components/ui/button";
 import { ServiceCatalog } from "@/components/ServiceCatalog";
 import { useSession } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlatformLogo } from "@/components/PlatformLogo";
 import { PLATFORMS } from "@/lib/pricing";
-import { HomeFaq, HowItWorks, TrustBadges } from "@/components/HomeSections";
+import { HomeFaq, HowItWorks, WhyChoose } from "@/components/HomeSections";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,73 +39,78 @@ function Index() {
           </div>
         </DialogContent>
       </Dialog>
-      <section className="motion-hero mx-auto grid max-w-6xl gap-8 px-5 pb-10 pt-10 md:grid-cols-[1.1fr_1fr] md:items-center md:pb-14 md:pt-16">
-        <div className="stagger">
-          <p className="eyebrow leading-[1.8]">Social media services · Myanmar</p>
-          <h1 className="mt-4 text-5xl leading-[1.05] md:text-7xl">
-            Zaria — <span className="text-gradient">grow beyond limits.</span>
-          </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
-            Premium growth, local price. TikTok, Facebook, Instagram and Telegram services with honest prices in Kyat — top up with KBZPay or WavePay.
-          </p>
-          <div className="hero-actions relative mt-7">
-            <span aria-hidden="true" className="cta-pulse-ring" />
-            {!ready ? <Skeleton className="h-12 w-64" /> : user ? (
-              <div className="flex flex-wrap items-center gap-3">
-                <Button asChild size="lg"><Link to="/dashboard">Dashboard <ArrowRight /></Link></Button>
-                <Button asChild size="lg" variant="outline"><Link to="/new-order">New order</Link></Button>
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center gap-3">
-                <Button asChild size="lg">
-                  <Link to="/auth" search={{ mode: "signup" }}>Get started <ArrowRight /></Link>
-                </Button>
-                <Button asChild size="lg" variant="outline"><Link to="/auth">Sign in</Link></Button>
-              </div>
-            )}
-            {ready && (
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:max-w-md">
-                <Button asChild variant="secondary" className="h-11 w-full rounded-full border border-primary/20 bg-primary/5 px-3 font-semibold text-primary shadow-sm hover:bg-primary/10">
-                  <a href="#catalogue"><LayoutGrid /> View catalogue</a>
-                </Button>
-                {user ? (
-                  <Button asChild variant="secondary" className="h-11 w-full rounded-full border border-primary/20 bg-primary/5 px-3 font-semibold text-primary shadow-sm hover:bg-primary/10">
-                    <Link to="/add-funds"><Wallet /> Top up</Link>
-                  </Button>
-                ) : (
-                  <Button type="button" variant="secondary" onClick={() => setTopupOpen(true)} className="h-11 w-full rounded-full border border-primary/20 bg-primary/5 px-3 font-semibold text-primary shadow-sm hover:bg-primary/10">
-                    <Wallet /> Top up
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="hero-parallax relative">
-          <div aria-hidden="true" className="hero-glow absolute -inset-10" />
-          <div aria-hidden="true" className="hero-sparkles">{Array.from({ length: 8 }, (_, i) => <span key={i} />)}</div>
-          <div className="glass animate-float relative rounded-3xl p-4"><img src={logo} alt="Zaria — Social Media Services" width={1254} height={1254} className="aspect-square w-full rounded-2xl object-cover" /></div>
-        </div>
-      </section>
 
-      <section aria-label="Platforms" className="mx-auto max-w-6xl px-5 pb-8">
-        <div className="hairline-card flex flex-wrap items-center justify-center gap-x-6 gap-y-3 px-5 py-4">
+      {/* Hero — centered headline + sign-in / get-started card */}
+      <section className="mx-auto max-w-3xl px-5 pb-10 pt-12 text-center md:pt-16">
+        <img src={icon} alt="" className="mx-auto size-14 object-contain" />
+        <p className="eyebrow mt-4 leading-[1.8]">Social media services · Myanmar</p>
+        <h1 className="mt-3 text-4xl leading-[1.15] md:text-6xl">
+          Zaria — <span className="text-gradient">grow beyond limits.</span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-base leading-[1.85] text-muted-foreground">
+          Premium growth, local price. TikTok, Facebook, Instagram and Telegram services with honest prices in Kyat — top up with KBZPay or WavePay.
+        </p>
+
+        <div className="hairline-card mx-auto mt-8 max-w-md rounded-3xl p-5 text-left shadow-sm">
+          {!ready ? (
+            <Skeleton className="h-24 w-full" />
+          ) : user ? (
+            <>
+              <p className="text-sm font-semibold leading-[1.75]">Welcome back</p>
+              <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">Dashboard ကနေ order နဲ့ wallet ကို စစ်နိုင်ပါတယ်။</p>
+              <div className="mt-4 grid gap-2.5">
+                <Button asChild size="lg" className="w-full"><Link to="/dashboard">Dashboard <ArrowRight /></Link></Button>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Button asChild variant="outline" className="w-full"><Link to="/new-order">New order</Link></Button>
+                  <Button asChild variant="outline" className="w-full"><Link to="/add-funds"><Wallet /> Top up</Link></Button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-semibold leading-[1.75]">Sign in to Zaria</p>
+              <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">အကောင့်ဝင်ပြီး wallet top up လုပ်၊ order တင်နိုင်ပါတယ်။ အနည်းဆုံး top up 1,000 Ks။</p>
+              <div className="mt-4 grid gap-2.5">
+                <Button asChild size="lg" className="w-full"><Link to="/auth">Sign in <ArrowRight /></Link></Button>
+                <Button asChild size="lg" variant="outline" className="w-full"><Link to="/auth" search={{ mode: "signup" }}>Create free account</Link></Button>
+              </div>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-xs leading-[1.75] text-muted-foreground">
+                <ShieldCheck aria-hidden="true" className="size-3.5 text-primary" /> KBZPay / WavePay · Balance မလောက်ရင် order မတင်ပါ
+              </p>
+            </>
+          )}
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <Button asChild variant="secondary" className="h-11 rounded-full border border-primary/20 bg-primary/5 px-5 font-semibold text-primary hover:bg-primary/10">
+            <a href="#catalogue"><LayoutGrid /> View catalogue</a>
+          </Button>
+          {!user && ready && (
+            <Button type="button" variant="secondary" onClick={() => setTopupOpen(true)} className="h-11 rounded-full border border-primary/20 bg-primary/5 px-5 font-semibold text-primary hover:bg-primary/10">
+              <Wallet /> Top up
+            </Button>
+          )}
+        </div>
+
+        <div aria-label="Platforms" className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           {PLATFORMS.filter((p) => p !== "All").map((p) => (
             <span key={p} className="flex items-center gap-2 text-sm text-muted-foreground">
-              <PlatformLogo platform={p} className="size-7" />{p}
+              <PlatformLogo platform={p} className="size-6" />{p}
             </span>
           ))}
         </div>
       </section>
 
-      <TrustBadges />
+      <WhyChoose />
 
       <HowItWorks />
 
       <section id="catalogue" className="mx-auto w-full max-w-6xl scroll-mt-20 overflow-hidden px-5 py-12 md:py-16">
-        <p className="eyebrow leading-[1.9]">The catalogue · ဈေးနှုန်းများ</p>
-        <h2 className="mt-3 text-3xl md:text-4xl">Services & rates</h2>
-        <p className="mt-3 max-w-lg text-sm leading-[1.8] text-muted-foreground">Prices shown per 1,000, except services marked per item. No hidden fees.</p>
+        <div className="text-center">
+          <p className="eyebrow leading-[1.9]">The catalogue · ဈေးနှုန်းများ</p>
+          <h2 className="mt-3 text-3xl md:text-4xl">Services &amp; rates</h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-[1.8] text-muted-foreground">Prices shown per 1,000, except services marked per item. No hidden fees.</p>
+        </div>
         <div className="mt-7 min-w-0"><ServiceCatalog /></div>
       </section>
 

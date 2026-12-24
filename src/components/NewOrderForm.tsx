@@ -1,21 +1,19 @@
 import { useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { placeOrder } from "@/lib/smm.functions";
 import { formatKs, matchesPlatform, PLATFORMS, rateUnit, type Platform } from "@/lib/pricing";
 import { INSUFFICIENT_BALANCE, validateOrder } from "@/lib/order-validation";
 import { useServices } from "@/components/ServiceCatalog";
-import { PlatformPills } from "@/components/PlatformPills";
+import { PlatformLogo, platformForService } from "@/components/PlatformLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { resolveOrderSelection, type OrderService } from "@/lib/order-selection";
 import { canonicalCategory, usefulAverageTime } from "@/lib/service-display";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 type OrderFormProps = { balance: number | undefined; initialServiceId?: string | undefined; initialQuantity?: number | undefined };
 type OrderIntent = { serviceId: string; link: string; quantity: number; requestId: string };
@@ -58,7 +56,7 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
   const [link, setLink] = useState("");
   const [qty, setQty] = useState(initial.quantity);
   const [busy, setBusy] = useState(false);
-  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(24);
   const [insufficient, setInsufficient] = useState(false);
   const submissionGuard = useRef(false);
   const place = useServerFn(placeOrder);
@@ -71,7 +69,7 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
     for (const service of filtered) counts.set(service.category, (counts.get(service.category) ?? 0) + 1);
     return [...counts.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
   }, [filtered]);
-  const inCat = filtered.filter((s) => (search.trim() || s.category === category) && `${s.api_service_id} ${s.name} ${s.category}`.toLowerCase().includes(search.toLowerCase().trim()));
+  const inCat = filtered.filter((s) => (!category || s.category === category) && `${s.api_service_id} ${s.name} ${s.category}`.toLowerCase().includes(search.toLowerCase().trim()));
   const svc = normalized.find((s) => s.id === serviceId);
   const validation = validateOrder(svc, qty, balance);
   const { quantity, charge, quantityValid: qtyOk } = validation;
@@ -120,53 +118,71 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
   }
 
   return (
-    <form onSubmit={submit} className="space-y-6">
-      <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setCategory(""); setServiceId(""); setCategoriesOpen(false); }} options={PLATFORMS} />
-      <fieldset className="min-w-0">
-        <legend className="mb-2 text-sm font-medium">Category</legend>
-        <Popover open={categoriesOpen} onOpenChange={setCategoriesOpen}>
-          <PopoverTrigger asChild>
-            <Button type="button" variant="outline" aria-label="Choose category" disabled={categories.length === 0} className="glass h-auto min-h-14 w-full justify-between gap-3 whitespace-normal rounded-lg px-4 py-3 text-left">
-              <span className="min-w-0 break-words">{category || "Choose a category"}</span>
-              <ChevronDown className="shrink-0" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="start" aria-label="Categories" className="glass w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-2rem)] rounded-lg p-3">
-          <div className="grid max-h-[min(24rem,55vh)] grid-cols-2 gap-3 overflow-y-auto p-1 md:grid-cols-3 xl:grid-cols-4">
-            {categories.map((item) => {
-              const selected = category === item.name;
-              return (
-                <Button
-                  key={item.name}
-                  type="button"
-                  variant="outline"
-                  aria-pressed={selected}
-                  onClick={() => { setCategory(item.name); setServiceId(""); setCategoriesOpen(false); }}
-                  className={`hairline-card relative block h-auto min-h-24 min-w-0 whitespace-normal rounded-lg p-3 text-left transition-all ${selected ? "border-primary ring-2 ring-primary/25" : "hover:-translate-y-0.5"}`}
-                >
-                  {selected && <span className="absolute right-3 top-3 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" /></span>}
-                  <span className="my-text block [overflow-wrap:anywhere] pr-5 text-sm font-medium">{item.name}</span>
-                  <span className="num mt-2 block text-xs text-muted-foreground">{item.count} {item.count === 1 ? "service" : "services"}</span>
-                </Button>
-              );
-            })}
-          </div>
-          </PopoverContent>
-        </Popover>
-        {categories.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No categories available for this platform.</p>}
-      </fieldset>
-
-      <div className="min-w-0 space-y-1.5">
-        <Label htmlFor="service-search">Search services by name or ID</Label>
-        <Input id="service-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search services by name or ID" />
-        <Label>Service</Label>
-        <Select value={serviceId} onValueChange={id => { setServiceId(id); const selected = normalized.find(s => s.id === id); if (selected) setCategory(selected.category); }} disabled={!category && !search.trim()}>
-          <SelectTrigger aria-label="Choose service" className="w-full [&>span]:truncate"><SelectValue placeholder={category ? "Choose a service" : "Choose a category first"} /></SelectTrigger>
-          <SelectContent className="max-w-[calc(100vw-2rem)]">
-            {inCat.map((s) => <SelectItem key={s.id} value={s.id}><span className="num mr-2 inline-flex rounded-full border border-border bg-secondary px-2 py-0.5 text-xs">Service ID: {s.api_service_id}</span>{s.name} — {formatKs(s.selling_rate)} {rateUnit(s)}</SelectItem>)}
-          </SelectContent>
-        </Select>
+    <form onSubmit={submit} className="space-y-5">
+      <div aria-label="Social platforms" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {PLATFORMS.map((p) => (
+          <button key={p} type="button" aria-pressed={platform === p} onClick={() => { setPlatform(p); setCategory(""); setServiceId(""); setVisibleCount(24); }}
+            className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${platform === p ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>
+            <PlatformLogo platform={p} className="size-6 rounded-full [&_svg]:size-3.5" />
+            {p === "All" ? "All apps" : p}
+          </button>
+        ))}
       </div>
+
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input id="service-search" aria-label="Search services by name or ID" value={search} onChange={(e) => { setSearch(e.target.value); setVisibleCount(24); }} placeholder="Search services by name or ID" className="rounded-full pl-9" />
+      </div>
+
+      <div aria-label="Categories" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <button type="button" aria-pressed={!category} onClick={() => { setCategory(""); setVisibleCount(24); }}
+          className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${!category ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>
+          All <span className="num opacity-70">({filtered.length})</span>
+        </button>
+        {categories.map((item) => (
+          <button key={item.name} type="button" aria-pressed={category === item.name} onClick={() => { setCategory(item.name); setVisibleCount(24); }}
+            className={`my-text shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-medium leading-[1.6] transition-colors ${category === item.name ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>
+            {item.name} <span className="num opacity-70">({item.count})</span>
+          </button>
+        ))}
+      </div>
+
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-sm font-medium">Service <span className="num font-normal text-muted-foreground">({inCat.length})</span></legend>
+        {inCat.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No services match. Try another category or search.</p>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              {inCat.slice(0, visibleCount).map((s) => {
+                const selected = serviceId === s.id;
+                return (
+                  <div key={s.id} onClick={() => { setServiceId(s.id); setCategory(s.category); }}
+                    className={`hairline-card relative flex min-w-0 cursor-pointer flex-col gap-2 p-3 transition-all ${selected ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "hover:-translate-y-0.5"}`}>
+                    {selected && <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" /></span>}
+                    <div className="flex items-center gap-2">
+                      <PlatformLogo platform={platformForService(`${s.category} ${s.name}`)} className="size-8 rounded-lg [&_svg]:size-4" />
+                      <span className="num rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px]">ID: {s.api_service_id}</span>
+                    </div>
+                    <p className="my-text min-w-0 break-words text-sm font-medium leading-[1.7]">{s.name}</p>
+                    <p className="num text-base font-semibold text-primary">{formatKs(s.selling_rate)} <span className="text-xs font-normal text-muted-foreground">{rateUnit(s)}</span></p>
+                    <p className="num text-xs text-muted-foreground">Min {s.min_order.toLocaleString()} · Max {s.max_order.toLocaleString()}</p>
+                    <button type="button" aria-pressed={selected} onClick={(e) => { e.stopPropagation(); setServiceId(s.id); setCategory(s.category); }}
+                      className={`mt-auto w-full rounded-full py-1.5 text-sm font-medium transition-colors ${selected ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground"}`}>
+                      {selected ? "Selected" : "Order"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            {visibleCount < inCat.length && (
+              <button type="button" onClick={() => setVisibleCount((c) => c + 24)} className="mt-3 w-full rounded-full border border-border bg-card py-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+                Show more ({inCat.length - visibleCount} more)
+              </button>
+            )}
+          </>
+        )}
+      </fieldset>
 
       {svc && (
         <div className="hairline-card p-5 text-sm">

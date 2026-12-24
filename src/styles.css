@@ -225,3 +225,51 @@ header.glass { background: var(--glass-surface); backdrop-filter: blur(18px) sat
 @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
 /* Burmese glyphs need taller lines so stacked marks never overlap */
 :lang(my), .my-text { line-height: 1.8; }
+
+/* Dark mode: same glass tokens, dark values */
+.dark {
+  color-scheme: dark;
+  --glass-surface: linear-gradient(135deg, oklch(0.24 0.03 290 / 0.92), oklch(0.19 0.025 290 / 0.88) 48%, oklch(0.22 0.03 290 / 0.94));
+  --glass-border: oklch(0.45 0.06 295 / 0.55);
+  --glass-shadow: 0 10px 30px -14px oklch(0 0 0 / 0.55), 0 2px 8px -4px oklch(0 0 0 / 0.4), inset 0 1px 0 oklch(1 0 0 / 0.08);
+  --glass-backdrop-violet: oklch(0.35 0.14 295 / 0.45);
+  --glass-backdrop-rose: oklch(0.32 0.09 355 / 0.4);
+  --glass-backdrop-lilac: oklch(0.3 0.08 315 / 0.45);
+  --glass-shine: linear-gradient(110deg, transparent 25%, oklch(1 0 0 / 0.12) 50%, transparent 75%);
+  --background: oklch(0.16 0.02 290);
+  --foreground: oklch(0.94 0.01 295);
+  --card: oklch(0.22 0.025 290 / 0.7);
+  --card-foreground: oklch(0.94 0.01 295);
+  --popover: oklch(0.2 0.025 290);
+  --popover-foreground: oklch(0.94 0.01 295);
+  --primary: oklch(0.68 0.19 295);
+  --primary-foreground: oklch(0.16 0.03 290);
+  --secondary: oklch(0.28 0.04 295);
+  --secondary-foreground: oklch(0.94 0.01 295);
+  --muted: oklch(0.26 0.03 295);
+  --muted-foreground: oklch(0.72 0.03 290);
+  --accent: oklch(0.45 0.14 300);
+  --accent-foreground: oklch(0.97 0.005 295);
+  --border: oklch(0.38 0.04 295 / 0.6);
+  --input: oklch(0.38 0.04 295);
+  --ring: oklch(0.68 0.19 295);
+  --sidebar: oklch(0.19 0.025 290);
+  --sidebar-foreground: oklch(0.94 0.01 295);
+  --sidebar-accent: oklch(0.28 0.04 295);
+  --sidebar-accent-foreground: oklch(0.94 0.01 295);
+  --sidebar-border: oklch(0.38 0.04 295);
+}
+.dark .text-gradient { background: linear-gradient(120deg, oklch(0.78 0.16 290), oklch(0.82 0.14 310)); -webkit-background-clip: text; background-clip: text; }
+
+/* Font style picker (html[data-font]) */
+html[data-font="serif"] body, html[data-font="serif"] h1, html[data-font="serif"] h2, html[data-font="serif"] h3 { font-family: "Playfair Display", "Noto Sans Myanmar", Georgia, serif; }
+html[data-font="elegant"] body, html[data-font="elegant"] h1, html[data-font="elegant"] h2, html[data-font="elegant"] h3 { font-family: "Cormorant Garamond", "Noto Sans Myanmar", Georgia, serif; }
+html[data-font="rounded"] body, html[data-font="rounded"] h1, html[data-font="rounded"] h2, html[data-font="rounded"] h3 { font-family: ui-rounded, "SF Pro Rounded", "Noto Sans Myanmar", system-ui, sans-serif; }
+html[data-font="mono"] body, html[data-font="mono"] h1, html[data-font="mono"] h2, html[data-font="mono"] h3 { font-family: "JetBrains Mono", "Noto Sans Myanmar", ui-monospace, monospace; }
+
+/* Real brand colors for platform tiles */
+.platform-facebook { background: #1877f2; }
+.platform-youtube { background: #ff0000; }
+.platform-telegram { background: #26a5e4; }
+.platform-instagram { background: linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5); }
+.platform-tiktok { background: #000; }

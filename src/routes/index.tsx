@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ArrowRight } from "lucide-react";
 import logo from "@/assets/zaria-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
@@ -26,8 +28,18 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { user, ready } = useSession();
+  const [topupOpen, setTopupOpen] = useState(false);
   return (
     <main>
+      <Dialog open={topupOpen} onOpenChange={setTopupOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>An account is needed to top up</DialogTitle><DialogDescription>Create an account or sign in before adding funds. Minimum top-up: 1,000 Ks. Payments: KBZPay / WavePay. Payment account details are available only after sign-in.</DialogDescription></DialogHeader>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild><Link to="/auth" search={{ topup: true }}>Sign in</Link></Button>
+            <Button asChild variant="outline"><Link to="/auth" search={{ mode: "signup", topup: true }}>Create account</Link></Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <section className="motion-hero mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.1fr_1fr] md:items-center md:pt-20">
         <div className="stagger">
           <p className="eyebrow">Social media services · Myanmar</p>
@@ -49,7 +61,7 @@ function Index() {
             <Button asChild size="lg" variant="outline"><Link to="/auth">Sign in</Link></Button>
             </>}
             {ready && <>
-              <Button asChild size="lg" variant="outline"><Link to="/add-funds">Top up</Link></Button>
+              {user ? <Button asChild size="lg" variant="outline"><Link to="/add-funds">Top up</Link></Button> : <Button size="lg" variant="outline" onClick={() => setTopupOpen(true)}>Top up</Button>}
               <Button asChild size="lg" variant="outline"><a href="#catalogue">View catalogue</a></Button>
             </>}
           </div>

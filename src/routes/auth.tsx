@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -12,16 +12,17 @@ import { orderSelectionSearchSchema } from "@/lib/order-selection";
 import { authDestination } from "@/lib/auth-destination";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { mode?: "signup" | undefined; redirect?: "new-order" | undefined; serviceId?: string | undefined; quantity?: number | undefined } => ({
+  validateSearch: (s: Record<string, unknown>): { topup?: boolean | undefined; mode?: "signup" | undefined; redirect?: "new-order" | undefined; serviceId?: string | undefined; quantity?: number | undefined } => ({
+    topup: s["topup"] === true || s["topup"] === "true" ? true : undefined,
     mode: s["mode"] === "signup" ? "signup" as const : undefined,
     redirect: s["redirect"] === "new-order" ? "new-order" as const : undefined,
     ...orderSelectionSearchSchema.parse(s),
   }),
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
-      { title: "Sign in — Zaria" },
+      { title: match.search.mode === "signup" ? "Create account — Zaria" : "Sign in — Zaria" },
       { name: "description", content: "Sign in or create your Zaria account to order followers, likes and views." },
-      { property: "og:title", content: "Sign in — Zaria" },
+      { property: "og:title", content: match.search.mode === "signup" ? "Create account — Zaria" : "Sign in — Zaria" },
       { property: "og:description", content: "Access your Zaria wallet and orders." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -35,19 +36,19 @@ const pwSchema = z.string().min(8, "Password must be at least 8 characters").max
 
 function AuthPage() {
   const search = Route.useSearch();
-  const { mode, redirect, serviceId, quantity } = search;
+  const { mode, redirect, serviceId, quantity, topup } = search;
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(false);
 
   useEffect(() => {
-    const destination = authDestination({ redirect, serviceId, quantity });
+    const destination = authDestination({ redirect, serviceId, quantity, topup });
     supabase.auth.getUser().then(({ data }) => data.user && navigate(destination));
     const { data } = supabase.auth.onAuthStateChange((e, s) => {
       if (e === "SIGNED_IN" && s) navigate(destination);
     });
     return () => data.subscription.unsubscribe();
-  }, [navigate, redirect, serviceId, quantity]);
+  }, [navigate, redirect, serviceId, quantity, topup]);
 
   async function signIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -95,10 +96,11 @@ function AuthPage() {
 
       <section className="flex items-center justify-center px-5 py-12">
         <div className="w-full max-w-sm">
-          <h2 className="text-4xl">Welcome</h2>
+          <h2 className="text-4xl">{mode === "signup" ? "Create account" : "Sign in"}</h2>
           <p className="mt-2 text-sm text-muted-foreground">Sign in or create an account to continue.</p>
 
-          <Tabs className="mt-8" defaultValue={mode === "signup" ? "signup" : "signin"}>
+          {topup && <p role="status" className="glass mt-4 rounded-xl p-4 text-sm">An account is needed to top up. Minimum top-up: 1,000 Ks. Payments: KBZPay / WavePay. Sign in or create an account to see payment details.</p>}
+          <Tabs className="mt-8" value={mode === "signup" ? "signup" : "signin"} onValueChange={(value) => navigate({ to: "/auth", search: { ...search, mode: value === "signup" ? "signup" : undefined }, replace: true })}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">Sign in</TabsTrigger>
               <TabsTrigger value="signup">Create account</TabsTrigger>
@@ -115,9 +117,11 @@ function AuthPage() {
             </TabsContent>
             <TabsContent value="signup">
               <form onSubmit={signUp} className="mt-4 space-y-4">
+                <p id="password-rules" className="text-sm text-muted-foreground">Password: use 8–72 characters.</p>
                 <Field label="Full name" name="name" />
                 <Field label="Email" name="email" type="email" />
                 <Field label="Password" name="password" type="password" />
+                <p className="text-xs text-muted-foreground">Before creating an account, read our <Link to="/terms" className="text-primary underline">Terms</Link> and <Link to="/privacy" className="text-primary underline">Privacy policy</Link>.</p>
                 <Button className="w-full" disabled={busy}>Create account</Button>
               </form>
             </TabsContent>

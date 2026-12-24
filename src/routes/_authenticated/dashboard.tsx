@@ -31,6 +31,8 @@ function Dashboard() {
         supabase.from("orders").select("id", { count: "exact", head: true }).eq("user_id", user!.id),
         supabase.from("orders").select("id", { count: "exact", head: true }).eq("user_id", user!.id).in("status", ["Pending", "In progress"]),
       ]);
+      if (all.error) throw all.error;
+      if (active.error) throw active.error;
       return { total: all.count ?? 0, active: active.count ?? 0 };
     },
   });
@@ -42,8 +44,8 @@ function Dashboard() {
       <h1 className="mt-2 text-4xl md:text-5xl">Hello, {data?.profile?.full_name?.split(" ")[0] || "friend"}.</h1>
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <Stat label="Wallet balance" value={balance === undefined ? "Loading…" : formatKs(balance)} action={<Link to="/add-funds" className="text-xs text-primary hover:underline">Add funds →</Link>} />
-        <Stat label="Total orders" value={String(stats?.total ?? 0)} />
-        <Stat label="Active orders" value={String(stats?.active ?? 0)} />
+        <Stat label="Total orders" value={stats ? String(stats.total) : "Loading…"} />
+        <Stat label="Active orders" value={stats ? String(stats.active) : "Loading…"} />
       </div>
       <section className="mt-12">
         <h2 className="text-3xl">New order</h2>

@@ -67,6 +67,17 @@ export function ServiceCatalog() {
 
   return (
     <div>
+      <section aria-label="Service terms guide" className="glass mb-6 rounded-2xl p-5 text-sm leading-relaxed">
+        <h3 className="font-semibold">ဝန်ဆောင်မှုရွေးချယ်ရန် လမ်းညွှန် (Service terms)</h3>
+        <dl className="mt-3 space-y-2">
+          <div><dt className="inline font-semibold">NR / ND / NonDrop: </dt><dd className="inline">NR သည် ပုံမှန်အားဖြင့် No Refill (ပြန်ဖြည့်မပေး)၊ ND / NonDrop သည် ပြန်မကျရန် ရည်ရွယ်သည့် service ဖြစ်သည်။ လုံးဝမကျဟု အာမခံခြင်းမဟုတ်ပါ။ Supplier description ကို စစ်ပါ။</dd></div>
+          <div><dt className="inline font-semibold">Refill: </dt><dd className="inline">လျော့သွားသည့် ပမာဏကို သတ်မှတ်ကာလနှင့် စည်းကမ်းအတွင်း ပြန်ဖြည့်ပေးခြင်းပါ။ Service တိုင်း မပါဝင်ပါ။</dd></div>
+          <div><dt className="inline font-semibold">Drip-feed: </dt><dd className="inline">တစ်ခါတည်းမပို့ဘဲ အချိန်ခြား၍ အပိုင်းလိုက်ပို့ခြင်းပါ။ ရရှိနိုင်မှုကို description တွင် စစ်ပါ။</dd></div>
+          <div><dt className="inline font-semibold">Instant Start: </dt><dd className="inline">စတင်မြန်ရန် ရည်ရွယ်ခြင်းပါ။ ချက်ချင်းပြီးစီးမည်ဟု အာမခံခြင်းမဟုတ်ပါ။</dd></div>
+          <div><dt className="inline font-semibold">Average time: </dt><dd className="inline">ယခင် orders အပေါ် အခြေခံသည့် ပျမ်းမျှကြာချိန်ပါ။ ခန့်မှန်းချက်သာဖြစ်ပြီး deadline မဟုတ်ပါ။</dd></div>
+          <div><dt className="inline font-semibold">S1–S5: </dt><dd className="inline">Supplier ၏ server / service အမျိုးအစား ခွဲခြားသည့် label များပါ။ အရည်အသွေးအဆင့်ဟု မယူဆပါနှင့်။ အသေးစိတ်ကို description တွင် စစ်ပါ။</dd></div>
+        </dl>
+      </section>
       <div className="flex min-w-0 flex-col gap-5">
         <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setCategory("All"); setPage(1); }} options={PLATFORMS} />
         <div className="flex w-full flex-col gap-3 md:max-w-sm md:self-end">

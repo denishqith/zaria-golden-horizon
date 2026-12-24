@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Moon, Settings2, Sun } from "lucide-react";
+import { Check, Minus, Moon, Plus, RotateCcw, Settings, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export const APPEARANCE_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("zaria-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");var f=localStorage.getItem("zaria-font");if(f)document.documentElement.dataset.font=f;var s=localStorage.getItem("zaria-font-size");if(s)document.documentElement.style.fontSize=s==="small"?"15px":s==="large"?"18px":"16px";}catch(e){}})();`;
+export const APPEARANCE_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("zaria-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");var f=localStorage.getItem("zaria-font");if(f)document.documentElement.dataset.font=f;var p=parseInt(localStorage.getItem("zaria-font-scale")||"",10);if(!(p>=80&&p<=120)){var s=localStorage.getItem("zaria-font-size");p=s==="small"?95:s==="large"?110:100;}document.documentElement.style.fontSize=(16*p/100)+"px";}catch(e){}})();`;
 
 const FONTS = [
   { id: "system", label: "Default", family: '"Plus Jakarta Sans","Noto Sans Myanmar",system-ui,sans-serif' },
@@ -12,20 +12,19 @@ const FONTS = [
   { id: "elegant", label: "Elegant", family: '"Cormorant Garamond","Noto Sans Myanmar",Georgia,serif' },
 ] as const;
 
-const SIZES = [
-  { id: "small", label: "A-", px: "15px" },
-  { id: "normal", label: "A", px: "16px" },
-  { id: "large", label: "A+", px: "18px" },
-] as const;
-
 type FontId = (typeof FONTS)[number]["id"];
-type SizeId = (typeof SIZES)[number]["id"];
+
+const MIN_SCALE = 80;
+const MAX_SCALE = 120;
+const STEP = 5;
+
+const clampScale = (p: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(p / STEP) * STEP));
 
 export function AppearanceMenu() {
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [font, setFont] = useState<FontId>("system");
-  const [size, setSize] = useState<SizeId>("normal");
+  const [scale, setScale] = useState(100);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,8 +32,13 @@ export function AppearanceMenu() {
     setDark(root.classList.contains("dark"));
     const f = root.dataset.font as FontId | undefined;
     if (f && FONTS.some((x) => x.id === f)) setFont(f);
-    const s = localStorage.getItem("zaria-font-size") as SizeId | null;
-    if (s && SIZES.some((x) => x.id === s)) setSize(s);
+    const saved = parseInt(localStorage.getItem("zaria-font-scale") || "", 10);
+    if (saved >= MIN_SCALE && saved <= MAX_SCALE) {
+      setScale(clampScale(saved));
+    } else {
+      const old = localStorage.getItem("zaria-font-size");
+      setScale(old === "small" ? 95 : old === "large" ? 110 : 100);
+    }
   }, []);
 
   useEffect(() => {
@@ -42,15 +46,21 @@ export function AppearanceMenu() {
     const close = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
   }, [open]);
 
-  function toggleTheme() {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("zaria-theme", next ? "dark" : "light");
+  function pickTheme(nextDark: boolean) {
+    setDark(nextDark);
+    document.documentElement.classList.toggle("dark", nextDark);
+    localStorage.setItem("zaria-theme", nextDark ? "dark" : "light");
   }
 
   function pickFont(id: FontId) {
@@ -59,16 +69,21 @@ export function AppearanceMenu() {
     localStorage.setItem("zaria-font", id);
   }
 
-  function pickSize(id: SizeId, px: string) {
-    setSize(id);
-    document.documentElement.style.fontSize = px;
-    localStorage.setItem("zaria-font-size", id);
+  function pickScale(p: number) {
+    const next = clampScale(p);
+    setScale(next);
+    document.documentElement.style.fontSize = `${(16 * next) / 100}px`;
+    localStorage.setItem("zaria-font-scale", String(next));
   }
 
-  const chip = (active: boolean) =>
+  const fill = ((scale - MIN_SCALE) / (MAX_SCALE - MIN_SCALE)) * 100;
+
+  const themeCard = (active: boolean) =>
     cn(
-      "flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm transition-colors",
-      active ? "border-primary bg-secondary font-semibold" : "border-border hover:bg-muted",
+      "flex items-center justify-center gap-2.5 rounded-xl border px-3 py-3 text-sm transition-colors",
+      active
+        ? "border-primary bg-secondary font-semibold text-primary shadow-sm ring-1 ring-primary/30"
+        : "border-border bg-background/60 text-muted-foreground hover:text-foreground",
     );
 
   return (
@@ -76,43 +91,148 @@ export function AppearanceMenu() {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        aria-label="Appearance settings"
+        aria-label="ဆက်တင်များ"
         aria-expanded={open}
-        className="flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
+        className={cn(
+          "flex size-10 items-center justify-center rounded-xl border transition-colors",
+          open
+            ? "border-primary bg-secondary text-primary"
+            : "border-border bg-card/60 text-muted-foreground hover:text-primary",
+        )}
       >
-        <Settings2 className="size-4" />
+        <Settings className="size-5" />
       </button>
+
       {open && (
-        <div className="glass absolute right-0 top-11 z-50 w-64 rounded-2xl p-4 shadow-xl">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold">{dark ? "Dark mode" : "Light mode"}</span>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-              className="flex size-9 items-center justify-center rounded-full bg-brand-gradient text-primary-foreground"
-            >
-              {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-            </button>
-          </div>
+        <div className="glass fixed inset-x-3 top-[4.75rem] z-50 max-h-[calc(100dvh-6.5rem)] overflow-y-auto rounded-3xl p-4 shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[22rem] sm:p-5">
+          <h2 className="text-base font-bold leading-[1.7]">ဆက်တင်များ</h2>
 
-          <p className="eyebrow mt-4">Font style</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {FONTS.map((f) => (
-              <button key={f.id} type="button" onClick={() => pickFont(f.id)} className={chip(font === f.id)} style={{ fontFamily: f.family }}>
-                {f.label}
-                {font === f.id && <Check className="size-3.5 shrink-0" />}
+          {/* Theme */}
+          <section className="mt-3 rounded-2xl border border-border bg-muted/40 p-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-medium leading-[1.7] text-muted-foreground">မျက်နှာပြင်အရောင်</p>
+              <p className="text-sm font-semibold leading-[1.7] text-primary">{dark ? "အမှောင်" : "အလင်း"}</p>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <button type="button" onClick={() => pickTheme(false)} aria-pressed={!dark} className={themeCard(!dark)}>
+                <span className="flex size-8 items-center justify-center rounded-lg bg-secondary">
+                  <Sun className="size-4.5 text-amber-500" />
+                </span>
+                <span className="leading-[1.7]">အလင်း</span>
               </button>
-            ))}
-          </div>
+              <button type="button" onClick={() => pickTheme(true)} aria-pressed={dark} className={themeCard(dark)}>
+                <span className="flex size-8 items-center justify-center rounded-lg bg-secondary">
+                  <Moon className="size-4.5 text-primary" />
+                </span>
+                <span className="leading-[1.7]">အမှောင်</span>
+              </button>
+            </div>
+          </section>
 
-          <p className="eyebrow mt-4">Text size</p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {SIZES.map((s) => (
-              <button key={s.id} type="button" onClick={() => pickSize(s.id, s.px)} className={cn(chip(size === s.id), "justify-center")} aria-label={`Text size ${s.id}`}>
-                {s.label}
+          {/* Text size */}
+          <section className="mt-3 rounded-2xl border border-border bg-muted/40 p-3.5">
+            <div className="flex items-center gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-sm font-semibold text-primary">
+                Aa
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold leading-[1.7]">စာနှင့် မျက်နှာပြင်အရွယ်</p>
+                <p className="text-xs leading-[1.7] text-muted-foreground">သင့်အတွက် ဖတ်ရလွယ်အောင် ချိန်ပါ</p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => pickScale(scale - STEP)}
+                disabled={scale <= MIN_SCALE}
+                aria-label="စာလုံး သေးအောင်"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background/60 transition-colors hover:text-primary disabled:opacity-40"
+              >
+                <Minus className="size-5" />
               </button>
-            ))}
+              <div className="text-center">
+                <p className="text-3xl font-bold tabular-nums leading-none">{scale}%</p>
+                <p className="mt-1.5 text-xs leading-[1.7] text-muted-foreground">
+                  {scale === 100 ? "ပုံမှန်အရွယ်" : scale < 100 ? "သေးသောအရွယ်" : "ကြီးသောအရွယ်"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => pickScale(scale + STEP)}
+                disabled={scale >= MAX_SCALE}
+                aria-label="စာလုံး ကြီးအောင်"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-primary-foreground shadow-sm transition-opacity disabled:opacity-40"
+              >
+                <Plus className="size-5" />
+              </button>
+            </div>
+
+            <input
+              type="range"
+              min={MIN_SCALE}
+              max={MAX_SCALE}
+              step={STEP}
+              value={scale}
+              onChange={(e) => pickScale(Number(e.target.value))}
+              aria-label="စာလုံးအရွယ် ရာခိုင်နှုန်း"
+              className="zaria-range mt-4 w-full"
+              style={{
+                background: `linear-gradient(to right, var(--primary) ${fill}%, var(--muted) ${fill}%)`,
+              }}
+            />
+            <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+              <span className="leading-[1.7]">သေး</span>
+              <button
+                type="button"
+                onClick={() => pickScale(100)}
+                disabled={scale === 100}
+                className="flex items-center gap-1 leading-[1.7] transition-colors hover:text-primary disabled:opacity-50"
+              >
+                <RotateCcw className="size-3.5" />
+                မူလ 100%
+              </button>
+              <span className="leading-[1.7]">ကြီး</span>
+            </div>
+          </section>
+
+          {/* Font style */}
+          <section className="mt-3 rounded-2xl border border-border bg-muted/40 p-3.5">
+            <p className="text-sm font-medium leading-[1.7] text-muted-foreground">ဖောင့်ပုံစံ</p>
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              {FONTS.map((f, i) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => pickFont(f.id)}
+                  aria-pressed={font === f.id}
+                  style={{ fontFamily: f.family }}
+                  className={cn(
+                    "flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm transition-colors",
+                    i === FONTS.length - 1 && "col-span-2",
+                    font === f.id
+                      ? "border-primary bg-secondary font-semibold text-primary ring-1 ring-primary/30"
+                      : "border-border bg-background/60 text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <span>
+                    <span className="mr-2 font-semibold">Aa</span>
+                    {f.label}
+                  </span>
+                  {font === f.id && <Check className="size-4 shrink-0" />}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Language */}
+          <div className="mt-4 flex items-center justify-between border-t border-border px-1 pt-3.5">
+            <span className="text-sm leading-[1.7] text-muted-foreground">ဘာသာစကား</span>
+            <span className="flex items-center gap-2 text-sm font-semibold leading-[1.7]">
+              <span aria-hidden="true">🇲🇲</span>
+              မြန်မာ
+              <Check className="size-4 text-primary" />
+            </span>
           </div>
         </div>
       )}

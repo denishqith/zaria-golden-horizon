@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useSession } from "@/hooks/use-auth";
 import { formatKs } from "@/lib/pricing";
 import { Button } from "@/components/ui/button";
+import { AppearanceMenu } from "@/components/AppearanceMenu";
 import icon from "@/assets/zaria-icon.png";
 
 const appLinks = [
@@ -58,17 +59,22 @@ export function SiteHeader() {
                 {data?.profile ? formatKs(data.profile.balance) : "Loading…"}
               </Link>
               <Avatar url={data?.profile?.avatar_url} name={name} />
+              <AppearanceMenu />
               <Button variant="ghost" size="icon" onClick={signOut} aria-label="Log out">
                 <LogOut />
               </Button>
             </div>
-            <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
-              {open ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
+            <div className="flex items-center gap-2 md:hidden">
+              <AppearanceMenu />
+              <button onClick={() => setOpen(!open)} aria-label="Menu">
+                {open ? <X className="size-5" /> : <Menu className="size-5" />}
+              </button>
+            </div>
           </>
         ) : (
           <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm"><Link to="/auth">Sign in</Link></Button>
+            <AppearanceMenu />
+            <Button asChild variant="ghost" size="sm" className="hidden min-[420px]:inline-flex"><Link to="/auth">Sign in</Link></Button>
             <Button asChild size="sm"><Link to="/auth" search={{ mode: "signup" }}>Get started</Link></Button>
           </div>
         )}

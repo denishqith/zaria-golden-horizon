@@ -14,7 +14,17 @@ export function PlatformLogo({ platform, className }: { platform: Platform; clas
   const icon = platform === "All" || platform === "Other" ? undefined : icons[platform];
   return (
     <span aria-hidden="true" className={cn("platform-logo inline-flex size-10 shrink-0 items-center justify-center rounded-xl", tones[platform], className)}>
-      {icon ? <svg viewBox="0 0 24 24" className="size-5" fill="currentColor"><path d={icon.path} /></svg> : <LayoutGrid className="size-5" />}
+      {icon ? (
+        platform === "TikTok" ? (
+          <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+            <path d={icon.path} fill="#25f4ee" transform="translate(-0.7 0.5)" />
+            <path d={icon.path} fill="#fe2c55" transform="translate(0.7 -0.5)" />
+            <path d={icon.path} fill="#fff" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" className="size-5" fill="#fff"><path d={icon.path} /></svg>
+        )
+      ) : <LayoutGrid className="size-5" />}
     </span>
   );
 }

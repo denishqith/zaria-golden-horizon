@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Minus, Moon, Plus, RotateCcw, Settings, Sun } from "lucide-react";
+import { Check, Minus, Moon, Plus, RotateCcw, Settings, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const APPEARANCE_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("zaria-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");var f=localStorage.getItem("zaria-font");if(f)document.documentElement.dataset.font=f;var p=parseInt(localStorage.getItem("zaria-font-scale")||"",10);if(!(p>=80&&p<=120)){var s=localStorage.getItem("zaria-font-size");p=s==="small"?95:s==="large"?110:100;}document.documentElement.style.fontSize=(16*p/100)+"px";}catch(e){}})();`;
@@ -104,8 +104,13 @@ export function AppearanceMenu() {
       </button>
 
       {open && (
-        <div className="glass fixed inset-x-3 top-[4.75rem] z-50 max-h-[calc(100dvh-6.5rem)] overflow-y-auto rounded-3xl p-4 shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[22rem] sm:p-5">
-          <h2 className="text-base font-bold leading-[1.7]">ဆက်တင်များ</h2>
+        <div role="dialog" aria-label="ဆက်တင်များ" className="glass fixed inset-x-3 top-[4.75rem] z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl p-4 pb-6 shadow-xl [-webkit-overflow-scrolling:touch] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:max-h-[calc(100dvh-7rem)] sm:w-[22rem] sm:p-5">
+          <div className="sticky -top-4 z-10 -mx-1 flex items-center justify-between gap-3 px-1 pb-1 pt-1 backdrop-blur sm:-top-5">
+            <h2 className="text-base font-bold leading-[1.7]">ဆက်တင်များ</h2>
+            <button type="button" onClick={() => setOpen(false)} aria-label="ဆက်တင်ပိတ်ရန်" className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background/70 text-muted-foreground transition-colors hover:text-foreground">
+              <X className="size-4.5" />
+            </button>
+          </div>
 
           {/* Theme */}
           <section className="mt-3 rounded-2xl border border-border bg-muted/40 p-3.5">

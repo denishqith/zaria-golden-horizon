@@ -49,14 +49,14 @@ const faqs = [
 export function TrustBadges() {
   return (
     <section aria-label="Why Zaria" className="mx-auto max-w-6xl px-5 pb-12">
-      <div className="hairline-card grid grid-cols-2 gap-3 rounded-3xl px-5 py-5 lg:grid-cols-4">
+      <div className="hairline-card grid grid-cols-1 gap-4 rounded-3xl px-5 py-5 min-[480px]:grid-cols-2 lg:grid-cols-4">
         <div className="flex items-center gap-3">
           <span className="flex shrink-0 gap-1">
             {PAYMENT_METHODS.map((m) => (
               <PaymentLogo key={m.id} method={m.id} />
             ))}
           </span>
-          <span className="text-sm leading-snug">
+          <span className="text-sm leading-[1.75]">
             <strong className="block font-medium">KBZPay / WavePay</strong>
             <span className="text-muted-foreground">မြန်မာငွေလွှဲနဲ့ top up</span>
           </span>
@@ -68,21 +68,21 @@ export function TrustBadges() {
           className="flex items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <MessageCircle aria-hidden="true" className="size-6 shrink-0 text-primary" />
-          <span className="text-sm leading-snug">
+          <span className="text-sm leading-[1.75]">
             <strong className="block font-medium">Telegram support</strong>
             <span className="text-muted-foreground">@zariasocialboost</span>
           </span>
         </a>
         <div className="flex items-center gap-3">
           <Banknote aria-hidden="true" className="size-6 shrink-0 text-primary" />
-          <span className="text-sm leading-snug">
+          <span className="text-sm leading-[1.75]">
             <strong className="block font-medium">Myanmar prices</strong>
             <span className="text-muted-foreground">ဈေးနှုန်း ကျပ်နဲ့ ရှင်းရှင်း</span>
           </span>
         </div>
         <div className="flex items-center gap-3">
           <Lock aria-hidden="true" className="size-6 shrink-0 text-primary" />
-          <span className="text-sm leading-snug">
+          <span className="text-sm leading-[1.75]">
             <strong className="block font-medium">Secure wallet</strong>
             <span className="text-muted-foreground">Balance မလောက်ရင် order မတင်</span>
           </span>
@@ -95,8 +95,8 @@ export function TrustBadges() {
 export function HowItWorks() {
   return (
     <section aria-labelledby="how-it-works" className="mx-auto max-w-6xl px-5 py-2">
-      <p className="eyebrow">How it works · ဘယ်လိုအလုပ်လုပ်လဲ</p>
-      <h2 id="how-it-works" className="mt-3 text-3xl md:text-4xl">
+      <p className="eyebrow leading-[1.9]">How it works · ဘယ်လိုအလုပ်လုပ်လဲ</p>
+      <h2 id="how-it-works" className="mt-3 text-3xl leading-[1.55] md:text-4xl">
         သုံးဆင့်တည်းနဲ့ စလို့ရပြီ
       </h2>
       <div data-cascade className="mt-7 grid gap-4 md:grid-cols-3">
@@ -108,10 +108,10 @@ export function HowItWorks() {
               </span>
               <span className="num text-xs text-accent">0{i + 1}</span>
             </div>
-            <h3 className="mt-4 text-2xl">
+            <h3 className="mt-4 text-2xl leading-[1.6]">
               {step.title} <span className="text-lg text-muted-foreground">· {step.burmese}</span>
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+            <p className="mt-2 text-sm leading-[1.85] text-muted-foreground">{step.text}</p>
           </article>
         ))}
       </div>
@@ -122,25 +122,25 @@ export function HowItWorks() {
 export function HomeFaq() {
   return (
     <section aria-labelledby="home-faq" className="mx-auto max-w-6xl px-5 pb-14">
-      <p className="eyebrow">FAQ · မေးလေ့ရှိတဲ့ မေးခွန်းများ</p>
-      <h2 id="home-faq" className="mt-3 text-3xl md:text-4xl">
+      <p className="eyebrow leading-[1.9]">FAQ · မေးလေ့ရှိတဲ့ မေးခွန်းများ</p>
+      <h2 id="home-faq" className="mt-3 text-3xl leading-[1.55] md:text-4xl">
         သိချင်တာတွေ
       </h2>
       <div className="mt-7 grid gap-3">
         {faqs.map((item) => (
           <details key={item.q} className="hairline-card group rounded-3xl px-5 py-4">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium leading-[1.75] outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
               <span>{item.q}</span>
               <ChevronDown
                 aria-hidden="true"
                 className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
               />
             </summary>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+            <p className="mt-3 max-w-3xl text-sm leading-[1.85] text-muted-foreground">{item.a}</p>
           </details>
         ))}
       </div>
-      <p className="mt-5 text-sm text-muted-foreground">
+      <p className="mt-5 text-sm leading-[1.85] text-muted-foreground">
         နောက်ထပ် မေးချင်တာရှိရင်{" "}
         <a
           href="https://t.me/zariasocialboost"

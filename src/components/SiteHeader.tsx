@@ -66,7 +66,7 @@ export function SiteHeader() {
             </div>
             <div className="flex items-center gap-2 md:hidden">
               <AppearanceMenu />
-              <button onClick={() => setOpen(!open)} aria-label="Menu">
+              <button onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} className="flex size-10 items-center justify-center rounded-xl border border-border bg-card/60 text-foreground">
                 {open ? <X className="size-5" /> : <Menu className="size-5" />}
               </button>
             </div>
@@ -74,11 +74,25 @@ export function SiteHeader() {
         ) : (
           <div className="flex items-center gap-2">
             <AppearanceMenu />
-            <Button asChild variant="ghost" size="sm" className="hidden min-[420px]:inline-flex"><Link to="/auth">Sign in</Link></Button>
-            <Button asChild size="sm"><Link to="/auth" search={{ mode: "signup" }}>Get started</Link></Button>
+            <Button asChild variant="outline" size="sm" className="h-10 shrink-0 px-3 text-sm font-semibold"><Link to="/auth">Sign in</Link></Button>
+            <Button asChild size="sm" className="hidden h-10 px-4 text-sm min-[560px]:inline-flex"><Link to="/auth" search={{ mode: "signup" }}>Get started</Link></Button>
+            <button onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card/60 text-foreground min-[560px]:hidden">
+              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
           </div>
         )}
       </div>
+      {!user && open && (
+        <div className="border-t border-border px-5 pb-5 min-[560px]:hidden">
+          <nav className="flex flex-col gap-1 pt-3" aria-label="Mobile">
+            <a href="/#catalogue" onClick={() => setOpen(false)} className="rounded-md px-2 py-3 text-sm font-medium hover:bg-muted">Services &amp; rates</a>
+            <a href="https://t.me/zariadp" target="_blank" rel="noreferrer" className="rounded-md px-2 py-3 text-sm font-medium hover:bg-muted">Free lessons · @zariadp</a>
+            <a href="https://t.me/zariasocialboost" target="_blank" rel="noreferrer" className="rounded-md px-2 py-3 text-sm font-medium hover:bg-muted">Support · @zariasocialboost</a>
+            <Link to="/auth" onClick={() => setOpen(false)} className="rounded-md px-2 py-3 text-sm font-semibold text-primary hover:bg-muted">Sign in</Link>
+            <Link to="/auth" search={{ mode: "signup" }} onClick={() => setOpen(false)} className="mt-2 rounded-full bg-brand-gradient px-4 py-3 text-center text-sm font-semibold text-primary-foreground">Get started</Link>
+          </nav>
+        </div>
+      )}
       {user && open && (
         <div className="border-t border-border px-5 pb-5 md:hidden">
           <div className="flex items-center justify-between py-4">

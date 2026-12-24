@@ -68,9 +68,9 @@ export function ServiceCatalog() {
 
   return (
     <div>
-      <section aria-label="Service terms guide" className="glass mb-6 rounded-2xl p-5 text-sm leading-relaxed">
-        <h3 className="font-semibold">ဝန်ဆောင်မှုရွေးချယ်ရန် လမ်းညွှန် (Service terms)</h3>
-        <dl className="mt-3 space-y-2">
+      <section aria-label="Service terms guide" className="glass mb-6 rounded-2xl p-5 text-sm leading-[1.85]">
+        <h3 className="font-semibold leading-[1.75]">ဝန်ဆောင်မှုရွေးချယ်ရန် လမ်းညွှန် (Service terms)</h3>
+        <dl className="mt-3 space-y-2.5 leading-[1.85]">
           <div><dt className="inline font-semibold">NR / ND / NonDrop: </dt><dd className="inline">NR သည် ပုံမှန်အားဖြင့် No Refill (ပြန်ဖြည့်မပေး)၊ ND / NonDrop သည် ပြန်မကျရန် ရည်ရွယ်သည့် service ဖြစ်သည်။ လုံးဝမကျဟု အာမခံခြင်းမဟုတ်ပါ။ Supplier description ကို စစ်ပါ။</dd></div>
           <div><dt className="inline font-semibold">Refill: </dt><dd className="inline">လျော့သွားသည့် ပမာဏကို သတ်မှတ်ကာလနှင့် စည်းကမ်းအတွင်း ပြန်ဖြည့်ပေးခြင်းပါ။ Service တိုင်း မပါဝင်ပါ။</dd></div>
           <div><dt className="inline font-semibold">Drip-feed: </dt><dd className="inline">တစ်ခါတည်းမပို့ဘဲ အချိန်ခြား၍ အပိုင်းလိုက်ပို့ခြင်းပါ။ ရရှိနိုင်မှုကို description တွင် စစ်ပါ။</dd></div>
@@ -113,11 +113,11 @@ export function ServiceCatalog() {
                 <li key={s.id} className="flex items-center justify-between gap-4 px-5 py-3 transition-colors hover:bg-secondary/50">
                   <Collapsible asChild open={detailId === s.id} onOpenChange={(open) => setDetailId(open ? s.id : null)}>
                   <div className="min-w-0">
-                    <CollapsibleTrigger asChild><Button variant="link" className="h-auto max-w-full justify-start whitespace-normal my-text p-0 text-left text-sm text-foreground">{s.name}</Button></CollapsibleTrigger>
+                    <CollapsibleTrigger asChild><Button variant="link" className="h-auto max-w-full justify-start whitespace-normal my-text py-1 text-left text-sm leading-[1.8] text-foreground">{s.name}</Button></CollapsibleTrigger>
                     <span className="num mt-1 inline-flex rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px]">Service ID: {s.api_service_id}</span><p className="num text-[11px] text-muted-foreground">{s.min_order.toLocaleString()}–{s.max_order.toLocaleString()}</p>
                     {s.average_time && <p className="mt-1 text-xs text-muted-foreground">Average time: {s.average_time}</p>}
                     <CollapsibleContent className="mt-2 space-y-3">
-                      <p className="whitespace-pre-line text-xs text-muted-foreground [overflow-wrap:anywhere]">{s.description || "No description provided."}</p>
+                      <p className="whitespace-pre-line text-xs leading-[1.85] text-muted-foreground [overflow-wrap:anywhere]">{s.description || "No description provided."}</p>
                       <Button asChild size="sm">{user
                         ? <Link to="/new-order" search={{ serviceId: s.id, quantity: s.min_order }}>Order this</Link>
                         : <Link to="/auth" search={{ redirect: "new-order", serviceId: s.id, quantity: s.min_order }}>Sign in to order</Link>}

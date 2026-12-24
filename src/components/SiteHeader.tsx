@@ -34,7 +34,7 @@ export function SiteHeader() {
   const name = data?.profile?.full_name || user?.email?.split("@")[0] || "";
 
   return (
-    <header className="sticky top-2 z-40 mx-auto w-[calc(100%-1rem)] max-w-6xl rounded-full glass">
+    <header className={`sticky top-2 z-40 mx-auto w-[calc(100%-1rem)] max-w-6xl overflow-hidden glass ${open ? "rounded-3xl" : "rounded-full"}`}>
       <div className="mx-auto flex h-14 items-center justify-between px-4 sm:px-5">
         <Link to="/" className="flex items-center gap-2">
           <img src={icon} alt="Zaria logo" className="size-8 object-contain" />
@@ -83,18 +83,18 @@ export function SiteHeader() {
         )}
       </div>
       {!user && open && (
-        <div className="border-t border-border px-5 pb-5 min-[560px]:hidden">
+        <div className="border-t border-border px-4 pb-4 min-[560px]:hidden">
           <nav className="flex flex-col gap-1 pt-3" aria-label="Mobile">
-            <a href="/#catalogue" onClick={() => setOpen(false)} className="rounded-md px-2 py-3 text-sm font-medium hover:bg-muted">Services &amp; rates</a>
-            <a href="https://t.me/zariadp" target="_blank" rel="noreferrer" className="rounded-md px-2 py-3 text-sm font-medium hover:bg-muted">Free lessons · @zariadp</a>
-            <a href="https://t.me/zariasocialboost" target="_blank" rel="noreferrer" className="rounded-md px-2 py-3 text-sm font-medium hover:bg-muted">Support · @zariasocialboost</a>
-            <Link to="/auth" onClick={() => setOpen(false)} className="rounded-md px-2 py-3 text-sm font-semibold text-primary hover:bg-muted">Sign in</Link>
+            <a href="/#catalogue" onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 text-sm font-medium hover:bg-muted">Services &amp; rates</a>
+            <a href="https://t.me/zariadp" target="_blank" rel="noreferrer" className="rounded-xl px-3 py-3 text-sm font-medium hover:bg-muted">Free lessons · @zariadp</a>
+            <a href="https://t.me/zariasocialboost" target="_blank" rel="noreferrer" className="rounded-xl px-3 py-3 text-sm font-medium hover:bg-muted">Support · @zariasocialboost</a>
+            <Link to="/auth" onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 text-sm font-semibold text-primary hover:bg-muted">Sign in</Link>
             <Link to="/auth" search={{ mode: "signup" }} onClick={() => setOpen(false)} className="mt-2 rounded-full bg-brand-gradient px-4 py-3 text-center text-sm font-semibold text-primary-foreground">Get started</Link>
           </nav>
         </div>
       )}
       {user && open && (
-        <div className="border-t border-border px-5 pb-5 md:hidden">
+        <div className="border-t border-border px-4 pb-4 md:hidden">
           <div className="flex items-center justify-between py-4">
             <div className="flex items-center gap-3">
               <Avatar url={data?.profile?.avatar_url} name={name} />
@@ -104,11 +104,11 @@ export function SiteHeader() {
           </div>
           <nav className="flex flex-col gap-1">
             {[...appLinks, ...(data?.isAdmin ? [{ to: "/admin", label: "Admin" } as const] : [])].map((l) => (
-              <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="rounded-md px-2 py-2.5 text-sm hover:bg-muted">
+              <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-muted">
                 {l.label}
               </Link>
             ))}
-            <button onClick={signOut} className="rounded-md px-2 py-2.5 text-left text-sm text-destructive hover:bg-muted">Log out</button>
+            <button onClick={signOut} className="rounded-xl px-3 py-3 text-left text-sm text-destructive hover:bg-muted">Log out</button>
           </nav>
         </div>
       )}

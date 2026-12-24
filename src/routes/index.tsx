@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ArrowRight } from "lucide-react";
-import logo from "@/assets/zaria-logo.png.asset.json";
+import logo from "@/assets/zaria-logo.png";
 import { Button } from "@/components/ui/button";
 import { ServiceCatalog } from "@/components/ServiceCatalog";
 import { useSession } from "@/hooks/use-auth";
@@ -69,7 +69,7 @@ function Index() {
         <div className="hero-parallax relative">
           <div aria-hidden="true" className="hero-glow absolute -inset-10" />
           <div aria-hidden="true" className="hero-sparkles">{Array.from({ length: 8 }, (_, i) => <span key={i} />)}</div>
-          <div className="glass animate-float relative rounded-3xl p-4"><img src={logo.url} alt="Zaria — Social Media Services" width={1254} height={1254} className="aspect-square w-full rounded-2xl object-cover" /></div>
+          <div className="glass animate-float relative rounded-3xl p-4"><img src={logo} alt="Zaria — Social Media Services" width={1254} height={1254} className="aspect-square w-full rounded-2xl object-cover" /></div>
         </div>
       </section>
 

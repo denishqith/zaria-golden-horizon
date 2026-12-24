@@ -273,3 +273,8 @@ html[data-font="mono"] body, html[data-font="mono"] h1, html[data-font="mono"] h
 .platform-telegram { background: #26a5e4; }
 .platform-instagram { background: linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5); }
 .platform-tiktok { background: #000; }
+
+/* Settings text-size slider */
+.zaria-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; outline: none; cursor: pointer; }
+.zaria-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 999px; background: #fff; border: 2px solid var(--primary); box-shadow: 0 2px 8px oklch(0.4 0.1 290 / 0.35); cursor: pointer; }
+.zaria-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 999px; background: #fff; border: 2px solid var(--primary); box-shadow: 0 2px 8px oklch(0.4 0.1 290 / 0.35); cursor: pointer; }

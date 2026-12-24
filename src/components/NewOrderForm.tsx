@@ -1,14 +1,16 @@
 import { useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, Search } from "lucide-react";
+import { Menu, Plus, Search } from "lucide-react";
+import { siFacebook, siInstagram, siTelegram, siTiktok, siYoutube } from "simple-icons";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { placeOrder } from "@/lib/smm.functions";
-import { formatKs, matchesPlatform, PLATFORMS, rateUnit, type Platform } from "@/lib/pricing";
+import { formatKs, matchesPlatform, rateUnit, type Platform } from "@/lib/pricing";
 import { INSUFFICIENT_BALANCE, validateOrder } from "@/lib/order-validation";
 import { useServices } from "@/components/ServiceCatalog";
-import { PlatformLogo, platformForService } from "@/components/PlatformLogo";
+import { platformForService, PlatformLogo } from "@/components/PlatformLogo";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,6 +48,17 @@ export function NewOrderForm(props: OrderFormProps) {
   );
 }
 
+
+const PLATFORM_TILES: { platform: Platform; icon?: { path: string }; color?: string }[] = [
+  { platform: "All" },
+  { platform: "Telegram", icon: siTelegram, color: "#26a5e4" },
+  { platform: "Facebook", icon: siFacebook, color: "#1877f2" },
+  { platform: "TikTok", icon: siTiktok, color: "currentColor" },
+  { platform: "Instagram", icon: siInstagram, color: "#e4405f" },
+  { platform: "YouTube", icon: siYoutube, color: "#ff0000" },
+  { platform: "Other" },
+];
+
 function OrderForm({ balance, services, initialServiceId, initialQuantity }: OrderFormProps & { services: OrderService[] }) {
   const initial = resolveOrderSelection(services, initialServiceId, initialQuantity);
   const normalized = useMemo(() => services.map((service) => ({ ...service, category: canonicalCategory(service.category) })), [services]);
@@ -56,7 +69,6 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
   const [link, setLink] = useState("");
   const [qty, setQty] = useState(initial.quantity);
   const [busy, setBusy] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(24);
   const [insufficient, setInsufficient] = useState(false);
   const submissionGuard = useRef(false);
   const place = useServerFn(placeOrder);
@@ -118,90 +130,88 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5">
-      <div aria-label="Social platforms" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {PLATFORMS.map((p) => (
-          <button key={p} type="button" aria-pressed={platform === p} onClick={() => { setPlatform(p); setCategory(""); setServiceId(""); setVisibleCount(24); }}
-            className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${platform === p ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>
-            <PlatformLogo platform={p} className="size-6 rounded-full [&_svg]:size-3.5" />
-            {p === "All" ? "All apps" : p}
-          </button>
-        ))}
+    <form onSubmit={submit} className="space-y-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
+      <div aria-label="Social platforms" className="grid grid-cols-3 gap-2.5 sm:gap-3">
+        {PLATFORM_TILES.map(({ platform: p, icon, color }) => {
+          const selected = platform === p;
+          return (
+            <button key={p} type="button" aria-label={p === "All" ? "All platforms" : p === "Other" ? "Other platforms" : p} aria-pressed={selected}
+              onClick={() => { setPlatform(p); setCategory(""); setServiceId(""); }}
+              className={`flex h-14 items-center justify-center rounded-lg transition-colors ${selected ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-primary/15"}`}>
+              {p === "All" ? <Menu className="size-6" /> : p === "Other" ? <Plus className={`size-6 ${selected ? "" : "text-primary"}`} /> : (
+                <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true" fill={selected ? "currentColor" : color}><path d={icon!.path} /></svg>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input id="service-search" aria-label="Search services by name or ID" value={search} onChange={(e) => { setSearch(e.target.value); setVisibleCount(24); }} placeholder="Search services by name or ID" className="rounded-full pl-9" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+        <Input id="service-search" aria-label="Search services by name or ID" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" className="h-12 rounded-lg border-transparent bg-secondary pl-11 text-base shadow-none" />
       </div>
 
-      <div aria-label="Categories" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <button type="button" aria-pressed={!category} onClick={() => { setCategory(""); setVisibleCount(24); }}
-          className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${!category ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>
-          All <span className="num opacity-70">({filtered.length})</span>
-        </button>
-        {categories.map((item) => (
-          <button key={item.name} type="button" aria-pressed={category === item.name} onClick={() => { setCategory(item.name); setVisibleCount(24); }}
-            className={`my-text shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-medium leading-[1.6] transition-colors ${category === item.name ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>
-            {item.name} <span className="num opacity-70">({item.count})</span>
-          </button>
-        ))}
+      <div className="space-y-1.5">
+        <Label htmlFor="category-select" className="my-text text-base font-semibold leading-[1.7]">အမျိုးအစား:</Label>
+        <Select value={category || "__all"} onValueChange={(v) => setCategory(v === "__all" ? "" : v)}>
+          <SelectTrigger id="category-select" className="h-12 rounded-lg border-transparent bg-secondary px-3.5 shadow-none">
+            <span className="flex min-w-0 items-center gap-2.5">
+              <PlatformLogo platform={category ? platformForService(category) : platform} className="size-7 rounded-full [&_svg]:size-4" />
+              <span className="my-text truncate text-left leading-[1.7]">{category || `All categories (${filtered.length})`}</span>
+            </span>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all">All categories ({filtered.length})</SelectItem>
+            {categories.map((item) => (
+              <SelectItem key={item.name} value={item.name}><span className="my-text leading-[1.7]">{item.name} ({item.count})</span></SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      <fieldset className="min-w-0">
-        <legend className="mb-2 text-sm font-medium">Service <span className="num font-normal text-muted-foreground">({inCat.length})</span></legend>
-        {inCat.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No services match. Try another category or search.</p>
-        ) : (
-          <>
-            <div className="grid grid-cols-2 gap-3">
-              {inCat.slice(0, visibleCount).map((s) => {
-                const selected = serviceId === s.id;
-                return (
-                  <div key={s.id} onClick={() => { setServiceId(s.id); setCategory(s.category); }}
-                    className={`hairline-card relative flex min-w-0 cursor-pointer flex-col gap-2 p-3 transition-all ${selected ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "hover:-translate-y-0.5"}`}>
-                    {selected && <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" /></span>}
-                    <div className="flex items-center gap-2">
-                      <PlatformLogo platform={platformForService(`${s.category} ${s.name}`)} className="size-8 rounded-lg [&_svg]:size-4" />
-                      <span className="num rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px]">ID: {s.api_service_id}</span>
-                    </div>
-                    <p className="my-text min-w-0 break-words text-sm font-medium leading-[1.7]">{s.name}</p>
-                    <p className="num text-base font-semibold text-primary">{formatKs(s.selling_rate)} <span className="text-xs font-normal text-muted-foreground">{rateUnit(s)}</span></p>
-                    <p className="num text-xs text-muted-foreground">Min {s.min_order.toLocaleString()} · Max {s.max_order.toLocaleString()}</p>
-                    <button type="button" aria-pressed={selected} onClick={(e) => { e.stopPropagation(); setServiceId(s.id); setCategory(s.category); }}
-                      className={`mt-auto w-full rounded-full py-1.5 text-sm font-medium transition-colors ${selected ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground"}`}>
-                      {selected ? "Selected" : "Order"}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-            {visibleCount < inCat.length && (
-              <button type="button" onClick={() => setVisibleCount((c) => c + 24)} className="mt-3 w-full rounded-full border border-border bg-card py-2 text-sm font-medium text-muted-foreground hover:text-foreground">
-                Show more ({inCat.length - visibleCount} more)
-              </button>
-            )}
-          </>
-        )}
-      </fieldset>
+      <div className="space-y-1.5">
+        <Label htmlFor="service-select" className="text-base font-semibold">Services</Label>
+        <Select value={serviceId || undefined} onValueChange={(v) => { const s = normalized.find((x) => x.id === v); setServiceId(v); if (s) setCategory(s.category); }}>
+          <SelectTrigger id="service-select" className="h-12 rounded-lg border-transparent bg-secondary px-3.5 shadow-none">
+            {svc ? (
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="num shrink-0 rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{svc.api_service_id}</span>
+                <span className="my-text truncate text-left leading-[1.7]">- {svc.name}</span>
+              </span>
+            ) : <span className="text-muted-foreground">{inCat.length ? "Choose a service" : "No services match"}</span>}
+          </SelectTrigger>
+          <SelectContent className="max-w-[calc(100vw-2rem)]">
+            {inCat.map((s) => (
+              <SelectItem key={s.id} value={s.id}>
+                <span className="my-text leading-[1.7]"><span className="num font-semibold text-primary">{s.api_service_id}</span> - {s.name} · {formatKs(s.selling_rate)} {rateUnit(s)}</span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {inCat.length === 0 && <p className="text-sm text-muted-foreground">No services match. Try another category or search.</p>}
+      </div>
 
-      {svc && (
-        <div className="hairline-card p-5 text-sm">
-          <p className="eyebrow">Service details</p>
-          <span className="num mt-2 inline-flex rounded-full border border-border bg-secondary px-2 py-0.5 text-xs">Service ID: {svc.api_service_id}</span>
-          <p className="my-text mt-2 break-words">{svc.name}</p>
-          {svc.description && <p className="mt-2 whitespace-pre-line text-muted-foreground">{svc.description}</p>}
-          <div className="num mt-4 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
-            <span>Min {svc.min_order.toLocaleString()}</span>
-            <span>Max {svc.max_order.toLocaleString()}</span>
-            <span>Rate {formatKs(svc.selling_rate)} {rateUnit(svc)}</span>
-            <span>Average time: {averageTime ?? "Information unavailable"}</span>
-          </div>
+      <div className="space-y-1.5">
+        <p className="my-text text-base font-semibold leading-[1.7]">Description ဖတ်ရန်</p>
+        <div className="rounded-lg bg-secondary/80 p-4 text-sm">
+          {svc ? (
+            <>
+              <p className="my-text break-words font-medium leading-[1.75]">{svc.name}</p>
+              {svc.description && <p className="my-text mt-2 whitespace-pre-line leading-[1.8] text-muted-foreground">{svc.description}</p>}
+              <div className="num mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
+                <span>Min {svc.min_order.toLocaleString()}</span>
+                <span>Max {svc.max_order.toLocaleString()}</span>
+                <span>Rate {formatKs(svc.selling_rate)} {rateUnit(svc)}</span>
+                <span>Average time: {averageTime ?? "Information unavailable"}</span>
+              </div>
+            </>
+          ) : <p className="text-muted-foreground">Choose a service to read its description.</p>}
         </div>
-      )}
+      </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="min-w-0 space-y-1.5"><Label htmlFor="link">Target link</Label><Input id="link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" required maxLength={500} /></div>
-        <div className="min-w-0 space-y-1.5"><Label htmlFor="qty">Quantity</Label><Input id="qty" type="number" inputMode="numeric" min={svc?.min_order} max={svc?.max_order} step={1} aria-invalid={!!validation.quantityError} aria-describedby={validation.quantityError ? "quantity-error" : undefined} value={qty} onChange={(e) => setQty(e.target.value)} placeholder={svc ? `${svc.min_order} – ${svc.max_order}` : ""} required />
+        <div className="min-w-0 space-y-1.5"><Label htmlFor="link">Target link</Label><Input id="link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" required maxLength={500} className="h-12 rounded-lg border-transparent bg-secondary shadow-none" /></div>
+        <div className="min-w-0 space-y-1.5"><Label htmlFor="qty">Quantity</Label><Input id="qty" type="number" inputMode="numeric" min={svc?.min_order} max={svc?.max_order} step={1} aria-invalid={!!validation.quantityError} aria-describedby={validation.quantityError ? "quantity-error" : undefined} value={qty} onChange={(e) => setQty(e.target.value)} placeholder={svc ? `${svc.min_order} – ${svc.max_order}` : ""} required className="h-12 rounded-lg border-transparent bg-secondary shadow-none" />
           {validation.quantityError && <p id="quantity-error" role="alert" className="text-sm text-destructive">{validation.quantityError}</p>}
           {validation.totalError && <p role="alert" className="text-sm text-destructive">{validation.totalError}</p>}
         </div>

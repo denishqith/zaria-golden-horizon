@@ -1,0 +1,157 @@
+import { Banknote, ChevronDown, Lock, MessageCircle, ShoppingBag, UserPlus, Wallet } from "lucide-react";
+import { PaymentLogo } from "@/components/PaymentLogo";
+import { PAYMENT_METHODS } from "@/lib/payment-methods";
+
+const steps = [
+  {
+    icon: UserPlus,
+    title: "Create account",
+    burmese: "အကောင့်ဖွင့်ပါ",
+    text: "အခမဲ့ အကောင့်ဖွင့်ပြီး sign in ဝင်ပါ။ Wallet balance ကို ကိုယ့်အကောင့်ထဲမှာပဲ သိမ်းထားပါတယ်။",
+  },
+  {
+    icon: Wallet,
+    title: "Top up",
+    burmese: "ငွေဖြည့်ပါ",
+    text: "KBZPay သို့မဟုတ် WavePay နဲ့ အနည်းဆုံး 1,000 Ks ကနေ top up လုပ်နိုင်ပါတယ်။",
+  },
+  {
+    icon: ShoppingBag,
+    title: "Order",
+    burmese: "Order တင်ပါ",
+    text: "Service ရွေး၊ link ထည့်၊ ဈေးနှုန်း အတိအကျကို အရင်ကြည့်ပြီးမှ order တင်ပါ။",
+  },
+];
+
+const faqs = [
+  {
+    q: "ငွေ ဘယ်လိုပေးရမလဲ? (How do I pay?)",
+    a: "KBZPay သို့မဟုတ် WavePay နဲ့ top up လုပ်နိုင်ပါတယ်။ ငွေလွှဲရမယ့် နံပါတ်ကို sign in ဝင်ပြီးနောက် Add funds စာမျက်နှာမှာ ပြထားပါတယ်။",
+  },
+  {
+    q: "အနည်းဆုံး top up ဘယ်လောက်လဲ? (Minimum top-up?)",
+    a: "အနည်းဆုံး 1,000 Ks ကနေ စပြီး top up လုပ်နိုင်ပါတယ်။ Wallet ထဲက balance နဲ့ order တွေကို ပေးချေရပါတယ်။",
+  },
+  {
+    q: "Order က ဘယ်လောက်ကြာမလဲ? (Delivery time?)",
+    a: "Service တစ်ခုချင်းစီအလိုက် ကြာချိန် ကွာပါတယ်။ Catalogue ထဲမှာ service ရဲ့ average time ကို ကြည့်နိုင်ပြီး order status ကိုလည်း dashboard မှာ စစ်နိုင်ပါတယ်။",
+  },
+  {
+    q: "Refund ရနိုင်လား? (Refunds?)",
+    a: "Provider က order ကို ပယ်ချရင် wallet ထဲကို ငွေ ပြန်ဝင်ပါတယ်။ အခြေအနေ မရှင်းရင် order ကို Needs review လို့ ပြထားပြီး support ကို အရင် ဆက်သွယ်ပါ။ အသေးစိတ်ကို Refund စာမျက်နှာမှာ ကြည့်နိုင်ပါတယ်။",
+  },
+  {
+    q: "အကူအညီ လိုရင် ဘယ်ကို ဆက်သွယ်ရမလဲ? (Support?)",
+    a: "Telegram support @zariasocialboost ကို order သို့မဟုတ် transaction အချက်အလက်နဲ့အတူ ဆက်သွယ်နိုင်ပါတယ်။",
+  },
+];
+
+export function TrustBadges() {
+  return (
+    <section aria-label="Why Zaria" className="mx-auto max-w-6xl px-5 pb-10">
+      <div className="hairline-card grid grid-cols-2 gap-3 rounded-3xl px-5 py-5 lg:grid-cols-4">
+        <div className="flex items-center gap-3">
+          <span className="flex shrink-0 gap-1">
+            {PAYMENT_METHODS.map((m) => (
+              <PaymentLogo key={m.id} method={m.id} />
+            ))}
+          </span>
+          <span className="text-sm leading-snug">
+            <strong className="block font-medium">KBZPay / WavePay</strong>
+            <span className="text-muted-foreground">မြန်မာငွေလွှဲနဲ့ top up</span>
+          </span>
+        </div>
+        <a
+          href="https://t.me/zariasocialboost"
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <MessageCircle aria-hidden="true" className="size-6 shrink-0 text-primary" />
+          <span className="text-sm leading-snug">
+            <strong className="block font-medium">Telegram support</strong>
+            <span className="text-muted-foreground">@zariasocialboost</span>
+          </span>
+        </a>
+        <div className="flex items-center gap-3">
+          <Banknote aria-hidden="true" className="size-6 shrink-0 text-primary" />
+          <span className="text-sm leading-snug">
+            <strong className="block font-medium">Myanmar prices</strong>
+            <span className="text-muted-foreground">ဈေးနှုန်း ကျပ်နဲ့ ရှင်းရှင်း</span>
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <Lock aria-hidden="true" className="size-6 shrink-0 text-primary" />
+          <span className="text-sm leading-snug">
+            <strong className="block font-medium">Secure wallet</strong>
+            <span className="text-muted-foreground">Balance မလောက်ရင် order မတင်</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function HowItWorks() {
+  return (
+    <section aria-labelledby="how-it-works" className="mx-auto max-w-6xl px-5">
+      <p className="eyebrow">How it works · ဘယ်လိုအလုပ်လုပ်လဲ</p>
+      <h2 id="how-it-works" className="mt-3 text-4xl md:text-5xl">
+        သုံးဆင့်တည်းနဲ့ စလို့ရပြီ
+      </h2>
+      <div data-cascade className="mt-8 grid gap-4 md:grid-cols-3">
+        {steps.map((step, i) => (
+          <article key={step.title} className="glass rounded-3xl p-6">
+            <div className="flex items-center justify-between">
+              <span className="flex size-11 items-center justify-center rounded-2xl border border-border text-primary">
+                <step.icon aria-hidden="true" className="size-5" />
+              </span>
+              <span className="num text-xs text-accent">0{i + 1}</span>
+            </div>
+            <h3 className="mt-4 text-2xl">
+              {step.title} <span className="text-lg text-muted-foreground">· {step.burmese}</span>
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function HomeFaq() {
+  return (
+    <section aria-labelledby="home-faq" className="mx-auto max-w-6xl px-5 pb-16">
+      <p className="eyebrow">FAQ · မေးလေ့ရှိတဲ့ မေးခွန်းများ</p>
+      <h2 id="home-faq" className="mt-3 text-4xl md:text-5xl">
+        သိချင်တာတွေ
+      </h2>
+      <div className="mt-8 grid gap-3">
+        {faqs.map((item) => (
+          <details key={item.q} className="hairline-card group rounded-3xl px-5 py-4">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              <span>{item.q}</span>
+              <ChevronDown
+                aria-hidden="true"
+                className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+          </details>
+        ))}
+      </div>
+      <p className="mt-5 text-sm text-muted-foreground">
+        နောက်ထပ် မေးချင်တာရှိရင်{" "}
+        <a
+          href="https://t.me/zariasocialboost"
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-primary underline underline-offset-4"
+        >
+          @zariasocialboost
+        </a>{" "}
+        ကို ဆက်သွယ်ပါ။
+      </p>
+    </section>
+  );
+}

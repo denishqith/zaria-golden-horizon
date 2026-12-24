@@ -68,7 +68,7 @@ export function ServiceCatalog() {
 
   return (
     <div>
-      <section aria-label="Service terms guide" className="glass mb-6 rounded-2xl p-5 text-sm leading-[1.85]">
+      <section aria-label="Service terms guide" className="hairline-card mb-6 rounded-3xl p-5 text-sm leading-[1.85]">
         <h3 className="font-semibold leading-[1.75]">ဝန်ဆောင်မှုရွေးချယ်ရန် လမ်းညွှန် (Service terms)</h3>
         <dl className="mt-3 space-y-2.5 leading-[1.85]">
           <div><dt className="inline font-semibold">NR / ND / NonDrop: </dt><dd className="inline">NR သည် ပုံမှန်အားဖြင့် No Refill (ပြန်ဖြည့်မပေး)၊ ND / NonDrop သည် ပြန်မကျရန် ရည်ရွယ်သည့် service ဖြစ်သည်။ လုံးဝမကျဟု အာမခံခြင်းမဟုတ်ပါ။ Supplier description ကို စစ်ပါ။</dd></div>
@@ -102,8 +102,8 @@ export function ServiceCatalog() {
 
       <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
         {visibleGroups.map(([cat, items]) => (
-          <div key={cat} className="service-tilt hairline-card min-w-0 overflow-hidden rounded-lg">
-            <div className="flex items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
+          <div key={cat} className="hairline-card min-w-0 overflow-hidden rounded-3xl bg-white dark:bg-card">
+            <div className="flex items-center justify-between gap-3 bg-primary/5 px-5 py-3.5">
               <PlatformLogo platform={platformForService(cat)} />
               <h3 title={cat} className="min-w-0 flex-1 my-text break-words text-sm font-semibold">{cat}</h3>
               <span className="num shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-[11px] text-primary">{items.length}</span>

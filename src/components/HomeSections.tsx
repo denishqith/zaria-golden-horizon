@@ -46,55 +46,72 @@ const faqs = [
   },
 ];
 
-export function TrustBadges() {
-  return (
-    <section aria-label="Why Zaria" className="mx-auto max-w-6xl px-5 pb-12">
-      <div className="hairline-card grid grid-cols-1 gap-4 rounded-3xl px-5 py-5 min-[480px]:grid-cols-2 lg:grid-cols-4">
-        <div className="flex items-center gap-3">
-          <span className="flex shrink-0 gap-1">
-            {PAYMENT_METHODS.map((m) => (
-              <PaymentLogo key={m.id} method={m.id} />
-            ))}
-          </span>
-          <span className="text-sm leading-[1.75]">
-            <strong className="block font-medium">KBZPay / WavePay</strong>
-            <span className="text-muted-foreground">မြန်မာငွေလွှဲနဲ့ top up</span>
-          </span>
-        </div>
-        <a
-          href="https://t.me/zariasocialboost"
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <MessageCircle aria-hidden="true" className="size-6 shrink-0 text-primary" />
-          <span className="text-sm leading-[1.75]">
-            <strong className="block font-medium">Telegram support</strong>
-            <span className="text-muted-foreground">@zariasocialboost</span>
-          </span>
+export function WhyChoose() {
+  const cards = [
+    {
+      icon: Wallet,
+      title: "Local payments",
+      text: "KBZPay / WavePay နဲ့ အနည်းဆုံး 1,000 Ks ကနေ top up လုပ်နိုင်ပါတယ်။",
+      extra: (
+        <span className="mt-3 flex gap-1.5">
+          {PAYMENT_METHODS.map((m) => (
+            <PaymentLogo key={m.id} method={m.id} />
+          ))}
+        </span>
+      ),
+    },
+    {
+      icon: Banknote,
+      title: "Honest Kyat prices",
+      text: "ဈေးနှုန်းကို ကျပ်နဲ့ ရှင်းရှင်းပြထားပြီး order မတင်ခင် total ကို အရင်မြင်ရပါတယ်။",
+      extra: null,
+    },
+    {
+      icon: Lock,
+      title: "Secure wallet",
+      text: "Balance မလောက်ရင် order မတင်ပါ။ Wallet ငွေကို ကိုယ့်အကောင့်ထဲမှာပဲ သိမ်းထားပါတယ်။",
+      extra: null,
+    },
+    {
+      icon: MessageCircle,
+      title: "Telegram support",
+      text: "မေးချင်တာရှိရင် @zariasocialboost ကို ဆက်သွယ်နိုင်ပါတယ်။",
+      extra: (
+        <a href="https://t.me/zariasocialboost" target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline">
+          @zariasocialboost
         </a>
-        <div className="flex items-center gap-3">
-          <Banknote aria-hidden="true" className="size-6 shrink-0 text-primary" />
-          <span className="text-sm leading-[1.75]">
-            <strong className="block font-medium">Myanmar prices</strong>
-            <span className="text-muted-foreground">ဈေးနှုန်း ကျပ်နဲ့ ရှင်းရှင်း</span>
-          </span>
+      ),
+    },
+  ];
+  return (
+    <section aria-label="Why choose Zaria" className="bg-brand-gradient py-12 md:py-16">
+      <div className="mx-auto max-w-6xl px-5">
+        <div className="text-center text-primary-foreground">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-80">Why Zaria</p>
+          <h2 className="mt-3 text-3xl leading-[1.4] md:text-4xl">ဘာကြောင့် Zaria ကို ရွေးသင့်လဲ</h2>
         </div>
-        <div className="flex items-center gap-3">
-          <Lock aria-hidden="true" className="size-6 shrink-0 text-primary" />
-          <span className="text-sm leading-[1.75]">
-            <strong className="block font-medium">Secure wallet</strong>
-            <span className="text-muted-foreground">Balance မလောက်ရင် order မတင်</span>
-          </span>
+        <div className="mt-8 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
+          {cards.map((c) => (
+            <article key={c.title} className="rounded-3xl bg-white p-5 text-neutral-900 shadow-sm dark:bg-card dark:text-card-foreground">
+              <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <c.icon aria-hidden="true" className="size-5" />
+              </span>
+              <h3 className="mt-4 text-lg font-semibold leading-[1.6]">{c.title}</h3>
+              <p className="mt-1.5 text-sm leading-[1.85] text-neutral-600 dark:text-muted-foreground">{c.text}</p>
+              {c.extra}
+            </article>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
+export const TrustBadges = WhyChoose;
+
 export function HowItWorks() {
   return (
-    <section aria-labelledby="how-it-works" className="mx-auto max-w-6xl px-5 py-2">
+    <section aria-labelledby="how-it-works" className="mx-auto max-w-6xl px-5 py-12 md:py-16">
       <p className="eyebrow leading-[1.9]">How it works · ဘယ်လိုအလုပ်လုပ်လဲ</p>
       <h2 id="how-it-works" className="mt-3 text-3xl leading-[1.55] md:text-4xl">
         သုံးဆင့်တည်းနဲ့ စလို့ရပြီ

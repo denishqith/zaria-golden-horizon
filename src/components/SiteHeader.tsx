@@ -34,11 +34,11 @@ export function SiteHeader() {
   const name = data?.profile?.full_name || user?.email?.split("@")[0] || "";
 
   return (
-    <header className="sticky top-3 z-40 mx-auto w-[calc(100%-1.5rem)] max-w-6xl rounded-2xl glass">
-      <div className="mx-auto flex h-16 items-center justify-between px-4 sm:px-5">
+    <header className="sticky top-2 z-40 mx-auto w-[calc(100%-1rem)] max-w-6xl rounded-full glass">
+      <div className="mx-auto flex h-14 items-center justify-between px-4 sm:px-5">
         <Link to="/" className="flex items-center gap-2">
-          <img src={icon} alt="Zaria logo" className="size-9 object-contain" />
-          <span className="font-serif text-xl font-bold tracking-[0.18em]">ZARIA</span>
+          <img src={icon} alt="Zaria logo" className="size-8 object-contain" />
+          <span className="font-serif text-lg font-bold tracking-[0.18em]">ZARIA</span>
         </Link>
         {user ? (
           <>

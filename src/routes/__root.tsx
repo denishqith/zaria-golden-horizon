@@ -21,6 +21,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { PageSkeleton } from "@/components/LoadingSkeleton";
 import { useReveal } from "@/hooks/use-reveal";
 import { MotionEffects } from "@/components/MotionEffects";
+import { APPEARANCE_INIT_SCRIPT } from "@/components/AppearanceMenu";
 
 function NotFoundComponent() {
   return (
@@ -104,6 +105,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
       </head>
       <body>
         {children}

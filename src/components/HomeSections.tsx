@@ -84,20 +84,20 @@ export function WhyChoose() {
     },
   ];
   return (
-    <section aria-label="Why choose Zaria" className="bg-brand-gradient py-12 md:py-16">
+    <section aria-label="Why choose Zaria" className="py-10 md:py-14">
       <div className="mx-auto max-w-6xl px-5">
-        <div className="text-center text-primary-foreground">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-80">Why Zaria</p>
-          <h2 className="mt-3 text-3xl leading-[1.4] md:text-4xl">ဘာကြောင့် Zaria ကို ရွေးသင့်လဲ</h2>
+        <div className="text-center">
+          <p className="eyebrow leading-[1.9]">Why Zaria</p>
+          <h2 className="mt-2 text-2xl leading-[1.55] md:text-3xl">ဘာကြောင့် Zaria ကို ရွေးသင့်လဲ</h2>
         </div>
         <div className="mt-8 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
           {cards.map((c) => (
-            <article key={c.title} className="rounded-3xl bg-white p-5 text-neutral-900 shadow-sm dark:bg-card dark:text-card-foreground">
+            <article key={c.title} className="hairline-card rounded-3xl p-5">
               <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <c.icon aria-hidden="true" className="size-5" />
               </span>
               <h3 className="mt-4 text-lg font-semibold leading-[1.6]">{c.title}</h3>
-              <p className="mt-1.5 text-sm leading-[1.85] text-neutral-600 dark:text-muted-foreground">{c.text}</p>
+              <p className="mt-1.5 text-sm leading-[1.85] text-muted-foreground">{c.text}</p>
               {c.extra}
             </article>
           ))}

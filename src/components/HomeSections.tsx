@@ -5,19 +5,19 @@ import { PAYMENT_METHODS } from "@/lib/payment-methods";
 const steps = [
   {
     icon: UserPlus,
-    title: "Create account",
+    title: "အကောင့်ဖွင့်ပါ",
     burmese: "အကောင့်ဖွင့်ပါ",
     text: "အခမဲ့ အကောင့်ဖွင့်ပြီး sign in ဝင်ပါ။ Wallet balance ကို ကိုယ့်အကောင့်ထဲမှာပဲ သိမ်းထားပါတယ်။",
   },
   {
     icon: Wallet,
-    title: "Top up",
+    title: "ငွေဖြည့်ပါ",
     burmese: "ငွေဖြည့်ပါ",
     text: "KBZPay သို့မဟုတ် WavePay နဲ့ အနည်းဆုံး 1,000 Ks ကနေ top up လုပ်နိုင်ပါတယ်။",
   },
   {
     icon: ShoppingBag,
-    title: "Order",
+    title: "Order တင်ပါ",
     burmese: "Order တင်ပါ",
     text: "Service ရွေး၊ link ထည့်၊ ဈေးနှုန်း အတိအကျကို အရင်ကြည့်ပြီးမှ order တင်ပါ။",
   },
@@ -50,7 +50,7 @@ export function WhyChoose() {
   const cards = [
     {
       icon: Wallet,
-      title: "Local payments",
+      title: "ပြည်တွင်း ငွေပေးချေမှု",
       text: "KBZPay / WavePay နဲ့ အနည်းဆုံး 1,000 Ks ကနေ top up လုပ်နိုင်ပါတယ်။",
       extra: (
         <span className="mt-3 flex gap-1.5">
@@ -62,19 +62,19 @@ export function WhyChoose() {
     },
     {
       icon: Banknote,
-      title: "Honest Kyat prices",
+      title: "ကျပ်ငွေ ဈေးနှုန်း ရှင်းလင်း",
       text: "ဈေးနှုန်းကို ကျပ်နဲ့ ရှင်းရှင်းပြထားပြီး order မတင်ခင် total ကို အရင်မြင်ရပါတယ်။",
       extra: null,
     },
     {
       icon: Lock,
-      title: "Secure wallet",
+      title: "လုံခြုံတဲ့ Wallet",
       text: "Balance မလောက်ရင် order မတင်ပါ။ Wallet ငွေကို ကိုယ့်အကောင့်ထဲမှာပဲ သိမ်းထားပါတယ်။",
       extra: null,
     },
     {
       icon: MessageCircle,
-      title: "Telegram support",
+      title: "Telegram အကူအညီ",
       text: "မေးချင်တာရှိရင် @zariasocialboost ကို ဆက်သွယ်နိုင်ပါတယ်။",
       extra: (
         <a href="https://t.me/zariasocialboost" target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline">
@@ -92,7 +92,7 @@ export function WhyChoose() {
         </div>
         <div className="mt-8 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
           {cards.map((c) => (
-            <article key={c.title} className="hairline-card rounded-3xl p-5">
+            <article key={c.title} className="hairline-card h-full rounded-[1.75rem] p-6">
               <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <c.icon aria-hidden="true" className="size-5" />
               </span>
@@ -118,14 +118,14 @@ export function HowItWorks() {
       </h2>
       <div data-cascade className="mt-7 grid gap-4 md:grid-cols-3">
         {steps.map((step, i) => (
-          <article key={step.title} className="glass rounded-3xl p-5 md:p-6">
+          <article key={step.title} className="hairline-card h-full rounded-[1.75rem] p-6">
             <div className="flex items-center justify-between">
               <span className="flex size-11 items-center justify-center rounded-2xl border border-border text-primary">
                 <step.icon aria-hidden="true" className="size-5" />
               </span>
               <span className="num text-xs text-accent">0{i + 1}</span>
             </div>
-            <h3 className="mt-4 text-2xl leading-[1.6]">
+            <h3 className="mt-4 text-xl font-semibold leading-[1.6]">
               {step.title} <span className="text-lg text-muted-foreground">· {step.burmese}</span>
             </h3>
             <p className="mt-2 text-sm leading-[1.85] text-muted-foreground">{step.text}</p>

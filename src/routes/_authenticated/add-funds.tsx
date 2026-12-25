@@ -90,18 +90,18 @@ function AddFunds() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-10">
+    <main className="mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 py-10 sm:px-5">
       <p className="eyebrow">Wallet</p>
       <h1 className="mt-2 text-4xl md:text-5xl">Add funds</h1>
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+      <div className="mt-8 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
         {PAYMENT_METHODS.map((m) => (
-          <div key={m.id} className={`hairline-card p-5 text-left transition-colors ${method === m.id ? "border-primary ring-1 ring-primary" : ""}`}>
+          <div key={m.id} className={`hairline-card min-w-0 p-5 text-left transition-colors ${method === m.id ? "border-primary ring-1 ring-primary" : ""}`}>
             <Button type="button" variant="outline" aria-label={m.name} aria-pressed={method === m.id} onClick={() => setMethod(m.id)} className="mb-3 h-auto w-full justify-start gap-3 whitespace-normal px-3 text-foreground">
               <PaymentLogo method={m.id} /><span className="font-serif text-3xl">{m.name}</span>
             </Button>
             <p className="eyebrow">Pay with</p>
             <div className="mt-3 flex items-center gap-2">
-              <p className="num text-sm">{m.account}</p>
+              <p className="num min-w-0 break-all text-sm">{m.account}</p>
               <Button
                 type="button"
                 variant="ghost"
@@ -129,8 +129,8 @@ function AddFunds() {
       <p className="mt-4 text-sm text-muted-foreground">Send the amount to the account above, then submit the form with the last 6 digits of your transaction ID.</p>
       <p className="mt-2 text-sm text-muted-foreground">Minimum top-up: {formatKs(MIN_TOPUP)}. Top-ups require admin review; a receipt does not automatically credit your wallet.</p>
 
-      <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.2fr]">
-        <form onSubmit={submit} className="space-y-4">
+      <div className="mt-10 grid min-w-0 grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <form onSubmit={submit} className="min-w-0 space-y-4">
           <h2 className="text-2xl">Submit top-up · {method}</h2>
           <div className="space-y-1.5"><Label htmlFor="amount">Amount (Ks)</Label><Input id="amount" name="amount" type="number" min={MIN_TOPUP} step={1} value={amountText} onChange={e => setAmountText(e.target.value)} aria-invalid={!!validation.amountError} required />{validation.amountError && <p role="alert" className="text-sm text-destructive">{validation.amountError}</p>}</div>
           <div className="space-y-1.5"><Label htmlFor="digits">Last 6 digits of transaction ID</Label><Input id="digits" name="digits" inputMode="numeric" maxLength={6} value={transactionDigits} onChange={e => setTransactionDigits(e.target.value)} required className="num" />{validation.digitsError && <p role="alert" className="text-sm text-destructive">{validation.digitsError}</p>}</div>
@@ -138,20 +138,20 @@ function AddFunds() {
           <div className="space-y-1.5"><Label htmlFor="receipt">Receipt screenshot (optional)</Label><Input id="receipt" name="receipt" type="file" accept="image/*" /></div>
           <Button className="w-full" disabled={busy || !validation.canSubmit}>{busy ? "Submitting…" : "Submit for review"}</Button>
         </form>
-        <div>
-          <h2 className="text-2xl">Wallet history · ပိုက်ဆံအဝင်အထွက်</h2>
-          <div className="mt-4 grid grid-cols-2 gap-3"><div className="hairline-card p-4"><p className="text-xs text-muted-foreground">Top-up approved</p><p className="num text-lg text-success">+{formatKs(topups.filter(t=>t.status==="Approved").reduce((n,t)=>n+Number(t.amount),0))}</p></div><div className="hairline-card p-4"><p className="text-xs text-muted-foreground">Order သုံးငွေ</p><p className="num text-lg text-destructive">-{formatKs(walletHistory.filter(x=>x.amount<0).reduce((n,x)=>n-x.amount,0))}</p></div></div>
-          <h3 className="mt-6 text-lg">Order / adjustment</h3><div className="mt-3 space-y-2">{walletHistory.length===0&&<p className="text-sm text-muted-foreground">မှတ်တမ်း မရှိသေးပါ။</p>}{walletHistory.map(x=><div key={x.id} className="hairline-card flex items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="truncate text-sm">{x.label}</p><p className="text-xs text-muted-foreground">{new Date(x.date).toLocaleString()} · {x.status}</p></div><p className={`num text-sm ${x.amount<0?"text-destructive":"text-success"}`}>{x.amount<0?"-":"+"}{formatKs(Math.abs(x.amount))}</p></div>)}</div>
+        <div className="min-w-0">
+          <h2 className="break-words text-2xl leading-relaxed">Wallet history · ပိုက်ဆံအဝင်အထွက်</h2>
+          <div className="mt-4 grid min-w-0 grid-cols-2 gap-3"><div className="hairline-card min-w-0 p-3 sm:p-4"><p className="text-xs text-muted-foreground">Top-up approved</p><p className="num break-words text-sm leading-snug text-success min-[420px]:text-lg">+{formatKs(topups.filter(t=>t.status==="Approved").reduce((n,t)=>n+Number(t.amount),0))}</p></div><div className="hairline-card min-w-0 p-3 sm:p-4"><p className="text-xs text-muted-foreground">Order သုံးငွေ</p><p className="num break-words text-sm leading-snug text-destructive min-[420px]:text-lg">-{formatKs(walletHistory.filter(x=>x.amount<0).reduce((n,x)=>n-x.amount,0))}</p></div></div>
+          <h3 className="mt-6 text-lg">Order / adjustment</h3><div className="mt-3 min-w-0 space-y-2">{walletHistory.length===0&&<p className="text-sm text-muted-foreground">မှတ်တမ်း မရှိသေးပါ။</p>}{walletHistory.map(x=><div key={x.id} className="hairline-card flex min-w-0 items-center justify-between gap-3 p-3 sm:p-4"><div className="min-w-0 flex-1"><p className="truncate text-sm">{x.label}</p><p className="truncate text-xs text-muted-foreground">{new Date(x.date).toLocaleString()} · {x.status}</p></div><p className={`num shrink-0 text-right text-xs min-[420px]:text-sm ${x.amount<0?"text-destructive":"text-success"}`}>{x.amount<0?"-":"+"}{formatKs(Math.abs(x.amount))}</p></div>)}</div>
           <h3 className="mt-6 text-lg">Top-up history</h3>
           <div className="mt-4 space-y-2">
             {topups.length === 0 && <p className="text-sm text-muted-foreground">No top-ups yet.</p>}
             {topups.map((t) => (
-              <div key={t.id} className="hairline-card flex items-center justify-between gap-3 p-4">
-                <div>
+              <div key={t.id} className="hairline-card flex min-w-0 items-center justify-between gap-3 p-3 sm:p-4">
+                <div className="min-w-0 flex-1">
                   <p className="num text-sm">{formatKs(t.amount)}</p>
-                  <p className="text-xs text-muted-foreground">{t.payment_method} · ••{t.transaction_last_6_digits} · {new Date(t.created_at).toLocaleDateString()}</p>
+                  <p className="truncate text-xs text-muted-foreground">{t.payment_method} · ••{t.transaction_last_6_digits} · {new Date(t.created_at).toLocaleDateString()}</p>
                 </div>
-                <StatusBadge status={t.status} />
+                <span className="shrink-0"><StatusBadge status={t.status} /></span>
               </div>
             ))}
           </div>

@@ -43,6 +43,19 @@ export async function sendTelegram(text: string, keyboard?: InlineKeyboard): Pro
   return r.error ? { ok: r.ok, error: r.error } : { ok: r.ok };
 }
 
+/** Sends a photo (e.g. top-up receipt) with caption + buttons. Falls back to text if photo fails. */
+export async function sendTelegramPhoto(photoUrl: string, caption: string, keyboard?: InlineKeyboard): Promise<{ ok: boolean; error?: string }> {
+  const token = process.env["TELEGRAM_BOT_TOKEN"];
+  const chatId = process.env["TELEGRAM_ADMIN_CHAT_ID"];
+  if (!token || !chatId) return { ok: false, error: "Telegram is not configured" };
+  const r = await telegramApi("sendPhoto", {
+    chat_id: chatId, photo: photoUrl, caption: caption.slice(0, 1024), parse_mode: "HTML",
+    ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}),
+  });
+  if (r.ok) return { ok: true };
+  return sendTelegram(caption, keyboard);
+}
+
 export function topupKeyboard(id: string): InlineKeyboard {
   return [[{ text: "✅ Approve", callback_data: `topup:approve:${id}` }, { text: "❌ Reject", callback_data: `topup:reject:${id}` }]];
 }

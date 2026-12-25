@@ -227,12 +227,15 @@ export const notifyNewTopup = createServerFn({ method: "POST" })
     try {
       const { data: t } = await context.supabase.from("topups").select("*").eq("id", data.id).eq("user_id", context.userId).maybeSingle();
       if (!t || t.status !== "Pending") return { ok: false };
-      const { sendTelegram, topupKeyboard, escapeHtml: h, mmTime } = await import("@/lib/notify-telegram.server");
+      const { sendTelegram, sendTelegramPhoto, topupKeyboard, escapeHtml: h, mmTime } = await import("@/lib/notify-telegram.server");
       const { data: p } = await context.supabase.from("profiles").select("full_name,email").eq("id", context.userId).maybeSingle();
-      await sendTelegram(
-        `💰 <b>New top-up pending approval</b>\nAmount: ${h(Number(t.amount).toLocaleString())} Ks\nMethod: ${h(t.payment_method)}\nTxn last 6: ${h(t.transaction_last_6_digits)}\nUser: ${h(p?.full_name || "—")} (${h(p?.email)})\nStatus: Pending\nTime: ${mmTime(t.created_at)}`,
-        topupKeyboard(t.id),
-      );
+      const text = `💰 <b>New top-up pending approval</b>\nAmount: ${h(Number(t.amount).toLocaleString())} Ks\nMethod: ${h(t.payment_method)}\nTxn last 6: ${h(t.transaction_last_6_digits)}\nUser: ${h(p?.full_name || "—")} (${h(p?.email)})\nStatus: Pending\nTime: ${mmTime(t.created_at)}`;
+      let sent = false;
+      if (t.screenshot_url) {
+        const { data: s } = await context.supabase.storage.from("receipts").createSignedUrl(t.screenshot_url, 600);
+        if (s?.signedUrl) { await sendTelegramPhoto(s.signedUrl, text, topupKeyboard(t.id)); sent = true; }
+      }
+      if (!sent) await sendTelegram(text, topupKeyboard(t.id));
     } catch (e) { console.error("Top-up alert failed:", e); }
     return { ok: true };
   });

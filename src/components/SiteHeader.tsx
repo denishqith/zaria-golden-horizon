@@ -108,6 +108,9 @@ export function SiteHeader() {
                 {l.label}
               </Link>
             ))}
+            <Link to="/support" onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-muted">
+              Support ticket
+            </Link>
             <button onClick={signOut} className="rounded-xl px-3 py-3 text-left text-sm text-destructive hover:bg-muted">Log out</button>
           </nav>
         </div>

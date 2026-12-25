@@ -14,7 +14,6 @@ export function SiteFooter() {
           <Link to="/auth" className="hover:text-foreground">Sign in</Link>
           <a href="https://t.me/zariadp" target="_blank" rel="noreferrer" className="hover:text-foreground">Free lessons</a>
           <Link to="/support" className="hover:text-foreground">Support</Link>
-          <Link to="/api-info" className="hover:text-foreground">API / Reseller</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link to="/refund" className="hover:text-foreground">Refund</Link>

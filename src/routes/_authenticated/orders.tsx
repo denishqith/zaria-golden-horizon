@@ -31,6 +31,8 @@ function Orders() {
   const qc = useQueryClient();
   const refresh = useServerFn(refreshOrders);
   const [busy, setBusy] = useState<string | null>(null);
+  const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ["orders", user?.id],
     enabled: !!user,
@@ -66,10 +68,12 @@ function Orders() {
           <RefreshCw className={busy === "all" ? "animate-spin" : ""} /> အခြေအနေ ပြန်စစ်မယ်
         </Button>
       </div>
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">{["All","Pending","In progress","Completed"].map(x=><button key={x} onClick={()=>setFilter(x)} className={`hairline-card p-4 text-left ${filter===x?"ring-1 ring-primary":""}`}><p className="text-xs text-muted-foreground">{x==="All"?"အားလုံး":x}</p><p className="num text-2xl">{x==="All"?orders.length:orders.filter(o=>orderDisplayStatus(o)===x).length}</p></button>)}</div>
+      <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Order ID / service ရှာပါ" className="mt-4 w-full rounded-full border bg-background px-4 py-3 text-sm" />
       <div className="mt-8 space-y-3">
         {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
         {!isLoading && orders.length === 0 && <p className="hairline-card p-6 text-sm text-muted-foreground">Order မရှိသေးပါ။</p>}
-        {orders.map((o) => (
+        {orders.filter(o=>(filter==="All"||orderDisplayStatus(o)===filter)&&(!search||`${o.api_order_id??""} ${o.service_name}`.toLowerCase().includes(search.toLowerCase()))).map((o) => (
           <div key={o.id} className="hairline-card grid gap-3 p-5 md:grid-cols-[110px_1fr_90px_110px_110px_40px] md:items-center">
             <div>
               <p className="num text-xs">{o.api_order_id ? `#${o.api_order_id}` : orderDisplayStatus(o) === "Pending" ? "Awaiting confirmation" : "No provider ID"}</p>
@@ -80,12 +84,13 @@ function Orders() {
               <a href={o.target_link} target="_blank" rel="noreferrer" className="block truncate text-xs text-muted-foreground hover:underline">{o.target_link}</a>
               {orderSubmissionMessage(o) && <p className="mt-1 text-xs text-muted-foreground">{orderSubmissionMessage(o)}</p>}
             </div>
-            <span className="num text-sm">{o.quantity.toLocaleString()}</span>
+            <span className="num text-sm">Qty {o.quantity.toLocaleString()}</span>
             <span className="num text-sm">{formatKs(o.total_charge)}</span>
             <StatusBadge status={orderDisplayStatus(o)} />
             <Button variant="ghost" size="icon" onClick={() => run(o.id)} disabled={!!busy || !o.api_order_id} aria-label="Refresh status">
               <RefreshCw className={busy === o.id ? "animate-spin" : ""} />
             </Button>
+            <div className="md:col-span-6"><div className="flex items-center gap-2 text-[11px] text-muted-foreground"><span>လက်ခံပြီး</span><span className="h-1 flex-1 rounded bg-primary/60"/><span>လုပ်နေဆဲ</span><span className={`h-1 flex-1 rounded ${["In progress","Completed"].includes(orderDisplayStatus(o))?"bg-primary/60":"bg-muted"}`}/><span>ပြီးဆုံး</span><span className={`h-1 flex-1 rounded ${orderDisplayStatus(o)==="Completed"?"bg-success":"bg-muted"}`}/></div></div>
             <div className="flex gap-2 md:col-span-6">
               <a href="/support" className="rounded-full border px-3 py-1 text-xs">Cancel တောင်းမယ်</a>
               <a href="/support" className="rounded-full border px-3 py-1 text-xs">Refill တောင်းမယ်</a>

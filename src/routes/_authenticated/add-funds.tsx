@@ -49,6 +49,7 @@ function AddFunds() {
     },
   });
 
+  const { data: walletHistory = [] } = useQuery({queryKey:["wallet-history",user?.id],enabled:!!user,queryFn:async()=>{const [o,a]=await Promise.all([supabase.from("orders").select("id,service_name,total_charge,created_at,status").eq("user_id",user!.id).order("created_at",{ascending:false}).limit(100),supabase.from("wallet_adjustments").select("*").eq("user_id",user!.id).order("created_at",{ascending:false}).limit(100)]);const items:any[]=[];(o.data??[]).forEach(x=>items.push({id:"o"+x.id,date:x.created_at,label:`Order · ${x.service_name}`,amount:-Number(x.total_charge),status:x.status}));(a.data??[]).forEach((x:any)=>items.push({id:"a"+x.id,date:x.created_at,label:x.note||"Wallet adjustment",amount:Number(x.amount),status:"Completed"}));return items.sort((x,y)=>+new Date(y.date)-+new Date(x.date));}});
   const validation = validateTopup(amountText, transactionDigits, topups);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -138,7 +139,10 @@ function AddFunds() {
           <Button className="w-full" disabled={busy || !validation.canSubmit}>{busy ? "Submitting…" : "Submit for review"}</Button>
         </form>
         <div>
-          <h2 className="text-2xl">History</h2>
+          <h2 className="text-2xl">Wallet history · ပိုက်ဆံအဝင်အထွက်</h2>
+          <div className="mt-4 grid grid-cols-2 gap-3"><div className="hairline-card p-4"><p className="text-xs text-muted-foreground">Top-up approved</p><p className="num text-lg text-success">+{formatKs(topups.filter(t=>t.status==="Approved").reduce((n,t)=>n+Number(t.amount),0))}</p></div><div className="hairline-card p-4"><p className="text-xs text-muted-foreground">Order သုံးငွေ</p><p className="num text-lg text-destructive">-{formatKs(walletHistory.filter(x=>x.amount<0).reduce((n,x)=>n-x.amount,0))}</p></div></div>
+          <h3 className="mt-6 text-lg">Order / adjustment</h3><div className="mt-3 space-y-2">{walletHistory.length===0&&<p className="text-sm text-muted-foreground">မှတ်တမ်း မရှိသေးပါ။</p>}{walletHistory.map(x=><div key={x.id} className="hairline-card flex items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="truncate text-sm">{x.label}</p><p className="text-xs text-muted-foreground">{new Date(x.date).toLocaleString()} · {x.status}</p></div><p className={`num text-sm ${x.amount<0?"text-destructive":"text-success"}`}>{x.amount<0?"-":"+"}{formatKs(Math.abs(x.amount))}</p></div>)}</div>
+          <h3 className="mt-6 text-lg">Top-up history</h3>
           <div className="mt-4 space-y-2">
             {topups.length === 0 && <p className="text-sm text-muted-foreground">No top-ups yet.</p>}
             {topups.map((t) => (

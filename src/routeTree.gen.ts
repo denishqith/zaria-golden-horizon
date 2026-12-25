@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as ApiInfoRouteImport } from './routes/api-info'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundRouteImport } from './routes/refund'
@@ -33,11 +32,6 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiInfoRoute = ApiInfoRouteImport.update({
-  id: '/api-info',
-  path: '/api-info',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -108,7 +102,6 @@ const ApiTelegramWebhookRoute = ApiTelegramWebhookRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/api-info': typeof ApiInfoRoute
   '/auth': typeof AuthRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
@@ -125,7 +118,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/api-info': typeof ApiInfoRoute
   '/auth': typeof AuthRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
@@ -144,7 +136,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/api-info': typeof ApiInfoRoute
   '/auth': typeof AuthRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
@@ -163,7 +154,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/api-info'
     | '/auth'
     | '/privacy'
     | '/refund'
@@ -180,7 +170,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/api-info'
     | '/auth'
     | '/privacy'
     | '/refund'
@@ -198,7 +187,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
-    | '/api-info'
     | '/auth'
     | '/privacy'
     | '/refund'
@@ -217,7 +205,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  ApiInfoRoute: typeof ApiInfoRoute
   AuthRoute: typeof AuthRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundRoute: typeof RefundRoute
@@ -241,13 +228,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api-info': {
-      id: '/api-info'
-      path: '/api-info'
-      fullPath: '/api-info'
-      preLoaderRoute: typeof ApiInfoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -368,7 +348,6 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  ApiInfoRoute: ApiInfoRoute,
   AuthRoute: AuthRoute,
   PrivacyRoute: PrivacyRoute,
   RefundRoute: RefundRoute,

@@ -58,16 +58,17 @@ function Orders() {
     <main className="mx-auto max-w-6xl px-5 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">History</p>
-          <h1 className="mt-2 text-4xl md:text-5xl">Your orders</h1>
+          <p className="eyebrow leading-[1.9]">Order tracking</p>
+          <h1 className="mt-2 text-4xl md:text-5xl">ကိုယ့် Order များ</h1>
+          <p className="mt-2 text-sm leading-[1.85] text-muted-foreground">Order အခြေအနေကို ဒီမှာ စစ်နိုင်ပါတယ်။ ပြဿနာရှိရင် Order ID နဲ့ <a className="text-primary underline" href="https://t.me/zariasocialboost" target="_blank" rel="noreferrer">support</a> ကို ဆက်သွယ်ပါ။</p>
         </div>
         <Button variant="outline" onClick={() => run(null)} disabled={!!busy}>
-          <RefreshCw className={busy === "all" ? "animate-spin" : ""} /> Sync all active orders
+          <RefreshCw className={busy === "all" ? "animate-spin" : ""} /> အခြေအနေ ပြန်စစ်မယ်
         </Button>
       </div>
       <div className="mt-8 space-y-3">
         {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
-        {!isLoading && orders.length === 0 && <p className="hairline-card p-6 text-sm text-muted-foreground">No orders yet.</p>}
+        {!isLoading && orders.length === 0 && <p className="hairline-card p-6 text-sm text-muted-foreground">Order မရှိသေးပါ။</p>}
         {orders.map((o) => (
           <div key={o.id} className="hairline-card grid gap-3 p-5 md:grid-cols-[110px_1fr_90px_110px_110px_40px] md:items-center">
             <div>
@@ -85,6 +86,10 @@ function Orders() {
             <Button variant="ghost" size="icon" onClick={() => run(o.id)} disabled={!!busy || !o.api_order_id} aria-label="Refresh status">
               <RefreshCw className={busy === o.id ? "animate-spin" : ""} />
             </Button>
+            <div className="flex gap-2 md:col-span-6">
+              <a href="/support" className="rounded-full border px-3 py-1 text-xs">Cancel တောင်းမယ်</a>
+              <a href="/support" className="rounded-full border px-3 py-1 text-xs">Refill တောင်းမယ်</a>
+            </div>
           </div>
         ))}
       </div>

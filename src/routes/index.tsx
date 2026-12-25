@@ -43,36 +43,36 @@ function Index() {
       {/* Hero — centered headline + sign-in / get-started card */}
       <section className="mx-auto max-w-3xl px-5 pb-10 pt-12 text-center md:pt-16">
         <img src={icon} alt="" className="mx-auto size-14 object-contain" />
-        <p className="eyebrow mt-4 leading-[1.8]">Social media services · Myanmar</p>
-        <h1 className="mt-3 text-4xl leading-[1.15] md:text-6xl">
-          Zaria — <span className="text-gradient">grow beyond limits.</span>
+        <p className="eyebrow mt-4 leading-[1.8]">မြန်မာအတွက် Social Media Service</p>
+        <h1 className="mt-3 text-[2rem] font-bold leading-[1.45] md:text-5xl">
+          သင့် Account ကို <span className="text-gradient">ယုံကြည်စိတ်ချစွာ တိုးတက်စေပါ</span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-base leading-[1.85] text-muted-foreground">
           TikTok, Facebook, Instagram, Telegram service များကို ကျပ်ငွေဈေးနှုန်း ရှင်းရှင်းလင်းလင်းဖြင့် ဝယ်နိုင်ပါတယ်။ KBZPay / WavePay နဲ့ အနည်းဆုံး 1,000 Ks ကနေ top up လုပ်နိုင်ပါတယ်။
         </p>
 
-        <div className="hairline-card mx-auto mt-8 max-w-md rounded-3xl p-5 text-left shadow-sm">
+        <div className="hairline-card mx-auto mt-8 max-w-md rounded-[1.75rem] p-6 text-left shadow-sm">
           {!ready ? (
             <Skeleton className="h-24 w-full" />
           ) : user ? (
             <>
-              <p className="text-sm font-semibold leading-[1.75]">Welcome back</p>
+              <p className="text-sm font-semibold leading-[1.75]">ပြန်လာတာ ကြိုဆိုပါတယ်</p>
               <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">Dashboard ကနေ order နဲ့ wallet ကို စစ်နိုင်ပါတယ်။</p>
               <div className="mt-4 grid gap-2.5">
-                <Button asChild size="lg" className="w-full"><Link to="/dashboard">Dashboard <ArrowRight /></Link></Button>
+                <Button asChild size="lg" className="h-14 w-full text-base font-semibold"><Link to="/dashboard">Dashboard <ArrowRight /></Link></Button>
                 <div className="grid grid-cols-2 gap-2.5">
-                  <Button asChild variant="outline" className="w-full"><Link to="/new-order">New order</Link></Button>
-                  <Button asChild variant="outline" className="w-full"><Link to="/add-funds"><Wallet /> Top up</Link></Button>
+                  <Button asChild variant="outline" className="h-12 w-full text-base font-semibold"><Link to="/new-order">Order အသစ်</Link></Button>
+                  <Button asChild variant="outline" className="h-12 w-full text-base font-semibold"><Link to="/add-funds"><Wallet /> ငွေဖြည့်မယ်</Link></Button>
                 </div>
               </div>
             </>
           ) : (
             <>
-              <p className="text-sm font-semibold leading-[1.75]">Sign in to Zaria</p>
+              <p className="text-sm font-semibold leading-[1.75]">Zaria အကောင့် ဝင်ပါ</p>
               <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">အကောင့်ဝင်ပြီး wallet top up လုပ်၊ order တင်နိုင်ပါတယ်။ အနည်းဆုံး top up 1,000 Ks။</p>
               <div className="mt-4 grid gap-2.5">
-                <Button asChild size="lg" className="w-full"><Link to="/auth">Sign in <ArrowRight /></Link></Button>
-                <Button asChild size="lg" variant="outline" className="w-full"><Link to="/auth" search={{ mode: "signup" }}>Create free account</Link></Button>
+                <Button asChild size="lg" className="h-14 w-full text-base font-semibold"><Link to="/auth">အကောင့် ဝင်မယ် <ArrowRight /></Link></Button>
+                <Button asChild size="lg" variant="outline" className="h-14 w-full text-base font-semibold"><Link to="/auth" search={{ mode: "signup" }}>အခမဲ့ အကောင့် ဖွင့်မယ်</Link></Button>
               </div>
               <p className="mt-3 flex items-center justify-center gap-1.5 text-xs leading-[1.75] text-muted-foreground">
                 <ShieldCheck aria-hidden="true" className="size-3.5 text-primary" /> KBZPay / WavePay · Balance မလောက်ရင် order မတင်ပါ
@@ -82,12 +82,12 @@ function Index() {
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-          <Button asChild variant="secondary" className="h-11 rounded-full border border-primary/20 bg-primary/5 px-5 font-semibold text-primary hover:bg-primary/10">
+          <Button asChild variant="secondary" className="h-12 flex-1 rounded-full text-base sm:flex-none border border-primary/20 bg-primary/5 px-5 font-semibold text-primary hover:bg-primary/10">
             <a href="#catalogue"><LayoutGrid /> ဈေးနှုန်းများ ကြည့်မယ်</a>
           </Button>
           {!user && ready && (
-            <Button type="button" variant="secondary" onClick={() => setTopupOpen(true)} className="h-11 rounded-full border border-primary/20 bg-primary/5 px-5 font-semibold text-primary hover:bg-primary/10">
-              <Wallet /> Top up
+            <Button type="button" variant="secondary" onClick={() => setTopupOpen(true)} className="h-12 flex-1 rounded-full text-base sm:flex-none border border-primary/20 bg-primary/5 px-5 font-semibold text-primary hover:bg-primary/10">
+              <Wallet /> ငွေဖြည့်မယ်
             </Button>
           )}
         </div>
@@ -99,6 +99,7 @@ function Index() {
             </span>
           ))}
         </div>
+      <div className="mt-7 flex flex-wrap justify-center gap-2 text-sm font-medium"><span className="rounded-full border px-4 py-2">KBZPay / WavePay</span><span className="rounded-full border px-4 py-2">1,000 Ks ကနေ စတင်</span><span className="rounded-full border px-4 py-2">ဈေးနှုန်း ရှင်းရှင်းလင်းလင်း</span></div>
       </section>
 
       <WhyChoose />

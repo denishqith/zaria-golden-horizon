@@ -104,6 +104,8 @@ function Index() {
       <div className="mt-7 flex flex-wrap justify-center gap-2 text-sm font-medium"><span className="rounded-full border px-4 py-2">KBZPay / WavePay</span><span className="rounded-full border px-4 py-2">1,000 Ks ကနေ စတင်</span><span className="rounded-full border px-4 py-2">ဈေးနှုန်း ရှင်းရှင်းလင်းလင်း</span></div>
       </section>
 
+      <PremiumTrustCards />
+
       <WhyChoose />
 
       <HowItWorks />
@@ -116,8 +118,6 @@ function Index() {
         </div>
         <div className="mt-7 min-w-0"><ServiceCatalog /></div>
       </section>
-
-      <PremiumTrustCards />
 
       <HomeFaq />
     </main>

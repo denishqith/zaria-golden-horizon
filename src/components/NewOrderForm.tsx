@@ -155,9 +155,9 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
         <Label htmlFor="category-select" className="my-text text-base font-semibold leading-[1.7]">အမျိုးအစား:</Label>
         <Select value={category || "__all"} onValueChange={(v) => setCategory(v === "__all" ? "" : v)}>
           <SelectTrigger id="category-select" className="h-12 rounded-lg border-transparent bg-secondary px-3.5 shadow-none">
-            <span className="flex min-w-0 items-center gap-2.5">
-              <PlatformLogo platform={category ? platformForService(category) : platform} className="size-7 rounded-full [&_svg]:size-4" />
-              <span className="my-text truncate text-left leading-[1.7]">{category || `All categories (${filtered.length})`}</span>
+            <span className="flex min-w-0 flex-1 items-center gap-3">
+              <PlatformLogo platform={category ? platformForService(category) : platform} className="size-7 shrink-0 rounded-full [&_svg]:size-4" />
+              <span className="my-text min-w-0 flex-1 truncate text-left leading-[1.7]">{category || `All categories (${filtered.length})`}</span>
             </span>
           </SelectTrigger>
           <SelectContent>

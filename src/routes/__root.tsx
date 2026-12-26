@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Followers, likes and views for TikTok, Facebook, Instagram and Telegram. Pay with KBZPay or WavePay." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#7c3aed" },
+      { name: "theme-color", content: "#1d6fe0" },
       { property: "og:image", content: "https://zariaboostmm.pages.dev/og-image.png" },
       { property: "og:url", content: "https://zariaboostmm.pages.dev/" },
     ],
@@ -142,6 +142,11 @@ function RootComponent() {
       <div aria-hidden="true" className="aurora"><span /><span /><span /></div>
       <div aria-hidden="true" className="vignette" />
       <div aria-hidden="true" className="grain" />
+      <div aria-hidden="true" className="snow-dots">
+        {Array.from({ length: 36 }).map((_, i) => (
+          <span key={i} style={{ left: `${(i * 29) % 100}%`, width: 3 + (i % 4), height: 3 + (i % 4), opacity: 0.45 + (i % 5) * 0.11, animationDuration: `${9 + (i % 7) * 2}s`, animationDelay: `${-(i % 11)}s` }} />
+        ))}
+      </div>
       <SiteHeader />
       <div key={pending ? "loading" : pathname} className="page-fade">
         {pending ? <PageSkeleton /> : <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>}

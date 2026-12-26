@@ -68,16 +68,16 @@
 }
 
 :root {
-  --glass-surface: linear-gradient(135deg, oklch(1 0 0 / 0.97), oklch(1 0 0 / 0.88) 48%, oklch(1 0 0 / 0.94));
-  --glass-border: oklch(0.76 0.075 295 / 0.72);
-  --glass-shadow: 0 10px 30px -14px oklch(0.4 0.08 290 / 0.18), 0 2px 8px -4px oklch(0.5 0.09 290 / 0.12), inset 0 1px 0 oklch(1 0 0 / 0.98);
-  --glass-backdrop-violet: oklch(0.77 0.14 295 / 0.52);
+  --glass-surface: linear-gradient(135deg, oklch(0.99 0.012 235 / 0.97), oklch(0.94 0.035 235 / 0.9) 48%, oklch(0.97 0.02 225 / 0.95));
+  --glass-border: oklch(0.78 0.07 245 / 0.72);
+  --glass-shadow: 0 10px 30px -14px oklch(0.45 0.12 255 / 0.22), 0 2px 8px -4px oklch(0.55 0.1 245 / 0.14), inset 0 1px 0 oklch(1 0 0 / 0.98);
+  --glass-backdrop-violet: oklch(0.8 0.11 240 / 0.52);
   --glass-backdrop-rose: oklch(0.85 0.095 355 / 0.58);
-  --glass-backdrop-lilac: oklch(0.86 0.075 315 / 0.55);
+  --glass-backdrop-lilac: oklch(0.87 0.07 215 / 0.55);
   --glass-page-backdrop: radial-gradient(ellipse 36rem 23rem at 88% 18%, var(--glass-backdrop-lilac), transparent 72%), radial-gradient(ellipse 34rem 26rem at 66% 42%, var(--glass-backdrop-violet), transparent 73%), radial-gradient(ellipse 33rem 26rem at 8% 68%, var(--glass-backdrop-rose), transparent 72%), radial-gradient(ellipse 32rem 24rem at 82% 95%, var(--glass-backdrop-violet), transparent 72%), radial-gradient(ellipse 28rem 20rem at 10% -8%, var(--glass-backdrop-lilac), transparent 74%);
   --glass-hero-backdrop: radial-gradient(ellipse at 20% 30%, var(--glass-backdrop-violet), transparent 68%), radial-gradient(ellipse at 80% 35%, var(--glass-backdrop-lilac), transparent 68%), radial-gradient(ellipse at 50% 90%, var(--glass-backdrop-rose), transparent 72%);
   --glass-shine: linear-gradient(110deg, transparent 25%, oklch(1 0 0 / 0.4) 50%, transparent 75%);
-  --brand-gradient: linear-gradient(135deg, oklch(0.48 0.23 285), oklch(0.56 0.21 305));
+  --brand-gradient: linear-gradient(135deg, oklch(0.52 0.21 258), oklch(0.62 0.16 225));
   --page-wash: linear-gradient(120deg, oklch(0.96 0.02 295), oklch(0.91 0.06 295) 48%, oklch(0.98 0.01 290));
   --radius: 0.875rem;
   --platform-ink: oklch(0.18 0.015 285);
@@ -88,27 +88,27 @@
   --platform-telegram: oklch(0.57 0.14 235);
   --platform-logo-shadow: 0 3px 8px -4px oklch(0.2 0.04 285 / 0.25);
   --platform-selected-shadow: 0 5px 18px -8px oklch(0.52 0.22 290 / 0.3), inset 0 0 0 1px oklch(0.52 0.22 290 / 0.12);
-  --background: oklch(0.975 0.012 295);
+  --background: oklch(0.965 0.02 238);
   --foreground: oklch(0.2 0.04 285);
-  --card: oklch(1 0 0 / 0.62);
+  --card: oklch(0.96 0.025 235 / 0.72);
   --card-foreground: oklch(0.21 0.006 286);
   --popover: oklch(0.99 0.006 295);
   --popover-foreground: oklch(0.21 0.006 286);
-  --primary: oklch(0.52 0.22 290);
+  --primary: oklch(0.54 0.21 258);
   --primary-foreground: oklch(0.99 0.005 295);
-  --secondary: oklch(0.94 0.03 295);
+  --secondary: oklch(0.93 0.035 240);
   --secondary-foreground: oklch(0.21 0.006 286);
-  --muted: oklch(0.94 0.02 295);
+  --muted: oklch(0.93 0.025 240);
   --muted-foreground: oklch(0.5 0.04 285);
-  --accent: oklch(0.68 0.17 300);
+  --accent: oklch(0.68 0.14 225);
   --accent-foreground: oklch(0.99 0.004 295);
   --destructive: oklch(0.55 0.19 27);
   --destructive-foreground: oklch(0.99 0.004 295);
   --success: oklch(0.55 0.1 160);
   --warning: oklch(0.55 0.02 285);
-  --border: oklch(0.88 0.04 295 / 0.7);
-  --input: oklch(0.86 0.04 295);
-  --ring: oklch(0.52 0.22 290);
+  --border: oklch(0.86 0.045 245 / 0.7);
+  --input: oklch(0.84 0.045 245);
+  --ring: oklch(0.54 0.21 258);
   --chart-1: oklch(0.37 0.055 165);
   --chart-2: oklch(0.6 0.16 300);
   --chart-3: oklch(0.55 0.014 286);
@@ -169,14 +169,14 @@
 }
 
 @utility text-gradient {
-  background: linear-gradient(120deg, oklch(0.45 0.24 285), oklch(0.68 0.2 305));
+  background: linear-gradient(120deg, oklch(0.5 0.22 258), oklch(0.68 0.15 220));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 @utility bg-brand-gradient {
-  background: linear-gradient(135deg, oklch(0.5 0.24 285), oklch(0.65 0.2 305));
+  background: linear-gradient(135deg, oklch(0.54 0.21 258), oklch(0.66 0.16 222));
 }
 
 @utility num {
@@ -233,20 +233,20 @@ h1, h2, h3 { line-height: 1.45; }
 /* Dark mode: same glass tokens, dark values */
 .dark {
   color-scheme: dark;
-  --glass-surface: linear-gradient(135deg, oklch(0.24 0.03 290 / 0.92), oklch(0.19 0.025 290 / 0.88) 48%, oklch(0.22 0.03 290 / 0.94));
+  --glass-surface: linear-gradient(135deg, oklch(0.25 0.045 250 / 0.92), oklch(0.2 0.04 250 / 0.88) 48%, oklch(0.23 0.045 240 / 0.94));
   --glass-border: oklch(0.45 0.06 295 / 0.55);
   --glass-shadow: 0 10px 30px -14px oklch(0 0 0 / 0.55), 0 2px 8px -4px oklch(0 0 0 / 0.4), inset 0 1px 0 oklch(1 0 0 / 0.08);
   --glass-backdrop-violet: oklch(0.35 0.14 295 / 0.45);
   --glass-backdrop-rose: oklch(0.32 0.09 355 / 0.4);
   --glass-backdrop-lilac: oklch(0.3 0.08 315 / 0.45);
   --glass-shine: linear-gradient(110deg, transparent 25%, oklch(1 0 0 / 0.12) 50%, transparent 75%);
-  --background: oklch(0.16 0.02 290);
+  --background: oklch(0.16 0.035 252);
   --foreground: oklch(0.94 0.01 295);
-  --card: oklch(0.22 0.025 290 / 0.7);
+  --card: oklch(0.23 0.04 250 / 0.72);
   --card-foreground: oklch(0.94 0.01 295);
   --popover: oklch(0.2 0.025 290);
   --popover-foreground: oklch(0.94 0.01 295);
-  --primary: oklch(0.68 0.19 295);
+  --primary: oklch(0.7 0.16 250);
   --primary-foreground: oklch(0.16 0.03 290);
   --secondary: oklch(0.28 0.04 295);
   --secondary-foreground: oklch(0.94 0.01 295);
@@ -256,7 +256,7 @@ h1, h2, h3 { line-height: 1.45; }
   --accent-foreground: oklch(0.97 0.005 295);
   --border: oklch(0.38 0.04 295 / 0.6);
   --input: oklch(0.38 0.04 295);
-  --ring: oklch(0.68 0.19 295);
+  --ring: oklch(0.7 0.16 250);
   --sidebar: oklch(0.19 0.025 290);
   --sidebar-foreground: oklch(0.94 0.01 295);
   --sidebar-accent: oklch(0.28 0.04 295);
@@ -282,3 +282,18 @@ html[data-font="mono"] body, html[data-font="mono"] h1, html[data-font="mono"] h
 .zaria-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; outline: none; cursor: pointer; }
 .zaria-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 999px; background: #fff; border: 2px solid var(--primary); box-shadow: 0 2px 8px oklch(0.4 0.1 290 / 0.35); cursor: pointer; }
 .zaria-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 999px; background: #fff; border: 2px solid var(--primary); box-shadow: 0 2px 8px oklch(0.4 0.1 290 / 0.35); cursor: pointer; }
+
+/* Christmas / New Year theme: colorful lights string + snow dots */
+.xmas-lights { position: relative; display: flex; justify-content: space-between; padding: 0 0.75rem; pointer-events: none; }
+.xmas-lights::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 14px; border-top: 2px solid oklch(0.25 0.02 260 / 0.75); border-radius: 50%; }
+.xmas-lights span { position: relative; width: 15px; height: 15px; margin-top: 9px; border-radius: 999px; animation: xmas-twinkle 1.6s ease-in-out infinite alternate; }
+.xmas-lights span::before { content: ""; position: absolute; left: 50%; top: -7px; width: 6px; height: 7px; transform: translateX(-50%); border-radius: 2px; background: oklch(0.2 0.02 260); }
+.xmas-lights span:nth-child(4n+1) { background: #22e58a; box-shadow: 0 0 16px 5px oklch(0.8 0.2 155 / 0.55); }
+.xmas-lights span:nth-child(4n+2) { background: #ff8fb8; box-shadow: 0 0 16px 5px oklch(0.78 0.16 355 / 0.55); animation-delay: 0.4s; }
+.xmas-lights span:nth-child(4n+3) { background: #2fd4f2; box-shadow: 0 0 16px 5px oklch(0.8 0.14 215 / 0.55); animation-delay: 0.8s; }
+.xmas-lights span:nth-child(4n) { background: #ffd166; box-shadow: 0 0 16px 5px oklch(0.85 0.15 85 / 0.5); animation-delay: 1.2s; }
+@keyframes xmas-twinkle { from { opacity: 0.65; transform: translateY(0); } to { opacity: 1; transform: translateY(1px); } }
+.snow-dots { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.snow-dots span { position: absolute; top: -2vh; border-radius: 999px; background: oklch(1 0 0 / 0.9); box-shadow: 0 0 6px oklch(0.85 0.06 235 / 0.8); animation: snowfall linear infinite; }
+@keyframes snowfall { to { transform: translate3d(2.5vw, 108vh, 0); } }
+@media (prefers-reduced-motion: reduce) { .xmas-lights span, .snow-dots span { animation: none; } .snow-dots { display: none; } }

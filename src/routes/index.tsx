@@ -41,15 +41,17 @@ function Index() {
       </Dialog>
 
       {/* Hero — centered headline + sign-in / get-started card */}
-      <section className="mx-auto max-w-3xl px-5 pb-10 pt-12 text-center md:pt-16">
-        <img src={icon} alt="" className="mx-auto size-14 object-contain" />
-        <p className="eyebrow mt-4 leading-[1.8]">မြန်မာအတွက် Social Media Service</p>
-        <h1 className="mt-3 text-[2rem] font-bold leading-[1.45] md:text-5xl">
-          သင့် Account ကို <span className="text-gradient">ယုံကြည်စိတ်ချစွာ တိုးတက်စေပါ</span>
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-base leading-[1.85] text-muted-foreground">
-          TikTok, Facebook, Instagram, Telegram service များကို ကျပ်ငွေဈေးနှုန်း ရှင်းရှင်းလင်းလင်းဖြင့် ဝယ်နိုင်ပါတယ်။ KBZPay / WavePay နဲ့ အနည်းဆုံး 1,000 Ks ကနေ top up လုပ်နိုင်ပါတယ်။
-        </p>
+      <section className="mx-auto max-w-3xl px-5 pb-10 pt-8 text-center md:pt-12">
+        <div className="hairline-card rounded-[1.75rem] px-6 py-9 shadow-sm md:px-10 md:py-11">
+          <img src={icon} alt="" className="mx-auto size-14 object-contain" />
+          <p className="eyebrow mt-4 leading-[1.8]">မြန်မာအတွက် Social Media Service</p>
+          <h1 className="mt-3 text-[2rem] font-bold leading-[1.25] tracking-tight md:text-5xl">
+            Boost Your <span className="text-gradient">Social Presence</span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-base leading-[1.85] text-muted-foreground">
+            TikTok, Facebook, Instagram, Telegram service များကို ကျပ်ငွေဈေးနှုန်း ရှင်းရှင်းလင်းလင်းဖြင့် ဝယ်နိုင်ပါတယ်။ KBZPay / WavePay နဲ့ အနည်းဆုံး 1,000 Ks ကနေ top up လုပ်နိုင်ပါတယ်။
+          </p>
+        </div>
 
         <div className="hairline-card mx-auto mt-8 max-w-md rounded-[1.75rem] p-6 text-left shadow-sm">
           {!ready ? (

@@ -82,6 +82,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Followers, likes and views for TikTok, Facebook, Instagram and Telegram. Pay with KBZPay or WavePay." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#7c3aed" },
+      { property: "og:image", content: "https://zariaboostmm.pages.dev/og-image.png" },
+      { property: "og:url", content: "https://zariaboostmm.pages.dev/" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

@@ -21,6 +21,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { PageSkeleton } from "@/components/LoadingSkeleton";
 import { useReveal } from "@/hooks/use-reveal";
 import { MotionEffects } from "@/components/MotionEffects";
+import { AiSupportWidget } from "@/components/AiSupportWidget";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { APPEARANCE_INIT_SCRIPT } from "@/components/AppearanceMenu";
 
 function NotFoundComponent() {
@@ -152,9 +154,9 @@ function RootComponent() {
         {pending ? <PageSkeleton /> : <Suspense fallback={<PageSkeleton />}><Outlet /></Suspense>}
       </div>
       <SiteFooter />
-      <a href="https://t.me/zariasocialboost" target="_blank" rel="noreferrer" aria-label="Telegram support @zariasocialboost" className="fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full bg-brand-gradient text-primary-foreground shadow-lg transition-transform hover:scale-105">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-6"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.5 3.1 12.1c-1-.3-1-1 .2-1.4l17.5-6.8c.8-.3 1.5.2 1.1.7Z"/></svg>
-      </a>
+      <AiSupportWidget />
+      <MobileBottomNav />
+      <div aria-hidden="true" className="h-20 sm:hidden" />
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

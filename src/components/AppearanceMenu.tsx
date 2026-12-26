@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Check, Minus, Moon, Plus, RotateCcw, Settings, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -44,6 +44,21 @@ export function AppearanceMenu() {
       setScale(old === "small" ? 95 : old === "large" ? 110 : 100);
     }
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const reposition = () => {
+      const r = buttonRef.current?.getBoundingClientRect();
+      if (r) setPanelPos({ top: r.bottom + 8, right: Math.max(12, window.innerWidth - r.right) });
+    };
+    reposition();
+    window.addEventListener("resize", reposition);
+    window.addEventListener("orientationchange", reposition);
+    return () => {
+      window.removeEventListener("resize", reposition);
+      window.removeEventListener("orientationchange", reposition);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -114,7 +129,7 @@ export function AppearanceMenu() {
       </button>
 
       {open && createPortal(
-        <div ref={panelRef} role="dialog" aria-label="ဆက်တင်များ" style={{ top: panelPos.top, right: panelPos.right }} className="glass fixed z-[90] max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-3xl p-4 pb-6 shadow-xl [-webkit-overflow-scrolling:touch] sm:p-5">
+        <div ref={panelRef} role="dialog" aria-label="ဆက်တင်များ" style={{ top: panelPos.top, "--panel-right": `${panelPos.right}px` } as CSSProperties} className="glass fixed left-3 right-3 z-[90] max-h-[calc(100dvh-7rem)] w-auto max-w-none overflow-x-hidden overflow-y-auto overscroll-contain rounded-3xl p-4 pb-6 shadow-xl [-webkit-overflow-scrolling:touch] sm:left-auto sm:right-[var(--panel-right)] sm:max-h-[calc(100dvh-6rem)] sm:w-[min(22rem,calc(100vw-1.5rem))] sm:p-5">
           <div className="sticky -top-4 z-10 -mx-1 flex items-center justify-between gap-3 px-1 pb-1 pt-1 backdrop-blur sm:-top-5">
             <h2 className="text-base font-bold leading-[1.7]">ဆက်တင်များ</h2>
             <button type="button" onClick={() => setOpen(false)} aria-label="ဆက်တင်ပိတ်ရန်" className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background/70 text-muted-foreground transition-colors hover:text-foreground">

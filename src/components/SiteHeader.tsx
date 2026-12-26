@@ -34,8 +34,8 @@ export function SiteHeader() {
   const name = data?.profile?.full_name || user?.email?.split("@")[0] || "";
 
   return (
-    <div className="sticky top-2 z-40 mx-auto w-[calc(100%-1rem)] max-w-6xl">
-    <header className={`overflow-hidden glass ${open ? "rounded-3xl" : "rounded-full"}`}>
+    <div className="sticky top-2 z-[70] mx-auto w-[calc(100%-1rem)] max-w-6xl">
+    <header className={`relative z-10 overflow-visible glass ${open ? "rounded-3xl" : "rounded-full"}`}>
       <div className="mx-auto flex h-14 items-center justify-between px-4 sm:px-5">
         <Link to="/" className="flex items-center gap-2">
           <img src={icon} alt="Zaria logo" className="size-8 object-contain" />
@@ -118,7 +118,7 @@ export function SiteHeader() {
         </div>
       )}
     </header>
-    <div aria-hidden="true" className="xmas-lights">
+    <div aria-hidden="true" className="xmas-lights pointer-events-none relative z-0">
       {Array.from({ length: 14 }).map((_, i) => <span key={i} />)}
     </div>
     </div>

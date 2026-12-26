@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Minus, Moon, Plus, RotateCcw, Settings, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,9 @@ export function AppearanceMenu() {
   const [font, setFont] = useState<FontId>("system");
   const [scale, setScale] = useState(100);
   const ref = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [panelPos, setPanelPos] = useState<{ top: number; right: number }>({ top: 76, right: 12 });
 
   useEffect(() => {
     const root = document.documentElement;
@@ -44,7 +48,8 @@ export function AppearanceMenu() {
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (!ref.current?.contains(t) && !panelRef.current?.contains(t)) setOpen(false);
     };
     const esc = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -89,12 +94,17 @@ export function AppearanceMenu() {
   return (
     <div ref={ref} className="relative">
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          const r = buttonRef.current?.getBoundingClientRect();
+          if (r) setPanelPos({ top: r.bottom + 8, right: Math.max(12, window.innerWidth - r.right) });
+          setOpen(!open);
+        }}
         aria-label="ဆက်တင်များ"
         aria-expanded={open}
         className={cn(
-          "flex size-10 items-center justify-center rounded-xl border transition-colors",
+          "relative z-[80] flex size-10 touch-manipulation items-center justify-center rounded-xl border transition-colors",
           open
             ? "border-primary bg-secondary text-primary"
             : "border-border bg-card/60 text-muted-foreground hover:text-primary",
@@ -103,8 +113,8 @@ export function AppearanceMenu() {
         <Settings className="size-5" />
       </button>
 
-      {open && (
-        <div role="dialog" aria-label="ဆက်တင်များ" className="glass fixed inset-x-3 top-[4.75rem] z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl p-4 pb-6 shadow-xl [-webkit-overflow-scrolling:touch] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:max-h-[calc(100dvh-7rem)] sm:w-[22rem] sm:p-5">
+      {open && createPortal(
+        <div ref={panelRef} role="dialog" aria-label="ဆက်တင်များ" style={{ top: panelPos.top, right: panelPos.right }} className="glass fixed z-[90] max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-3xl p-4 pb-6 shadow-xl [-webkit-overflow-scrolling:touch] sm:p-5">
           <div className="sticky -top-4 z-10 -mx-1 flex items-center justify-between gap-3 px-1 pb-1 pt-1 backdrop-blur sm:-top-5">
             <h2 className="text-base font-bold leading-[1.7]">ဆက်တင်များ</h2>
             <button type="button" onClick={() => setOpen(false)} aria-label="ဆက်တင်ပိတ်ရန်" className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background/70 text-muted-foreground transition-colors hover:text-foreground">
@@ -239,7 +249,8 @@ export function AppearanceMenu() {
               <Check className="size-4 text-primary" />
             </span>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

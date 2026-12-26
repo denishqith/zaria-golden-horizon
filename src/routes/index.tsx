@@ -9,7 +9,7 @@ import { useSession } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlatformLogo } from "@/components/PlatformLogo";
 import { PLATFORMS } from "@/lib/pricing";
-import { HomeFaq, HowItWorks, WhyChoose } from "@/components/HomeSections";
+import { HomeFaq, HowItWorks, PremiumTrustCards, WhyChoose } from "@/components/HomeSections";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -114,6 +114,8 @@ function Index() {
         </div>
         <div className="mt-7 min-w-0"><ServiceCatalog /></div>
       </section>
+
+      <PremiumTrustCards />
 
       <HomeFaq />
     </main>

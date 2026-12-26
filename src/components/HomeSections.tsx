@@ -1,4 +1,18 @@
-import { Banknote, ChevronDown, Lock, MessageCircle, ShoppingBag, UserPlus, Wallet } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  Banknote,
+  ChevronDown,
+  FileText,
+  ListChecks,
+  Lock,
+  MessageCircle,
+  ShieldCheck,
+  ShoppingBag,
+  Ticket,
+  UserPlus,
+  Wallet,
+} from "lucide-react";
 import { PaymentLogo } from "@/components/PaymentLogo";
 import { PAYMENT_METHODS } from "@/lib/payment-methods";
 
@@ -108,6 +122,102 @@ export function WhyChoose() {
 }
 
 export const TrustBadges = WhyChoose;
+
+const premiumTrustCards = [
+  {
+    icon: ListChecks,
+    tile: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+    title: "ဝန်ဆောင်မှုနဲ့ ဈေးနှုန်း",
+    text: "Order မတင်ခင် ဈေးနှုန်း၊ အနည်းဆုံး/အများဆုံး ပမာဏနဲ့ သတ်မှတ်ချက်တွေကို အရင် စစ်ဆေးနိုင်ပါတယ်။",
+    cta: "ဝန်ဆောင်မှုများ ကြည့်မယ်",
+    href: "#catalogue",
+  },
+  {
+    icon: Ticket,
+    tile: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    title: "အကူအညီ တောင်းနိုင်ပါတယ်",
+    text: "Order နဲ့ ပတ်သက်ပြီး မေးချင်တာရှိရင် Support ticket ကနေ အသေးစိတ် ပို့ပြီး မေးမြန်းနိုင်ပါတယ်။",
+    cta: "အကူအညီ ရယူရန်",
+    to: "/support",
+  },
+  {
+    icon: FileText,
+    tile: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
+    title: "ရှင်းလင်းတဲ့ စည်းမျဉ်းများ",
+    text: "အသုံးပြုမှု စည်းမျဉ်း၊ refund အခြေအနေနဲ့ မေးလေ့ရှိတဲ့ မေးခွန်းတွေကို ကြိုတင် ဖတ်ရှုနိုင်ပါတယ်။",
+    cta: "စည်းမျဉ်းများ ကြည့်မယ်",
+    to: "/terms",
+  },
+] as const;
+
+export function PremiumTrustCards() {
+  return (
+    <section aria-labelledby="premium-trust" className="mx-auto max-w-3xl px-5 py-12 md:py-16">
+      <div className="text-center">
+        <p className="inline-flex items-center gap-1.5 text-sm font-medium leading-[1.8] text-muted-foreground">
+          <ShieldCheck aria-hidden="true" className="size-4 text-primary" />
+          သေချာသိပြီးမှ စတင်ပါ
+        </p>
+        <h2 id="premium-trust" className="mt-2 text-3xl font-bold leading-[1.5] md:text-4xl">
+          စိတ်ချလက်ချ အသုံးပြုနိုင်ဖို့
+        </h2>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-[1.85] text-muted-foreground">
+          သိလိုတာတွေကို order မတင်ခင် ကြိုတင် ကြည့်ရှုနိုင်ပါတယ်။
+        </p>
+      </div>
+
+      <div className="mt-8 grid gap-3.5">
+        {premiumTrustCards.map((card) => {
+          const inner = (
+            <>
+              <span
+                className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${card.tile}`}
+              >
+                <card.icon aria-hidden="true" className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg font-semibold leading-[1.6]">{card.title}</span>
+                <span className="mt-1 block text-sm leading-[1.85] text-muted-foreground">
+                  {card.text}
+                </span>
+                <span className="mt-2.5 inline-flex items-center gap-1.5 text-sm font-semibold leading-[1.75] text-primary">
+                  {card.cta}
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="size-4 transition-transform group-hover:translate-x-0.5"
+                  />
+                </span>
+              </span>
+            </>
+          );
+          const className =
+            "hairline-card group flex items-start gap-4 rounded-[1.75rem] p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6";
+          return "href" in card ? (
+            <a key={card.title} href={card.href} className={className}>
+              {inner}
+            </a>
+          ) : (
+            <Link key={card.title} to={card.to} className={className}>
+              {inner}
+            </Link>
+          );
+        })}
+      </div>
+
+      <ol className="mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm font-medium leading-[1.8] text-muted-foreground">
+        <li>
+          <span className="num mr-1.5 text-xs text-primary/70">01</span> အကောင့်ဝင်
+        </li>
+        <li>
+          <span className="num mr-1.5 text-xs text-primary/70">02</span> ဝန်ဆောင်မှုရွေး
+        </li>
+        <li>
+          <span className="num mr-1.5 text-xs text-primary/70">03</span> Order တင်
+        </li>
+      </ol>
+    </section>
+  );
+}
 
 export function HowItWorks() {
   return (

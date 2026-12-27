@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bot, Send, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { formatKs, isPerItem, serviceCharge } from "@/lib/pricing";
 
 type Msg = { from: "ai" | "user"; text: string };
 
@@ -8,42 +10,161 @@ const TELEGRAM = "https://t.me/zariasocialboost";
 const QUICK = [
   "Top up လုပ်နည်း",
   "Order တင်နည်း",
-  "ဈေးနှုန်း ဘယ်လိုကြည့်ရမလဲ",
+  "TikTok Likes ဈေး",
+  "Service ID 1720",
   "Refund ရလား",
   "လူနဲ့ ပြောချင်တယ်",
 ];
 
-function answer(raw: string): string {
+const OFF_TOPIC =
+  "ကျွန်တော်က ZARIA အကြောင်းပဲ ဖြေပေးနိုင်ပါတယ် 🙏 Top up၊ order တင်နည်း၊ service ဈေးနှုန်း (ဥပမာ “TikTok Likes ဈေး” သို့မဟုတ် “Service ID 1720”)၊ refund စတာတွေ မေးနိုင်ပါတယ်။";
+
+const PLATFORMS: Array<[string, string[]]> = [
+  ["TikTok", ["tiktok", "tik tok", "တစ်တော့"]],
+  ["Facebook", ["facebook", "fb", "ဖေ့စ်ဘွတ်"]],
+  ["Instagram", ["instagram", "ig", "အင်စတာ"]],
+  ["Telegram", ["telegram", "tg", "တယ်လီဂရမ်"]],
+  ["YouTube", ["youtube", "yt", "ယူကျု"]],
+];
+
+const TYPES: Array<[string, string[]]> = [
+  ["Likes", ["like", "လိုက်"]],
+  ["Views", ["view", "ကြည့်"]],
+  ["Followers", ["follower", "follow", "ဖော်လို"]],
+  ["Members", ["member", "မန်ဘာ"]],
+  ["Reactions", ["reaction", "react"]],
+  ["Shares", ["share", "ရှဲ"]],
+  ["Comments", ["comment", "ကွန်မန့်"]],
+  ["Subscribers", ["subscriber", "subscribe"]],
+];
+
+function findIn(q: string, table: Array<[string, string[]]>): string | null {
+  for (const [name, words] of table) {
+    if (words.some((w) => q.includes(w))) return name;
+  }
+  return null;
+}
+
+type ServiceRow = {
+  api_service_id: number;
+  name: string;
+  category: string;
+  selling_rate: number | string;
+  min_order: number;
+  max_order: number;
+  average_time?: string | null;
+};
+
+function serviceLine(s: ServiceRow, quantity: number | null): string {
+  const unit = isPerItem(s) ? "တစ်ခုချင်း" : "1,000 အတွက်";
+  let line = `• ID ${s.api_service_id} — ${s.name}\n  ${formatKs(s.selling_rate)} (${unit}) · Min ${s.min_order.toLocaleString()} – Max ${s.max_order.toLocaleString()}`;
+  if (s.average_time) line += ` · ပျမ်းမျှ ${s.average_time}`;
+  if (quantity && quantity >= s.min_order && quantity <= s.max_order) {
+    line += `\n  ${quantity.toLocaleString()} အတွက် စုစုပေါင်း ${formatKs(serviceCharge(quantity, s))}`;
+  }
+  return line;
+}
+
+async function serviceAnswer(q: string): Promise<string | null> {
+  const idMatch = q.match(/(?:service\s*id|id)\s*#?\s*(\d{2,6})/) ?? q.match(/^\s*#?(\d{3,6})\s*$/);
+  const platform = findIn(q, PLATFORMS);
+  const type = findIn(q, TYPES);
+  const qtyMatch = q.replace(/,/g, "").match(/(\d{2,7})\s*(?:ခု|likes?|views?|followers?|members?)?\s*(?:ဘယ်လောက်|ကျမလဲ|ကုန်မလဲ)/);
+  const quantity = qtyMatch ? Number(qtyMatch[1]) : null;
+  const wantsPrice = /ဈေး|ဘယ်လောက်|price|rate|cost|ကျမလဲ|ကုန်မလဲ/.test(q);
+
+  if (!idMatch && !(platform && (type || wantsPrice))) return null;
+
+  try {
+    let query = supabase
+      .from("services")
+      .select("api_service_id,name,category,selling_rate,min_order,max_order,average_time")
+      .eq("is_active", true)
+      .is("deleted_at", null);
+    if (idMatch) {
+      query = query.eq("api_service_id", Number(idMatch[1]));
+    } else {
+      query = query.ilike("category", `%${platform}%`);
+      if (type) query = query.ilike("name", `%${type}%`);
+      query = query.order("selling_rate", { ascending: true }).limit(3);
+    }
+    const { data, error } = await query;
+    if (error) throw error;
+    const rows = (data ?? []) as ServiceRow[];
+    if (!rows.length) {
+      return idMatch
+        ? `Service ID ${idMatch[1]} ကို မတွေ့ပါဘူး။ ID မှန်မမှန် ပြန်စစ်ပါ၊ ဒါမှမဟုတ် homepage catalogue မှာ ရှာကြည့်ပါ။`
+        : `${platform}${type ? ` ${type}` : ""} service အခု မရှိသေးပါဘူး။ Homepage catalogue မှာ ရနိုင်တဲ့ service တွေ စစ်ကြည့်နိုင်ပါတယ်။`;
+    }
+    const head = idMatch
+      ? "ဒီ service ပါ 👇"
+      : `${platform}${type ? ` ${type}` : ""} ဈေးအသက်သာဆုံး ${rows.length} ခုပါ 👇`;
+    return `${head}\n${rows.map((s) => serviceLine(s, quantity)).join("\n")}\n\nOrder တင်ချင်ရင် New Order မှာ Service ID ရိုက်ရှာပြီး ရွေးနိုင်ပါတယ်။`;
+  } catch {
+    return "ဈေးနှုန်း စစ်လို့ မရသေးပါဘူး 🙏 Homepage catalogue မှာ Service ID နဲ့ ရှာကြည့်ပါ၊ ဒါမှမဟုတ် Telegram @zariasocialboost ကို မေးပါ။";
+  }
+}
+
+function faqAnswer(raw: string): string | null {
   const q = raw.toLowerCase();
   const has = (...words: string[]) => words.some((w) => q.includes(w));
-  if (has("top up", "topup", "kpay", "kbz", "wave", "ငွေဖြည့်", "ငွေသွင်း", "ပိုက်ဆံ"))
+
+  if (has("hello", "hi", "မင်္ဂလာ", "နေကောင်း", "ဟိုင်း"))
+    return "မင်္ဂလာပါ 👋 ZARIA AI Support ပါ။ Top up၊ order တင်နည်း၊ service ဈေးနှုန်း၊ refund စတာတွေ မေးနိုင်ပါတယ်။";
+  if (has("ကျေးဇူး", "thank"))
+    return "ရပါတယ် bro 🙏 နောက်ထပ် သိချင်တာ ရှိရင် မေးပါ။";
+  if (has("top up", "topup", "kpay", "kbz", "wave", "ငွေဖြည့်", "ငွေသွင်း", "ပိုက်ဆံသွင်း", "ငွေလွှဲ"))
     return "KBZPay / WavePay နဲ့ အနည်းဆုံး 1,000 Ks ကနေ top up လုပ်နိုင်ပါတယ်။ Sign in ဝင်ပြီး Add Funds စာမျက်နှာမှာ ငွေလွှဲရမယ့် နံပါတ်ကို ကြည့်ပါ၊ လွှဲပြီးရင် ပြေစာပုံနဲ့ တင်ပေးပါ။ Admin approve လုပ်ပြီးရင် wallet ထဲ ငွေဝင်ပါမယ်။";
-  if (has("order", "မှာ", "ဝယ်", "တင်နည်း"))
+  if (has("approve", "မဝင်သေး", "pending", "စောင့်"))
+    return "Top up တင်ပြီးရင် admin approve လုပ်မှ wallet ထဲ ဝင်ပါတယ်။ ပြေစာပုံနဲ့ transaction နောက်ဆုံး ၆ လုံး မှန်မမှန် စစ်ပါ။ ကြာနေရင် Telegram @zariasocialboost ကို ပြေစာပုံနဲ့ ဆက်သွယ်ပါ။";
+  if (has("order status", "status", "အခြေအနေ", "ရောက်ပြီလား", "ပြီးပြီလား"))
+    return "Order status ကို sign in ဝင်ပြီး Orders စာမျက်နှာမှာ စစ်နိုင်ပါတယ် — Pending / In progress / Completed ပြထားပါတယ်။ မရှင်းရင် Order ID နဲ့ Telegram @zariasocialboost ကို မေးပါ။";
+  if (has("order", "မှာ", "ဝယ်", "တင်နည်း", "ဘယ်လိုလုပ်"))
     return "Order တင်နည်း: ၁) Account ဖွင့်ပြီး sign in ဝင်ပါ ၂) KBZPay/WavePay နဲ့ top up လုပ်ပါ ၃) New Order မှာ platform ရွေး၊ service ရွေး (Service ID နဲ့လည်း ရှာလို့ရပါတယ်) ၄) ကိုယ့် video/page/channel link ထည့်၊ quantity သတ်မှတ်ပြီး total စစ်ကာ Place order နှိပ်ပါ။";
-  if (has("price", "ဈေး", "ဘယ်လောက်", "rate"))
-    return "ဈေးနှုန်းတွေကို homepage catalogue မှာ ကျပ်ငွေနဲ့ ရှင်းရှင်းပြထားပါတယ်။ အများစုက 1,000 အတွက် ဈေးဖြစ်ပြီး 'per item' လို့ ရေးထားရင် တစ်ခုချင်းဈေးပါ။ Service ID ရိုက်ရှာရင် အဲ့ဒီ service ကို တိုက်ရိုက်တွေ့ပါမယ်။";
+  if (has("price", "ဈေး", "ဘယ်လောက်", "rate", "catalogue", "service တွေ"))
+    return "ဈေးနှုန်းတွေကို homepage catalogue မှာ ကျပ်ငွေနဲ့ ရှင်းရှင်းပြထားပါတယ်။ အများစုက 1,000 အတွက် ဈေးဖြစ်ပြီး 'per item' လို့ ရေးထားရင် တစ်ခုချင်းဈေးပါ။ ဒီမှာလည်း “TikTok Likes ဈေး” သို့မဟုတ် “Service ID 1720” လို့ မေးရင် တိုက်ရိုက် စစ်ပေးပါမယ်။";
   if (has("refund", "ပြန်အမ်း", "ငွေပြန်"))
     return "Provider က order ကို ပယ်ချရင် wallet ထဲကို ငွေ အလိုအလျောက် ပြန်ဝင်ပါတယ်။ အခြေအနေ မရှင်းရင် Orders စာမျက်နှာကနေ support ticket တင်ပါ၊ ဒါမှမဟုတ် Telegram @zariasocialboost ကို order ID နဲ့ ဆက်သွယ်ပါ။";
-  if (has("cancel", "refill", "ဖျက်", "ပြန်ဖြည့်"))
-    return "Orders စာမျက်နှာမှာ order တစ်ခုချင်းစီအောက်က Cancel / Refill တောင်းရန် button ရှိပါတယ်။ နှိပ်လိုက်ရင် support ticket စာမျက်နှာကို ရောက်ပြီး အကြောင်းအရာ ရေးပို့နိုင်ပါတယ်။";
-  if (has("time", "ကြာ", "ဘယ်တော့", "မြန်"))
+  if (has("cancel", "refill", "ဖျက်", "ပြန်ဖြည့်", "ကျသွား", "လျော့"))
+    return "Orders စာမျက်နှာမှာ order တစ်ခုချင်းစီအောက်က Cancel / Refill တောင်းရန် button ရှိပါတယ်။ နှိပ်လိုက်ရင် support ticket စာမျက်နှာကို ရောက်ပြီး အကြောင်းအရာ ရေးပို့နိုင်ပါတယ်။ Service တိုင်းမှာ refill guarantee မပါတာမို့ description ကို အရင် ဖတ်ပါ။";
+  if (has("time", "ကြာ", "ဘယ်တော့", "မြန်", "start"))
     return "ကြာချိန်က service တစ်ခုချင်းစီအလိုက် ကွာပါတယ်။ Catalogue နဲ့ New Order description မှာ average time ပြထားပါတယ် — အဲ့ဒါက ခန့်မှန်းချက်ဖြစ်ပြီး deadline အတိအကျတော့ မဟုတ်ပါဘူး။ Order status ကို Orders စာမျက်နှာမှာ စစ်နိုင်ပါတယ်။";
-  if (has("balance", "လက်ကျန်", "wallet"))
+  if (has("balance", "လက်ကျန်", "wallet", "မလောက်"))
     return "Wallet balance ကို sign in ဝင်ထားရင် header နဲ့ Dashboard မှာ မြင်ရပါတယ်။ Balance မလောက်ရင် order တင်လို့ မရပါဘူး — အရင် top up လုပ်ပါ။";
+  if (has("password", "မေ့", "login မရ", "ဝင်မရ", "invalid"))
+    return "Password မေ့ရင် Sign in စာမျက်နှာက “Forgot password?” ကို နှိပ်ပြီး email ထဲက link နဲ့ password အသစ် သတ်မှတ်ပါ။ Email မရောက်ရင် spam folder စစ်ပါ၊ မရသေးရင် Telegram @zariasocialboost ကို ဆက်သွယ်ပါ။";
   if (has("account", "sign", "register", "အကောင့်"))
     return "အကောင့်ဖွင့်တာ အခမဲ့ပါ။ Sign in / Get started ကနေ email နဲ့ password (အနည်းဆုံး ၈ လုံး) နဲ့ ဖွင့်နိုင်ပါတယ်။ Password မေ့ရင် sign in စာမျက်နှာက reset ကို သုံးပါ။";
-  if (has("human", "လူ", "telegram", "support", "အကူအညီ", "ပြော"))
+  if (has("private", "link", "မှား"))
+    return "Order တင်တဲ့ link က public ဖြစ်နေဖို့ လိုပါတယ် — private account/video ဆိုရင် service ဝင်လို့ မရပါဘူး။ Link မှားထည့်မိရင် order မစခင် Telegram @zariasocialboost ကို Order ID နဲ့ အမြန် ဆက်သွယ်ပါ။";
+  if (has("lesson", "သင်တန်း", "channel", "လေ့လာ"))
+    return "အခမဲ့ Digital Product သင်တန်းကို Telegram channel @zariadp မှာ လေ့လာနိုင်ပါတယ်။ Service update တွေကတော့ @zariasocialmedia မှာပါ။";
+  if (has("api", "reseller", "mass order", "drip"))
+    return "API reseller နဲ့ mass order က အခု မရသေးပါဘူး။ Website ကနေ order တစ်ခုချင်း တင်နိုင်ပါတယ်။";
+  if (has("discount", "promo", "bonus", "လျှော့"))
+    return "Promotion အကြောင်း အတိအကျ မပြောနိုင်ပါဘူး — Telegram @zariasocialboost မှာ admin ကို မေးကြည့်ပါ။";
+  if (has("ယုံကြည်", "safe", "လုံခြုံ", "ban", "အန္တရာယ်"))
+    return "ZARIA က KBZPay/WavePay နဲ့ ကျပ်ငွေ ဈေးနှုန်း ရှင်းရှင်းပြထားပြီး balance မလောက်ရင် order မတင်နိုင်အောင် ကာကွယ်ထားပါတယ်။ ဒါပေမဲ့ social service တွေမှာ platform စည်းကမ်းအရ အန္တရာယ် လုံးဝ မရှိဘူးလို့ အာမ မခံနိုင်ပါဘူး — quantity နည်းနည်းနဲ့ အရင် စမ်းကြည့်ဖို့ အကြံပေးပါတယ်။";
+  if (has("human", "လူ", "telegram", "support", "အကူအညီ", "ပြော", "admin"))
     return "လူနဲ့ တိုက်ရိုက်ပြောချင်ရင် Telegram @zariasocialboost ကို ဆက်သွယ်ပါ။ Order အကြောင်းဆိုရင် Order ID လေး ထည့်ပို့ပေးရင် ပိုမြန်ပါတယ်။";
-  if (has("hello", "hi", "မင်္ဂလာ", "နေကောင်း"))
-    return "မင်္ဂလာပါ 👋 ZARIA AI Support ပါ။ Top up၊ order တင်နည်း၊ ဈေးနှုန်း၊ refund စတာတွေ မေးနိုင်ပါတယ်။";
-  if (has("tiktok", "facebook", "instagram", "youtube"))
-    return "TikTok, Facebook, Instagram, Telegram service တွေ ရှိပါတယ်။ Homepage catalogue မှာ platform အလိုက် စစ်ကြည့်နိုင်ပြီး Service ID နဲ့လည်း ရှာနိုင်ပါတယ်။ ဘယ် platform အတွက် ဘာလိုချင်တာလဲ ပြောပြပါ။";
-  return "အဲ့ဒါကို အတိအကျ မဖြေနိုင်သေးပါဘူး 🙏 Top up / order / ဈေးနှုန်း / refund အကြောင်း မေးကြည့်ပါ၊ ဒါမှမဟုတ် Telegram @zariasocialboost မှာ လူနဲ့ တိုက်ရိုက်မေးနိုင်ပါတယ်။";
+  if (has("tiktok", "facebook", "instagram", "youtube", "telegram service"))
+    return "TikTok, Facebook, Instagram, Telegram service တွေ ရှိပါတယ်။ “TikTok Likes ဈေး” လို့ မေးရင် ဈေးအသက်သာဆုံး service တွေ စစ်ပေးပါမယ်။";
+  if (has("zaria", "website", "web", "site"))
+    return "ZARIA က Myanmar အတွက် social media service website ပါ — TikTok, Facebook, Instagram, Telegram service တွေကို KBZPay/WavePay နဲ့ ကျပ်ငွေနဲ့ ဝယ်နိုင်ပါတယ်။ ဘာသိချင်တာလဲ မေးပါ။";
+  return null;
+}
+
+async function answer(raw: string): Promise<string> {
+  const q = raw.toLowerCase().trim();
+  const service = await serviceAnswer(q);
+  if (service) return service;
+  return faqAnswer(raw) ?? OFF_TOPIC;
 }
 
 export function AiSupportWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([
     { from: "ai", text: "မင်္ဂလာပါ 👋 ZARIA AI Support ပါ။ ဘာကူညီပေးရမလဲ?" },
   ]);
@@ -51,13 +172,20 @@ export function AiSupportWidget() {
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [msgs, open]);
+  }, [msgs, open, busy]);
 
-  const ask = (text: string) => {
+  const ask = async (text: string) => {
     const t = text.trim();
-    if (!t) return;
-    setMsgs((m) => [...m, { from: "user", text: t }, { from: "ai", text: answer(t) }]);
+    if (!t || busy) return;
+    setMsgs((m) => [...m, { from: "user", text: t }]);
     setInput("");
+    setBusy(true);
+    try {
+      const reply = await answer(t);
+      setMsgs((m) => [...m, { from: "ai", text: reply }]);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -88,6 +216,13 @@ export function AiSupportWidget() {
                 </p>
               </div>
             ))}
+            {busy && (
+              <div className="flex justify-start">
+                <p className="rounded-2xl rounded-bl-md bg-blue-50 px-3.5 py-2.5 text-sm text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+                  စစ်နေပါတယ်…
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-1.5 px-3.5 pb-2">
@@ -109,7 +244,7 @@ export function AiSupportWidget() {
               aria-label="Ask AI support"
               className="min-w-0 flex-1 rounded-full border border-blue-100 bg-blue-50/60 px-4 py-2.5 text-sm outline-none focus:border-blue-400 focus:bg-white dark:border-white/10 dark:bg-slate-800"
             />
-            <button type="submit" aria-label="Send" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white shadow-lg shadow-blue-500/30 transition hover:scale-105 active:scale-95">
+            <button type="submit" disabled={busy} aria-label="Send" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white shadow-lg shadow-blue-500/30 transition hover:scale-105 active:scale-95 disabled:opacity-50">
               <Send className="size-4.5" />
             </button>
           </form>

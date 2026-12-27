@@ -18,14 +18,14 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "ZARIA Myanmar SMM panel — TikTok likes, views, Facebook followers, Instagram and Telegram services with clear Kyat prices. Top up with KBZPay or WavePay from 1,000 Ks. မြန်မာ social media service." },
       { name: "keywords", content: "ZARIA, Myanmar SMM panel, TikTok likes Myanmar, TikTok views, Facebook followers, Telegram members, Instagram followers, KBZPay, WavePay, social media service Myanmar" },
       { name: "robots", content: "index, follow" },
-      { property: "og:title", content: "ZARIA — Boost Your Social Presence" },
+      { property: "og:title", content: "ZARIA — Social Media Service Myanmar" },
       { property: "og:description", content: "TikTok, Facebook, Instagram and Telegram followers, likes and views. Clear Kyat prices, KBZPay / WavePay top-up from 1,000 Ks." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://zariaboostmm.pages.dev/" },
       { property: "og:image", content: "https://zariaboostmm.pages.dev/og-image.png" },
       { property: "og:site_name", content: "ZARIA" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "ZARIA — Boost Your Social Presence" },
+      { name: "twitter:title", content: "ZARIA — Social Media Service Myanmar" },
       { name: "twitter:description", content: "Myanmar SMM panel for TikTok, Facebook, Instagram and Telegram. KBZPay / WavePay from 1,000 Ks." },
       { name: "twitter:image", content: "https://zariaboostmm.pages.dev/og-image.png" },
     ],
@@ -54,10 +54,10 @@ function Index() {
           <img src={icon} alt="" className="mx-auto size-14 object-contain" />
           <p className="eyebrow mt-4 leading-[1.8]">မြန်မာအတွက် Social Media Service</p>
           <h1 className="mt-3 text-[2rem] font-bold leading-[1.25] tracking-tight md:text-5xl">
-            Boost Your <span className="text-gradient">Social Presence</span>
+            Social media <span className="text-gradient">service ဝယ်ရန်</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base leading-[1.85] text-muted-foreground">
-            TikTok, Facebook, Instagram, Telegram service များကို ကျပ်ငွေဈေးနှုန်း ရှင်းရှင်းလင်းလင်းဖြင့် ဝယ်နိုင်ပါတယ်။ KBZPay / WavePay နဲ့ အနည်းဆုံး 1,000 Ks ကနေ top up လုပ်နိုင်ပါတယ်။
+            TikTok, Facebook, Instagram နဲ့ Telegram အတွက် Like, View, Follower, Member စတာတွေ ဝယ်နိုင်ပါတယ်။ ဈေးကို ကျပ်နဲ့ ပြထားပါတယ်။ KBZPay / WavePay နဲ့ 1,000 Ks ကနေ ငွေဖြည့်နိုင်ပါတယ်။
           </p>
         </div>
 
@@ -66,7 +66,7 @@ function Index() {
             <Skeleton className="h-24 w-full" />
           ) : user ? (
             <>
-              <p className="text-sm font-semibold leading-[1.75]">ပြန်လာတာ ကြိုဆိုပါတယ်</p>
+              <p className="text-sm font-semibold leading-[1.75]">အကောင့် ဝင်ထားပါတယ်</p>
               <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">Dashboard ကနေ order နဲ့ wallet ကို စစ်နိုင်ပါတယ်။</p>
               <div className="mt-4 grid gap-2.5">
                 <Button asChild size="lg" className="h-14 w-full text-base font-semibold"><Link to="/dashboard">Dashboard <ArrowRight /></Link></Button>
@@ -109,7 +109,7 @@ function Index() {
             </span>
           ))}
         </div>
-      <div className="mt-7 flex flex-wrap justify-center gap-2 text-sm font-medium"><span className="rounded-full border px-4 py-2">KBZPay / WavePay</span><span className="rounded-full border px-4 py-2">1,000 Ks ကနေ စတင်</span><span className="rounded-full border px-4 py-2">ဈေးနှုန်း ရှင်းရှင်းလင်းလင်း</span></div>
+      <div className="mt-7 flex flex-wrap justify-center gap-2 text-sm font-medium"><span className="rounded-full border px-4 py-2">KBZPay / WavePay</span><span className="rounded-full border px-4 py-2">1,000 Ks ကနေ စတင်</span><span className="rounded-full border px-4 py-2">ဈေးကို ကျပ်နဲ့ ပြထားတယ်</span></div>
       </section>
 
       <PremiumTrustCards />
@@ -120,7 +120,7 @@ function Index() {
 
       <section id="catalogue" className="mx-auto w-full max-w-6xl scroll-mt-20 overflow-hidden px-5 py-12 md:py-16">
         <div className="text-center">
-          <p className="eyebrow leading-[1.9]">The catalogue · ဈေးနှုန်းများ</p>
+          <p className="eyebrow leading-[1.9]">ဈေးနှုန်းများ</p>
           <h2 className="mt-3 text-3xl leading-[1.5] md:text-4xl">ဝန်ဆောင်မှုနှင့် ဈေးနှုန်းများ</h2>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-[1.8] text-muted-foreground">ဈေးနှုန်းများကို အခု 1,000 အတွက် ပြထားပါတယ်။ Per item လို့ ရေးထားရင် တစ်ခုချင်းဈေးပါ။</p>
         </div>

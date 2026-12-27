@@ -9,7 +9,7 @@ import { useSession } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlatformLogo } from "@/components/PlatformLogo";
 import { PLATFORMS } from "@/lib/pricing";
-import { HomeFaq, HowItWorks, PremiumTrustCards, WhyChoose } from "@/components/HomeSections";
+import { FirstVisitGuide, HomeFaq, HowItWorks, PremiumTrustCards, WhyChoose } from "@/components/HomeSections";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -111,6 +111,8 @@ function Index() {
         </div>
       <div className="mt-7 flex flex-wrap justify-center gap-2 text-sm font-medium"><span className="rounded-full border px-4 py-2">KBZPay / WavePay</span><span className="rounded-full border px-4 py-2">1,000 Ks ကနေ စတင်</span><span className="rounded-full border px-4 py-2">ဈေးကို ကျပ်နဲ့ ပြထားတယ်</span></div>
       </section>
+
+      <FirstVisitGuide />
 
       <PremiumTrustCards />
 

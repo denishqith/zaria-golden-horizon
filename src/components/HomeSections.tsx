@@ -282,3 +282,43 @@ export function HomeFaq() {
     </section>
   );
 }
+
+export function FirstVisitGuide() {
+  const items = [
+    {
+      icon: ShoppingBag,
+      title: "ဒီ website က ဘာလုပ်ပေးတာလဲ?",
+      text: "TikTok, Facebook, Instagram, Telegram အတွက် Like, View, Follower, Member စတာတွေ ဝယ်နိုင်တဲ့ website ပါ။",
+    },
+    {
+      icon: ListChecks,
+      title: "ဘယ် platform တွေအတွက်လဲ?",
+      text: "TikTok · Facebook · Instagram · Telegram",
+    },
+    {
+      icon: ArrowRight,
+      title: "ဘယ်လို order တင်ရမလဲ?",
+      text: "အကောင့်ဖွင့်ပါ → service ရွေးပါ → ကိုယ့် video/account link ထည့်ပါ → စုစုပေါင်း ဈေးစစ်ပြီး Place order နှိပ်ပါ။",
+    },
+    {
+      icon: Wallet,
+      title: "ဘယ်လို ငွေဖြည့်ရမလဲ?",
+      text: "KBZPay / WavePay နဲ့ 1,000 Ks ကနေ ဖြည့်နိုင်ပါတယ်။ Add Funds မှာ လွှဲပြီး ပြေစာပုံ တင်ပါ။ Admin စစ်ပြီး approve လုပ်မှ wallet ထဲ ငွေဝင်ပါတယ်။",
+    },
+  ];
+  return (
+    <section aria-label="Website အကြောင်း" className="mx-auto max-w-3xl px-5 pb-4 pt-2">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {items.map((item) => (
+          <article key={item.title} className="hairline-card rounded-[1.5rem] p-5">
+            <span className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <item.icon aria-hidden="true" className="size-5" />
+            </span>
+            <h2 className="mt-3 text-base font-semibold leading-[1.6]">{item.title}</h2>
+            <p className="mt-1 text-sm leading-[1.85] text-muted-foreground">{item.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

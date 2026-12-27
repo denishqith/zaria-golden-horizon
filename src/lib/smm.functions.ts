@@ -258,9 +258,10 @@ export const sendTestTelegram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const { sendTelegram, registerWebhook, mmTime } = await import("@/lib/notify-telegram.server");
+    const { sendTelegram, registerWebhook, mmTime, alertProviderBalanceLow } = await import("@/lib/notify-telegram.server");
     const first = await sendTelegram(`✅ <b>Zaria test alert</b>\nTelegram notifications are working.\nTime: ${mmTime()}`);
     if (!first.ok) return first;
+    await alertProviderBalanceLow(0);
     const hook = await registerWebhook();
     if (!hook.ok) return { ok: false, error: `Test sent, but button setup failed: ${hook.error}` };
     return sendTelegram(

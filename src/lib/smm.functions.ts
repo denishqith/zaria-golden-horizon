@@ -69,20 +69,18 @@ export const setMarkupSetting = createServerFn({ method: "POST" })
     if (error) throw new Error("Markup setting is not available yet — apply database migration 0007 first.");
     // Reprice from original_rate at the new markup. No wallet/order rows change.
     const markup = 1 + data.markupPercent / 100;
-    const all: { id: string; original_rate: number }[] = [];
+    const all: Record<string, unknown>[] = [];
     for (let from = 0; ; from += 1000) {
       const { data: rows, error: listError } = await db.from("services")
-        .select("id, original_rate").is("deleted_at", null).range(from, from + 999);
+        .select("*").is("deleted_at", null).range(from, from + 999);
       if (listError) throw new Error(listError.message);
       all.push(...(rows ?? []));
       if (!rows || rows.length < 1000) break;
     }
-    for (let i = 0; i < all.length; i += 20) {
-      const results = await Promise.all(all.slice(i, i + 20).map((s) =>
-        db.from("services").update({ selling_rate: Math.round(Number(s.original_rate) * markup) }).eq("id", s.id),
-      ));
-      const failed = results.find((r: any) => r.error);
-      if (failed) throw new Error(failed.error.message);
+    const repriced = all.map((s) => ({ ...s, selling_rate: Math.round(Number(s.original_rate) * markup) }));
+    for (let i = 0; i < repriced.length; i += 500) {
+      const { error } = await db.from("services").upsert(repriced.slice(i, i + 500), { onConflict: "id" });
+      if (error) throw new Error(error.message);
     }
     return { markupPercent: data.markupPercent };
   });
@@ -102,14 +100,18 @@ export const syncServices = createServerFn({ method: "POST" })
     const markup = 1 + (await markupPercent(db)) / 100;
     const rows = active.map(s => {
       const detail = details.get(Number(s.service));
-      return providerServiceRow({ ...s, description: detail?.description ?? s.description, average_time: detail?.average_time ?? s.average_time }, new Date().toISOString(), markup);
+      return providerServiceRow({ ...s, description: detail?.description ?? s.description ?? null, average_time: detail?.average_time ?? s.average_time }, new Date().toISOString(), markup);
     });
-    const existingRows: { api_service_id: number; deleted_at: string | null; admin_customized: boolean }[] = [];
+    const existingRows: { api_service_id: number; deleted_at: string | null; admin_customized: boolean; description: string | null }[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data: existing, error } = await db.from("services").select("api_service_id, deleted_at, admin_customized").range(from, from + 999);
+      const { data: existing, error } = await db.from("services").select("api_service_id, deleted_at, admin_customized, description").range(from, from + 999);
       if (error) throw new Error(error.message);
       existingRows.push(...(existing ?? []));
       if (!existing || existing.length < 1000) break;
+    }
+    const existingById = new Map(existingRows.map(s => [s.api_service_id, s]));
+    for (const row of rows) {
+      if (!row.description) row.description = existingById.get(row.api_service_id)?.description ?? null;
     }
     const existingIds = new Set(existingRows.map(s => s.api_service_id));
     const upsertRows = rows;
@@ -163,37 +165,48 @@ export const placeOrder = createServerFn({ method: "POST" })
     z.object({ serviceId: z.string().uuid(), link: z.string().trim().min(4).max(500), quantity: z.number().int().positive(), requestId: z.string().uuid() }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const db = await admin();
-    const { data: reservedJson, error: reserveError } = await db.rpc("reserve_order", {
-      _user: context.userId, _service: data.serviceId, _link: data.link, _quantity: data.quantity, _request: data.requestId,
+    // No service-role key on Cloudflare (Lovable Cloud does not expose it):
+    // use the signed-in user's JWT. Migration 0008 provides owner-only RPCs
+    // that derive the user from auth.uid() and guard the submission
+    // lifecycle with a one-time token only this server call receives.
+    const db: any = context.supabase;
+    // Fail before reserving/deducting if the provider key is missing.
+    const { data: svc, error: serviceError } = await db.from("services")
+      .select("api_service_id").eq("id", data.serviceId).eq("is_active", true).is("deleted_at", null).maybeSingle();
+    if (serviceError) throw new Error(serviceError.message);
+    if (!svc) throw new Error("Service not available");
+    if (svc.api_service_id >= 0 && !process.env["SOCIALBOOST_API_KEY"]) {
+      throw new Error("Provider API key is not configured on the server yet. No balance was deducted — please contact support.");
+    }
+    const { data: reservedJson, error: reserveError } = await db.rpc("reserve_and_claim_order_as_user", {
+      _service: data.serviceId, _link: data.link, _quantity: data.quantity, _request: data.requestId,
     });
     if (reserveError) {
       if (/insufficient balance/i.test(reserveError.message)) throw new Error("Balance မလောက်ပါ။ ကျေးဇူးပြုပြီး အရင် Top up လုပ်ပါ။");
+      if (/reserve_and_claim_order_as_user|schema cache|does not exist/i.test(reserveError.message)) {
+        throw new Error("Order system update is not applied yet (database migration 0008). No balance was deducted — please contact support.");
+      }
       throw new Error(reserveError.message);
     }
-    const reserved = reservedJson as { order: any; newlyReserved: boolean };
+    const reserved = reservedJson as { order: any; newlyReserved: boolean; claimed: boolean; token: string | null };
     let order = reserved.order;
     if (["Accepted", "Rejected", "Needs review"].includes(order.provider_submission_status)) return order;
-
-    const { data: claimed, error: claimError } = await db.rpc("claim_order_submission", { _order: order.id });
-    if (claimError) throw new Error(claimError.message);
-    if (!claimed) {
+    if (!reserved.claimed || !reserved.token) {
+      // Another submission for this request is already in flight.
       const { data: current } = await db.from("orders").select("*").eq("id", order.id).single();
       return current ?? order;
     }
+    const token = reserved.token;
 
     try {
       let apiOrderId = "";
-      if (order.service_id) {
-        const { data: svc, error: serviceError } = await db.from("services").select("api_service_id").eq("id", order.service_id).single();
-        if (serviceError || !svc) throw new Error("Service details are unavailable");
-        if (svc.api_service_id >= 0) {
-          const res = await smm({ action: "add", service: svc.api_service_id, link: data.link, quantity: data.quantity });
-          if (!res.order) throw new Error("Provider did not return an order ID");
-          apiOrderId = String(res.order);
-        }
+      const apiServiceId = order.api_service_id ?? svc.api_service_id;
+      if (apiServiceId != null && apiServiceId >= 0) {
+        const res = await smm({ action: "add", service: apiServiceId, link: data.link, quantity: data.quantity });
+        if (!res.order) throw new Error("Provider did not return an order ID");
+        apiOrderId = String(res.order);
       }
-      const { data: completedJson, error: completeError } = await db.rpc("complete_order_submission", { _order: order.id, _provider_id: apiOrderId });
+      const { data: completedJson, error: completeError } = await db.rpc("complete_order_submission_as_user", { _order: order.id, _provider_id: apiOrderId, _token: token });
       if (completeError) throw completeError;
       order = completedJson;
       try {
@@ -206,13 +219,14 @@ export const placeOrder = createServerFn({ method: "POST" })
       return order;
     } catch (e) {
       if (e instanceof ProviderRejectedError) {
-        const { data: refundedJson, error: refundError } = await db.rpc("reject_order_and_refund", { _order: order.id, _message: "Provider rejected the order; wallet refunded." });
+        const { data: refundedJson, error: refundError } = await db.rpc("reject_order_and_refund_as_user", { _order: order.id, _message: "Provider rejected the order; wallet refunded.", _token: token });
         if (!refundError) return refundedJson;
         console.error("Order refund failed:", refundError);
       }
-      const { data: reviewJson, error: reviewError } = await db.rpc("mark_order_needs_review", {
+      const { data: reviewJson, error: reviewError } = await db.rpc("mark_order_needs_review_as_user", {
         _order: order.id,
         _message: e instanceof ProviderRejectedError ? "Provider rejected the order, but the refund needs review." : "Provider response was unclear; no automatic refund was made.",
+        _token: token,
       });
       if (!reviewError) return reviewJson;
       console.error("Could not mark order for review:", reviewError);

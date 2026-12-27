@@ -78,8 +78,8 @@ function Index() {
             </>
           ) : (
             <>
-              <p className="text-sm font-semibold leading-[1.75]">Zaria အကောင့် ဝင်ပါ</p>
-              <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">အကောင့်ဝင်ပြီး wallet top up လုပ်၊ order တင်နိုင်ပါတယ်။ အနည်းဆုံး top up 1,000 Ks။</p>
+              <p className="text-sm font-semibold leading-[1.75]">အကောင့် ဝင်ပါ</p>
+              <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">အကောင့်ဝင်ပြီး ငွေဖြည့်၊ order တင်နိုင်ပါတယ်။ ငွေဖြည့်တာ 1,000 Ks ကနေ စပါတယ်။</p>
               <div className="mt-4 grid gap-2.5">
                 <Button asChild size="lg" className="h-14 w-full text-base font-semibold"><Link to="/auth">အကောင့် ဝင်မယ် <ArrowRight /></Link></Button>
                 <Button asChild size="lg" variant="outline" className="h-14 w-full text-base font-semibold"><Link to="/auth" search={{ mode: "signup" }}>အကောင့် ဖွင့်မယ်</Link></Button>

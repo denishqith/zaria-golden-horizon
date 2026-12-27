@@ -40,7 +40,7 @@ export function SiteHeader() {
         <Link to="/" className="flex items-center gap-2">
           <img src={icon} alt="Zaria logo" className="size-8 object-contain" />
           <span className="font-serif text-lg font-bold tracking-[0.18em]">ZARIA</span>
-          <span aria-hidden="true" className="-ml-1 text-xl leading-none">🎅</span>
+          <span aria-hidden="true" className="-ml-1 text-xl leading-none">✦</span>
         </Link>
         {user ? (
           <>
@@ -119,7 +119,7 @@ export function SiteHeader() {
       )}
     </header>
     <div className="newyear-banner" aria-label="Happy New Year 2027">
-      <span>🎆</span><span>Happy New Year 2027</span><span>🎆</span>
+      <span>✦</span><span>Happy New Year 2027</span><span>✦</span>
     </div>
     </div>
   );

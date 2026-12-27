@@ -68,7 +68,7 @@ export async function webhookSecret(): Promise<string | null> {
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export const WEBHOOK_URL = "https://zaria-golden-horizon.lovable.app/api/telegram-webhook";
+export const WEBHOOK_URL = "https://zariaboostmm.pages.dev/api/telegram-webhook";
 
 export async function registerWebhook() {
   const secret = await webhookSecret();

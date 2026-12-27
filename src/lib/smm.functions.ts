@@ -304,8 +304,13 @@ export const reviewTopup = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const db = await admin();
+    const { data: topup } = await db.from("topups").select("amount").eq("id", data.id).maybeSingle();
     const { error } = await db.rpc("admin_review_topup", { _id: data.id, _approve: data.approve, _admin: context.userId });
     if (error) throw new Error(error.message);
+    if (data.approve) {
+      const { alertProviderBalanceLow } = await import("@/lib/notify-telegram.server");
+      await alertProviderBalanceLow(Number(topup?.amount ?? 0));
+    }
     return { ok: true };
   });
 

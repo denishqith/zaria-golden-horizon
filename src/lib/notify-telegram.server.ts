@@ -79,3 +79,32 @@ export async function registerWebhook() {
 export function mmTime(d: string | Date = new Date()) {
   return new Date(d).toLocaleString("en-GB", { timeZone: "Asia/Yangon" });
 }
+
+/** After a customer top-up is approved, warn the admin if the provider
+ *  balance is low, with the amount to deposit via the provider bot.
+ *  Provider deposits have no API, so this is the closest safe automation. */
+export async function alertProviderBalanceLow(approvedAmount = 0) {
+  try {
+    const key = process.env["SOCIALBOOST_API_KEY"];
+    if (!key) return;
+    const res = await fetch(process.env["SMM_API_URL"] || "https://socialboostmm.com/api/v2", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ key, action: "balance" }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const data = (await res.json()) as { balance?: string | number };
+    const balance = Number(data.balance);
+    if (!Number.isFinite(balance) || balance >= 10000) return;
+    const need = Math.max(10000 - balance, approvedAmount);
+    await sendTelegram(
+      `⚠️ <b>Provider balance နည်းနေပါတယ်</b>\n` +
+      `SocialBoostMM balance: <b>${balance.toLocaleString()} Ks</b>\n` +
+      (approvedAmount ? `Customer top-up approve လုပ်ပြီး: ${approvedAmount.toLocaleString()} Ks\n` : "") +
+      `Order တွေ မရပ်အောင် အနည်းဆုံး <b>${Math.ceil(need).toLocaleString()} Ks</b> ဖြည့်ပါ။\n` +
+      `ငွေသွင်းရန်: https://t.me/SocialBoostMMBot`,
+    );
+  } catch (e) {
+    console.error("Provider balance alert failed:", e);
+  }
+}

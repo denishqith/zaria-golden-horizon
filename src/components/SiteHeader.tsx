@@ -118,8 +118,8 @@ export function SiteHeader() {
         </div>
       )}
     </header>
-    <div aria-hidden="true" className="xmas-lights pointer-events-none relative z-0">
-      {Array.from({ length: 14 }).map((_, i) => <span key={i} />)}
+    <div className="newyear-banner" aria-label="Happy New Year 2027">
+      <span>🎆</span><span>Happy New Year 2027</span><span>🎆</span>
     </div>
     </div>
   );

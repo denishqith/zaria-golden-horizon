@@ -247,7 +247,7 @@ export function AiSupportWidget() {
   return (
     <>
       {open && (
-        <div className="fixed inset-x-3 bottom-40 z-[80] flex max-h-[min(68dvh,calc(100dvh-13rem))] flex-col overflow-hidden rounded-[1.75rem] border border-white/60 bg-white/95 shadow-2xl shadow-blue-500/25 backdrop-blur-xl sm:inset-x-auto sm:bottom-24 sm:right-4 sm:w-96 dark:border-white/10 dark:bg-slate-900/95">
+        <div className="fixed bottom-40 right-3 z-[80] flex w-[min(88vw,22rem)] max-h-[min(62dvh,calc(100dvh-14rem))] flex-col overflow-hidden rounded-[1.75rem] border border-white/60 bg-white/95 shadow-2xl shadow-blue-500/25 backdrop-blur-xl sm:bottom-24 sm:right-5 sm:w-96 dark:border-white/10 dark:bg-slate-900/95">
           <div className="flex items-center gap-3 bg-brand-gradient px-4 py-3 text-white">
             <span className="relative flex size-10 items-center justify-center rounded-full bg-white/20">
               <Bot className="size-6" />
@@ -266,8 +266,8 @@ export function AiSupportWidget() {
             {msgs.map((m, i) => (
               <div key={i} className={m.from === "user" ? "flex justify-end" : "flex justify-start"}>
                 <p className={m.from === "user"
-                  ? "max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-md bg-brand-gradient px-3.5 py-2.5 text-sm leading-relaxed text-white shadow-md shadow-blue-500/20"
-                  : "max-w-[85%] whitespace-pre-line rounded-2xl rounded-bl-md bg-blue-50 px-3.5 py-2.5 text-sm leading-relaxed text-slate-800 dark:bg-slate-800 dark:text-slate-100"}>
+                  ? "max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-md bg-brand-gradient px-3 py-2 text-[13px] leading-relaxed text-white shadow-md shadow-blue-500/20"
+                  : "max-w-[85%] whitespace-pre-line rounded-2xl rounded-bl-md bg-blue-50 px-3 py-2 text-[13px] leading-relaxed text-slate-800 dark:bg-slate-800 dark:text-slate-100"}>
                   {m.text}
                 </p>
               </div>
@@ -298,7 +298,7 @@ export function AiSupportWidget() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="မေးခွန်းရေးပါ…"
               aria-label="Ask AI support"
-              className="min-w-0 flex-1 rounded-full border border-blue-100 bg-blue-50/60 px-4 py-2.5 text-sm outline-none focus:border-blue-400 focus:bg-white dark:border-white/10 dark:bg-slate-800"
+              className="min-w-0 flex-1 rounded-full border border-blue-100 bg-blue-50/60 px-4 py-2.5 text-base outline-none focus:border-blue-400 focus:bg-white dark:border-white/10 dark:bg-slate-800"
             />
             <button type="submit" disabled={busy} aria-label="Send" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white shadow-lg shadow-blue-500/30 transition hover:scale-105 active:scale-95 disabled:opacity-50">
               <Send className="size-4.5" />

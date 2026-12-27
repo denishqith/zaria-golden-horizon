@@ -66,10 +66,10 @@ function serviceLine(s: ServiceRow, quantity: number | null): string {
 }
 
 const TYPE_EXPLAIN: Record<string, string> = {
-  Likes: "Likes ဆိုတာ ကိုယ့် video/post ကို like လုပ်ပေးတာပါ။ Like များရင် video က လူကြိုက်များသလို မြင်ရပြီး ကြည့်တဲ့သူ ပိုစိတ်ဝင်စားနိုင်ပါတယ်။",
-  Views: "Views ဆိုတာ ကိုယ့် video ကို ကြည့်ပေးတာပါ။ View များရင် video က လူသိများသလို မြင်ရပါတယ်။",
-  Followers: "Followers ဆိုတာ ကိုယ့် account/page ကို follow လုပ်ပေးတာပါ။ Follower များရင် account က ယုံကြည်ရသလို မြင်ရပါတယ်။",
-  Members: "Members ဆိုတာ ကိုယ့် Telegram channel/group ထဲကို လူဝင်ပေးတာပါ။ Member များရင် channel က အသက်ဝင်သလို မြင်ရပါတယ်။",
+  Likes: "Likes ဆိုတာ ကိုယ့် video/post ကို like လုပ်ပေးတာပါ။",
+  Views: "Views ဆိုတာ ကိုယ့် video ကို ကြည့်ပေးတာပါ။",
+  Followers: "Followers ဆိုတာ ကိုယ့် account/page ကို follow လုပ်ပေးတာပါ။",
+  Members: "Members ဆိုတာ ကိုယ့် Telegram channel/group ထဲကို လူဝင်ပေးတာပါ။",
   Reactions: "Reactions ဆိုတာ ကိုယ့် post ကို ❤️ 👍 စတဲ့ reaction ပေးတာပါ။",
   Shares: "Shares ဆိုတာ ကိုယ့် video/post ကို share လုပ်ပေးတာပါ။",
   Comments: "Comments ဆိုတာ ကိုယ့် video/post အောက်မှာ comment ရေးပေးတာပါ။",

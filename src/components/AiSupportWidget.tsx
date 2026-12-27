@@ -247,7 +247,7 @@ export function AiSupportWidget() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-40 right-4 z-[60] flex max-h-[70dvh] w-[min(92vw,24rem)] flex-col overflow-hidden rounded-[1.75rem] border border-white/60 bg-white/95 shadow-2xl shadow-blue-500/25 backdrop-blur-xl sm:bottom-24 dark:border-white/10 dark:bg-slate-900/95">
+        <div className="fixed inset-x-3 bottom-40 z-[80] flex max-h-[min(68dvh,calc(100dvh-13rem))] flex-col overflow-hidden rounded-[1.75rem] border border-white/60 bg-white/95 shadow-2xl shadow-blue-500/25 backdrop-blur-xl sm:inset-x-auto sm:bottom-24 sm:right-4 sm:w-96 dark:border-white/10 dark:bg-slate-900/95">
           <div className="flex items-center gap-3 bg-brand-gradient px-4 py-3 text-white">
             <span className="relative flex size-10 items-center justify-center rounded-full bg-white/20">
               <Bot className="size-6" />
@@ -257,12 +257,12 @@ export function AiSupportWidget() {
               <p className="text-sm font-bold leading-tight">ZARIA AI Support</p>
               <p className="text-xs opacity-90">24/7 · မြန်မာ / English</p>
             </div>
-            <button type="button" aria-label="Close AI support" onClick={() => setOpen(false)} className="rounded-full p-1.5 hover:bg-white/20">
-              <X className="size-5" />
+            <button type="button" aria-label="Close AI support" onClick={() => setOpen(false)} className="flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-3 py-2 text-xs font-bold hover:bg-white/30">
+              <X className="size-4" /> ပိတ်မယ်
             </button>
           </div>
 
-          <div ref={scrollRef} className="flex-1 space-y-2.5 overflow-y-auto px-3.5 py-3">
+          <div ref={scrollRef} className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3.5 py-3">
             {msgs.map((m, i) => (
               <div key={i} className={m.from === "user" ? "flex justify-end" : "flex justify-start"}>
                 <p className={m.from === "user"
@@ -281,9 +281,9 @@ export function AiSupportWidget() {
             )}
           </div>
 
-          <div className="flex flex-wrap gap-1.5 px-3.5 pb-2">
+          <div className="flex gap-1.5 overflow-x-auto px-3.5 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {QUICK.map((q) => (
-              <button key={q} type="button" onClick={() => ask(q)} className="rounded-full border border-blue-200 bg-blue-50/70 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-100 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+              <button key={q} type="button" onClick={() => ask(q)} className="shrink-0 rounded-full border border-blue-200 bg-blue-50/70 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-100 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
                 {q}
               </button>
             ))}
@@ -315,9 +315,9 @@ export function AiSupportWidget() {
         type="button"
         aria-label="AI Support"
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-24 right-4 z-[60] flex size-14 items-center justify-center rounded-full bg-brand-gradient text-white shadow-xl shadow-blue-500/40 ring-4 ring-blue-400/20 transition hover:scale-105 active:scale-95 sm:bottom-5 sm:right-5"
+        className="fixed bottom-24 right-4 z-[80] flex size-14 items-center justify-center rounded-full bg-brand-gradient text-white shadow-xl shadow-blue-500/40 ring-4 ring-blue-400/20 transition hover:scale-105 active:scale-95 sm:bottom-5 sm:right-5"
       >
-        <Bot className="size-7" />
+        {open ? <X className="size-7" /> : <Bot className="size-7" />}
         <span className="absolute right-0.5 top-0.5 size-3.5 rounded-full border-2 border-white bg-emerald-400" />
       </button>
     </>

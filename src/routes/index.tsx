@@ -82,7 +82,7 @@ function Index() {
               <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">အကောင့်ဝင်ပြီး wallet top up လုပ်၊ order တင်နိုင်ပါတယ်။ အနည်းဆုံး top up 1,000 Ks။</p>
               <div className="mt-4 grid gap-2.5">
                 <Button asChild size="lg" className="h-14 w-full text-base font-semibold"><Link to="/auth">အကောင့် ဝင်မယ် <ArrowRight /></Link></Button>
-                <Button asChild size="lg" variant="outline" className="h-14 w-full text-base font-semibold"><Link to="/auth" search={{ mode: "signup" }}>အခမဲ့ အကောင့် ဖွင့်မယ်</Link></Button>
+                <Button asChild size="lg" variant="outline" className="h-14 w-full text-base font-semibold"><Link to="/auth" search={{ mode: "signup" }}>အကောင့် ဖွင့်မယ်</Link></Button>
               </div>
               <p className="mt-3 flex items-center justify-center gap-1.5 text-xs leading-[1.75] text-muted-foreground">
                 <ShieldCheck aria-hidden="true" className="size-3.5 text-primary" /> KBZPay / WavePay · Balance မလောက်ရင် order မတင်ပါ

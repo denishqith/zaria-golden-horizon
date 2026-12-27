@@ -11,8 +11,8 @@ const QUICK = [
   "Top up လုပ်နည်း",
   "Order တင်နည်း",
   "TikTok Likes ဈေး",
-  "Service ID 1720",
-  "Refund ရလား",
+  "Beginner ရှင်းပြ",
+  "Per 1000 ဘာလဲ",
   "လူနဲ့ ပြောချင်တယ်",
 ];
 
@@ -65,6 +65,47 @@ function serviceLine(s: ServiceRow, quantity: number | null): string {
   return line;
 }
 
+const TYPE_EXPLAIN: Record<string, string> = {
+  Likes: "Likes ဆိုတာ ကိုယ့် video/post ကို like လုပ်ပေးတာပါ။ Like များရင် video က လူကြိုက်များသလို မြင်ရပြီး ကြည့်တဲ့သူ ပိုစိတ်ဝင်စားနိုင်ပါတယ်။",
+  Views: "Views ဆိုတာ ကိုယ့် video ကို ကြည့်ပေးတာပါ။ View များရင် video က လူသိများသလို မြင်ရပါတယ်။",
+  Followers: "Followers ဆိုတာ ကိုယ့် account/page ကို follow လုပ်ပေးတာပါ။ Follower များရင် account က ယုံကြည်ရသလို မြင်ရပါတယ်။",
+  Members: "Members ဆိုတာ ကိုယ့် Telegram channel/group ထဲကို လူဝင်ပေးတာပါ။ Member များရင် channel က အသက်ဝင်သလို မြင်ရပါတယ်။",
+  Reactions: "Reactions ဆိုတာ ကိုယ့် post ကို ❤️ 👍 စတဲ့ reaction ပေးတာပါ။",
+  Shares: "Shares ဆိုတာ ကိုယ့် video/post ကို share လုပ်ပေးတာပါ။",
+  Comments: "Comments ဆိုတာ ကိုယ့် video/post အောက်မှာ comment ရေးပေးတာပါ။",
+  Subscribers: "Subscribers ဆိုတာ ကိုယ့် channel ကို subscribe လုပ်ပေးတာပါ။",
+};
+
+function beginnerExplain(platform: string | null, type: string | null, rows: ServiceRow[]): string {
+  const parts: string[] = [];
+  if (type && TYPE_EXPLAIN[type]) parts.push(TYPE_EXPLAIN[type]);
+  const first = rows[0];
+  if (first && !isPerItem(first)) {
+    parts.push(
+      `ဈေးကို နားလည်အောင် ပြောရရင် — ပြထားတဲ့ ဈေးက 1,000 အတွက်ပါ။ ဥပမာ ${formatKs(first.selling_rate)} ဆိုရင် 1,000 ဝယ်ရင် ${formatKs(first.selling_rate)}၊ 500 ဝယ်ရင် တစ်ဝက် ${formatKs(serviceCharge(500, first))} ကျပါမယ်။`,
+    );
+  }
+  if (first) {
+    parts.push(
+      `Min ${first.min_order.toLocaleString()} ဆိုတာ အနည်းဆုံး အဲ့လောက် ဝယ်ရမယ်လို့ ဆိုလိုတာပါ။ Beginner ဆိုရင် Min နဲ့ အရင် စမ်းဝယ်ကြည့်တာ အကောင်းဆုံးပါ။`,
+    );
+  }
+  const nameText = rows.map((r) => r.name.toLowerCase()).join(" ");
+  if (nameText.includes("non") && nameText.includes("drop") || nameText.includes("ပြန်မကျ")) {
+    parts.push("“ပြန်မကျ / Non-drop” ဆိုတာ ဝယ်ထားတဲ့ အရေအတွက် ပြန်မလျော့ဘူးလို့ ဆိုလိုတာပါ။ ဒါပေမဲ့ platform စည်းကမ်းကြောင့် 100% အာမ မခံနိုင်ပါဘူး။");
+  }
+  if (nameText.includes("refill")) {
+    parts.push("“Refill” ပါရင် အရေအတွက် လျော့သွားရင် ပြန်ဖြည့်ပေးတဲ့ အာမခံ ပါပါတယ်။");
+  }
+  if (nameText.includes("fyp")) {
+    parts.push("“Source: FYP” ဆိုတာ For You Page ကနေ လာသလို ပုံစံမျိုးပါ။");
+  }
+  parts.push(
+    "Order တင်ရင် ကိုယ့် video/account/channel link ထည့်ပေးရပါမယ်။ Account က public ဖြစ်နေရပါမယ် — private ဆိုရင် service ဝင်လို့ မရပါဘူး။ Password လုံးဝ မပေးရပါဘူး။",
+  );
+  return parts.join("\n\n");
+}
+
 async function serviceAnswer(q: string): Promise<string | null> {
   const idMatch = q.match(/(?:service\s*id|id)\s*#?\s*(\d{2,6})/) ?? q.match(/^\s*#?(\d{3,6})\s*$/);
   const platform = findIn(q, PLATFORMS);
@@ -99,7 +140,8 @@ async function serviceAnswer(q: string): Promise<string | null> {
     const head = idMatch
       ? "ဒီ service ပါ 👇"
       : `${platform}${type ? ` ${type}` : ""} ဈေးအသက်သာဆုံး ${rows.length} ခုပါ 👇`;
-    return `${head}\n${rows.map((s) => serviceLine(s, quantity)).join("\n")}\n\nOrder တင်ချင်ရင် New Order မှာ Service ID ရိုက်ရှာပြီး ရွေးနိုင်ပါတယ်။`;
+    const inferredType = type ?? findIn(rows[0].name.toLowerCase(), TYPES);
+    return `${head}\n${rows.map((s) => serviceLine(s, quantity)).join("\n")}\n\n${beginnerExplain(platform, inferredType, rows)}\n\nOrder တင်ချင်ရင် New Order မှာ Service ID ရိုက်ရှာပြီး ရွေးနိုင်ပါတယ်။`;
   } catch {
     return "ဈေးနှုန်း စစ်လို့ မရသေးပါဘူး 🙏 Homepage catalogue မှာ Service ID နဲ့ ရှာကြည့်ပါ၊ ဒါမှမဟုတ် Telegram @zariasocialboost ကို မေးပါ။";
   }
@@ -113,6 +155,20 @@ function faqAnswer(raw: string): string | null {
     return "မင်္ဂလာပါ 👋 ZARIA AI Support ပါ။ Top up၊ order တင်နည်း၊ service ဈေးနှုန်း၊ refund စတာတွေ မေးနိုင်ပါတယ်။";
   if (has("ကျေးဇူး", "thank"))
     return "ရပါတယ် bro 🙏 နောက်ထပ် သိချင်တာ ရှိရင် မေးပါ။";
+  if (has("per 1000", "per1000", "၁၀၀၀", "1000 အတွက်", "တစ်ထောင်"))
+    return "“Per 1,000” ဆိုတာ ဈေးနှုန်းက အခု 1,000 အတွက် ဖြစ်တယ်လို့ ဆိုလိုတာပါ။ ဥပမာ ဈေး 10,000 Ks ဆိုရင် Like 1,000 ဝယ်ရင် 10,000 Ks၊ Like 500 ဝယ်ရင် တစ်ဝက် 5,000 Ks ပဲ ကျပါမယ်။ “Per item” လို့ ရေးထားရင်တော့ တစ်ခုချင်းဈေးပါ။";
+  if (has("non-drop", "non drop", "ပြန်မကျ", "ပြန်ကျ"))
+    return "“Non-drop / ပြန်မကျ” ဆိုတာ ဝယ်ထားတဲ့ Like/View/Follower အရေအတွက် ပြန်မလျော့ဘူးလို့ ဆိုလိုတာပါ။ ဈေးနည်းတဲ့ service တွေမှာ ပြန်ကျတတ်ပြီး၊ ပြန်မကျတဲ့ service က ဈေး ပိုများတတ်ပါတယ်။ ဒါပေမဲ့ platform စည်းကမ်းကြောင့် 100% အာမ မခံနိုင်ပါဘူး။";
+  if (has("refill ဆိုတာ", "refill ဘာလဲ", "guarantee", "အာမခံ"))
+    return "“Refill / Guarantee” ဆိုတာ သတ်မှတ်ရက်အတွင်း အရေအတွက် လျော့သွားရင် အခမဲ့ ပြန်ဖြည့်ပေးမယ်လို့ ဆိုလိုတာပါ။ Service description မှာ refill ပါမပါ အရင် ဖတ်ပါ — service တိုင်းမှာ မပါပါဘူး။";
+  if (has("average time", "ကြာချိန် ဆိုတာ"))
+    return "“Average time” ဆိုတာ order ပြီးဖို့ ပျမ်းမျှ ကြာချိန်ပါ။ ဥပမာ 2 hours ဆိုရင် အများအားဖြင့် ၂ နာရီဝန်းကျင် ကြာတတ်ပါတယ် — အတိအကျ deadline တော့ မဟုတ်ပါဘူး၊ စောတာလည်း ရှိသလို နောက်ကျတာလည်း ရှိပါတယ်။";
+  if (has("min", "max", "အနည်းဆုံး ဝယ်"))
+    return "“Min” ဆိုတာ အနည်းဆုံး ဝယ်ရမယ့် အရေအတွက်ပါ။ “Max” ဆိုတာ အများဆုံး ဝယ်နိုင်တဲ့ အရေအတွက်ပါ။ Beginner ဆိုရင် Min အရေအတွက်နဲ့ အရင် စမ်းကြည့်ပါ။";
+  if (has("service ဆိုတာ", "service ဘာလဲ", "beginner", "အခုမှ စမှာ", "ဘယ်လို စရ", "မသိဘူး"))
+    return "Service ဆိုတာ ကိုယ့် TikTok/Facebook/Telegram account ဒါမှမဟုတ် video အတွက် Like, View, Follower, Member စတာတွေ ဝယ်ပေးတာပါ။ Beginner အတွက် အဆင့်ဆင့် ပြောရရင် — ၁) Account ဖွင့်ပါ ၂) KBZPay/WavePay နဲ့ 1,000 Ks ကနေ top up လုပ်ပါ ၃) New Order မှာ ကိုယ်လိုချင်တဲ့ service ရွေးပါ ၄) ကိုယ့် video/account link ထည့်ပါ (public ဖြစ်ရပါမယ်၊ password မပေးရပါဘူး) ၅) Quantity နည်းနည်းနဲ့ အရင် စမ်းပြီး Place order နှိပ်ပါ။ ဘယ် platform အတွက် ဘာလိုချင်တာလဲ ပြောပြရင် service ရွေးပေးပါမယ် — ဥပမာ “TikTok Likes ဈေး”။";
+  if (has("ဘယ် service", "ရွေးပေး", "အကောင်းဆုံး", "best"))
+    return "အကောင်းဆုံး ဆိုတာ ကိုယ်လိုချင်တာပေါ် မူတည်ပါတယ်။ ဈေးသက်သာတာ လိုချင်ရင် ဈေးအနည်းဆုံး service၊ ပြန်မကျတာ လိုချင်ရင် “ပြန်မကျ / Non-drop” ပါတဲ့ service ရွေးပါ။ ဘယ် platform အတွက် ဘာလိုချင်တာလဲ ပြောပြပါ — ဥပမာ “TikTok Likes ဈေး” လို့ မေးရင် ဈေးအသက်သာဆုံး ၃ ခု ပြပေးပါမယ်။";
   if (has("top up", "topup", "kpay", "kbz", "wave", "ငွေဖြည့်", "ငွေသွင်း", "ပိုက်ဆံသွင်း", "ငွေလွှဲ"))
     return "KBZPay / WavePay နဲ့ အနည်းဆုံး 1,000 Ks ကနေ top up လုပ်နိုင်ပါတယ်။ Sign in ဝင်ပြီး Add Funds စာမျက်နှာမှာ ငွေလွှဲရမယ့် နံပါတ်ကို ကြည့်ပါ၊ လွှဲပြီးရင် ပြေစာပုံနဲ့ တင်ပေးပါ။ Admin approve လုပ်ပြီးရင် wallet ထဲ ငွေဝင်ပါမယ်။";
   if (has("approve", "မဝင်သေး", "pending", "စောင့်"))

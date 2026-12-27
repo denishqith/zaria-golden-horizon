@@ -57,6 +57,7 @@ export const Route = createFileRoute("/api/telegram-webhook")({
         // Same audited function the Admin panel uses; it still requires an admin account id.
         const { data: role } = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin").order("id").limit(1).maybeSingle();
         if (!role) { await answer("No admin account found"); return ok(); }
+        const { data: topup } = await supabaseAdmin.from("topups").select("amount").eq("id", m[2]!).maybeSingle();
         const { error } = await supabaseAdmin.rpc("admin_review_topup", { _id: m[2]!, _approve: approve, _admin: role.user_id });
         if (error) {
           await answer(error.message.slice(0, 180));
@@ -65,6 +66,7 @@ export const Route = createFileRoute("/api/telegram-webhook")({
         }
         await answer(approve ? "Approved" : "Rejected");
         await finish(approve ? "✅ Approved" : "❌ Rejected");
+        if (approve) await tg.alertProviderBalanceLow(Number(topup?.amount ?? 0));
         return ok();
       },
     },

@@ -81,7 +81,14 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
     for (const service of filtered) counts.set(service.category, (counts.get(service.category) ?? 0) + 1);
     return [...counts.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name));
   }, [filtered]);
-  const inCat = filtered.filter((s) => (!category || s.category === category) && `${s.api_service_id} ${s.name} ${s.category}`.toLowerCase().includes(search.toLowerCase().trim()));
+  const query = search.toLowerCase().trim();
+  // Searching (especially by Service ID) looks across every platform/category,
+  // so a Telegram ID is found even while a TikTok category is selected.
+  const inCat = query
+    ? normalized
+        .filter((s) => `${s.api_service_id} ${s.name} ${s.category}`.toLowerCase().includes(query))
+        .sort((a, b) => Number(String(b.api_service_id) === query) - Number(String(a.api_service_id) === query))
+    : filtered.filter((s) => !category || s.category === category);
   const svc = normalized.find((s) => s.id === serviceId);
   const validation = validateOrder(svc, qty, balance);
   const { quantity, charge, quantityValid: qtyOk } = validation;

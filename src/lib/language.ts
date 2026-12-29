@@ -140,7 +140,7 @@ const MY_EN: Record<string,string> = {
  "Order တင်ပါ": "Place order"
 };
 const EN_MY: Record<string,string> = {
- "Services": "ဝန်ဆောင်မှုများ",
+ "Services": "Service",
  "Orders": "Order များ",
  "Order": "Order တင်",
  "Add Funds": "ငွေဖြည့်",

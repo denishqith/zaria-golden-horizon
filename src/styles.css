@@ -354,3 +354,10 @@ h1{letter-spacing:-.02em}
 .hairline-card{transition:transform .25s ease,box-shadow .25s ease}
 .hairline-card:hover{transform:translateY(-3px);box-shadow:0 22px 44px -18px rgba(23,70,181,.28)}
 nav[aria-label="Mobile navigation"]{border-radius:28px!important;box-shadow:0 24px 48px -20px rgba(23,70,181,.35)!important}
+/* Premium theme overhaul */
+:root{--primary:#2563eb}
+body{font-feature-settings:"ss01";-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:800!important}
+button{transition:all .2s ease}
+button:active{transform:scale(.97)}
+.hairline-card{padding:1.25rem}

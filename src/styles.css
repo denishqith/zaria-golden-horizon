@@ -344,3 +344,8 @@ body{background:radial-gradient(ellipse 40rem 24rem at 85% 0%,rgba(96,165,250,.1
 .hairline-card,[data-slot="card"]{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;box-shadow:0 12px 32px -12px rgba(23,70,181,.18),inset 0 1px 0 rgba(255,255,255,.9)}
 [class*="bg-brand-gradient"]{color:#fff!important}
 [class*="bg-brand-gradient"] *{color:#fff!important}
+/* Glassmorphism pass 2 */
+header{backdrop-filter:blur(18px);background:rgba(255,255,255,.78)!important;border-bottom:1px solid rgba(255,255,255,.9);box-shadow:0 8px 28px -18px rgba(23,70,181,.35)}
+[class~="bg-primary"]{background:linear-gradient(135deg,#2563eb,#1746b5)!important;color:#fff!important;box-shadow:0 10px 22px -10px rgba(37,99,235,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+input,select,textarea{border-radius:14px!important;background:rgba(255,255,255,.85)!important;border:1px solid rgba(37,99,235,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+button[aria-pressed="true"]{box-shadow:0 0 0 2px rgba(96,165,250,.55),0 12px 26px -12px rgba(37,99,235,.55)}

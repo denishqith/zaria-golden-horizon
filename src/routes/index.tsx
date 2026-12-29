@@ -9,6 +9,7 @@ import { useSession } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlatformLogo } from "@/components/PlatformLogo";
 import { PLATFORMS } from "@/lib/pricing";
+import { useLanguage } from "@/lib/language";
 import { FirstVisitGuide, HomeFaq, HowItWorks, PremiumTrustCards, WhyChoose } from "@/components/HomeSections";
 
 export const Route = createFileRoute("/")({
@@ -36,6 +37,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { user, ready } = useSession();
   const [topupOpen, setTopupOpen] = useState(false);
+  const { lang, setLang, en } = useLanguage();
   return (
     <main>
       <Dialog open={topupOpen} onOpenChange={setTopupOpen}>
@@ -52,12 +54,13 @@ function Index() {
       <section className="mx-auto max-w-3xl px-5 pb-10 pt-8 text-center md:pt-12">
         <div className="hairline-card rounded-[1.75rem] px-6 py-9 shadow-sm md:px-10 md:py-11">
           <img src={icon} alt="" className="mx-auto size-14 object-contain" />
-          <p className="eyebrow mt-4 leading-[1.8]">မြန်မာအတွက် Social Media Service</p>
+          <div className="mt-4 flex justify-center gap-2"><button onClick={() => setLang("my")} className={lang === "my" ? "rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-white" : "rounded-full border px-4 py-1.5 text-sm font-semibold"}>မြန်မာ</button><button onClick={() => setLang("en")} className={lang === "en" ? "rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-white" : "rounded-full border px-4 py-1.5 text-sm font-semibold"}>English</button></div>
+          <p className="eyebrow mt-4 leading-[1.8]">{en ? "Social Media Services for Myanmar" : "မြန်မာအတွက် Social Media Service"}</p>
           <h1 className="mt-3 text-[2rem] font-bold leading-[1.25] tracking-tight md:text-5xl">
             Your Social Media <span className="text-gradient">Growth Starts Here.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base leading-[1.85] text-muted-foreground">
-            TikTok, Facebook, Instagram နဲ့ Telegram အတွက် Like, View, Follower, Member စတာတွေ ဝယ်နိုင်ပါတယ်။ ဈေးကို ကျပ်နဲ့ ပြထားပါတယ်။ KBZPay / WavePay နဲ့ 1,000 Ks ကနေ ငွေဖြည့်နိုင်ပါတယ်။
+            {en ? "Buy Likes, Views, Followers and Members for TikTok, Facebook, Instagram and Telegram. Prices are shown in Kyat. Top up with KBZPay / WavePay from 1,000 Ks." : "TikTok, Facebook, Instagram နဲ့ Telegram အတွက် Like, View, Follower, Member စတာတွေ ဝယ်နိုင်ပါတယ်။ ဈေးကို ကျပ်နဲ့ ပြထားပါတယ်။ KBZPay / WavePay နဲ့ 1,000 Ks ကနေ ငွေဖြည့်နိုင်ပါတယ်။"}
           </p>
         </div>
 

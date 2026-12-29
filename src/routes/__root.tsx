@@ -24,6 +24,7 @@ import { MotionEffects } from "@/components/MotionEffects";
 import { AiSupportWidget } from "@/components/AiSupportWidget";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { APPEARANCE_INIT_SCRIPT } from "@/components/AppearanceMenu";
+import { initLanguageTranslator } from "@/lib/language";
 
 function NotFoundComponent() {
   return (
@@ -128,6 +129,7 @@ function RootComponent() {
   const pending = hydrated && routePending;
   const pathname = useRouterState({ select: state => state.location.pathname });
   useReveal(`${pathname}:${pending}`);
+  useEffect(() => initLanguageTranslator(), [pathname]);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {

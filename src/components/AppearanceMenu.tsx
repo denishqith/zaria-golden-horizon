@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Check, Minus, Moon, Plus, RotateCcw, Settings, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getLang, setLanguage } from "@/lib/language";
 
 export const APPEARANCE_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("zaria-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");var f=localStorage.getItem("zaria-font");if(f)document.documentElement.dataset.font=f;var p=parseInt(localStorage.getItem("zaria-font-scale")||"",10);if(!(p>=80&&p<=120)){var s=localStorage.getItem("zaria-font-size");p=s==="small"?95:s==="large"?110:100;}document.documentElement.style.fontSize=(16*p/100)+"px";}catch(e){}})();`;
 
@@ -256,13 +257,12 @@ export function AppearanceMenu() {
           </section>
 
           {/* Language */}
-          <div className="mt-4 flex items-center justify-between border-t border-border px-1 pt-3.5">
-            <span className="text-sm leading-[1.7] text-muted-foreground">ဘာသာစကား</span>
-            <span className="flex items-center gap-2 text-sm font-semibold leading-[1.7]">
-              <span aria-hidden="true">🇲🇲</span>
-              မြန်မာ
-              <Check className="size-4 text-primary" />
-            </span>
+          <div className="mt-4 border-t border-border px-1 pt-3.5">
+            <span className="text-sm leading-[1.7] text-muted-foreground">ဘာသာစကား / Language</span>
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+              <button type="button" onClick={() => setLanguage("my")} aria-pressed={getLang() === "my"} className={cn("flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm", getLang() === "my" ? "border-primary bg-secondary font-semibold text-primary ring-1 ring-primary/30" : "border-border bg-background/60 text-muted-foreground")}><span>🇲🇲 မြန်မာ</span>{getLang() === "my" && <Check className="size-4 shrink-0" />}</button>
+              <button type="button" onClick={() => setLanguage("en")} aria-pressed={getLang() === "en"} className={cn("flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm", getLang() === "en" ? "border-primary bg-secondary font-semibold text-primary ring-1 ring-primary/30" : "border-border bg-background/60 text-muted-foreground")}><span>🇬🇧 English</span>{getLang() === "en" && <Check className="size-4 shrink-0" />}</button>
+            </div>
           </div>
         </div>,
         document.body,

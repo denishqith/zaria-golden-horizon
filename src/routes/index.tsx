@@ -54,7 +54,7 @@ function Index() {
           <img src={icon} alt="" className="mx-auto size-14 object-contain" />
           <p className="eyebrow mt-4 leading-[1.8]">မြန်မာအတွက် Social Media Service</p>
           <h1 className="mt-3 text-[2rem] font-bold leading-[1.25] tracking-tight md:text-5xl">
-            Premium <span className="text-gradient">SMM Services</span>
+            Your Social Media <span className="text-gradient">Growth Starts Here.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base leading-[1.85] text-muted-foreground">
             TikTok, Facebook, Instagram နဲ့ Telegram အတွက် Like, View, Follower, Member စတာတွေ ဝယ်နိုင်ပါတယ်။ ဈေးကို ကျပ်နဲ့ ပြထားပါတယ်။ KBZPay / WavePay နဲ့ 1,000 Ks ကနေ ငွေဖြည့်နိုင်ပါတယ်။

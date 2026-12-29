@@ -21,7 +21,7 @@ export function MobileBottomNav() {
         key={item.to}
         to={item.to}
         aria-label={item.label}
-        className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-semibold transition active:scale-95 ${
+        className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 whitespace-nowrap text-[10px] font-semibold transition active:scale-95 ${
           active ? "text-blue-600 dark:text-blue-400" : "text-slate-500 dark:text-slate-400"
         }`}
       >
@@ -40,7 +40,7 @@ export function MobileBottomNav() {
       <Link
         to="/new-order"
         aria-label="New order"
-        className="mx-1 flex flex-col items-center gap-0.5 text-[11px] font-bold text-blue-600 transition active:scale-95 dark:text-blue-400"
+        className="mx-1 flex flex-col items-center gap-0.5 whitespace-nowrap text-[10px] font-bold text-blue-600 transition active:scale-95 dark:text-blue-400"
       >
         <span className="-mt-7 flex size-12 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-blue-500/40 ring-4 ring-white dark:ring-slate-900">
           <Plus className="size-6" />

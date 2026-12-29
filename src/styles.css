@@ -79,7 +79,7 @@
   --glass-shine: linear-gradient(110deg, transparent 25%, oklch(1 0 0 / 0.4) 50%, transparent 75%);
   --brand-gradient: linear-gradient(135deg, oklch(0.52 0.21 258), oklch(0.62 0.16 225));
   --page-wash: linear-gradient(120deg, oklch(0.96 0.02 295), oklch(0.91 0.06 295) 48%, oklch(0.98 0.01 290));
-  --radius: 1rem;
+  --radius: 1.25rem;
   --platform-ink: oklch(0.18 0.015 285);
   --platform-paper: oklch(0.99 0 0);
   --platform-facebook: oklch(0.54 0.22 260);
@@ -88,9 +88,9 @@
   --platform-telegram: oklch(0.57 0.14 235);
   --platform-logo-shadow: 0 3px 8px -4px oklch(0.2 0.04 285 / 0.25);
   --platform-selected-shadow: 0 5px 18px -8px oklch(0.52 0.22 290 / 0.3), inset 0 0 0 1px oklch(0.52 0.22 290 / 0.12);
-  --background: #ffffff;
+  --background: #f5f7fc;
   --foreground: #111827;
-  --card: #ffffff;
+  --card: rgba(255,255,255,0.82);
   --card-foreground: oklch(0.21 0.006 286);
   --popover: oklch(0.99 0.006 295);
   --popover-foreground: oklch(0.21 0.006 286);
@@ -338,3 +338,8 @@ input:focus, select:focus, textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   .hairline-card, button:active { transition: none; transform: none; }
 }
+
+/* Premium glassmorphism */
+body{background:radial-gradient(ellipse 40rem 24rem at 85% 0%,rgba(96,165,250,.18),transparent 70%),radial-gradient(ellipse 36rem 22rem at 0% 90%,rgba(37,99,235,.12),transparent 70%),#f5f7fc;background-attachment:fixed}
+.hairline-card,[data-slot="card"]{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;box-shadow:0 12px 32px -12px rgba(23,70,181,.18),inset 0 1px 0 rgba(255,255,255,.9)}
+button[class*="bg-primary"],a[class*="bg-primary"]{background:linear-gradient(135deg,#2563eb,#1746b5)!important;box-shadow:0 8px 20px -8px rgba(37,99,235,.55),inset 0 1px 0 rgba(255,255,255,.35);border-radius:16px}

@@ -79,7 +79,7 @@
   --glass-shine: linear-gradient(110deg, transparent 25%, oklch(1 0 0 / 0.4) 50%, transparent 75%);
   --brand-gradient: linear-gradient(135deg, oklch(0.52 0.21 258), oklch(0.62 0.16 225));
   --page-wash: linear-gradient(120deg, oklch(0.96 0.02 295), oklch(0.91 0.06 295) 48%, oklch(0.98 0.01 290));
-  --radius: 0.875rem;
+  --radius: 1rem;
   --platform-ink: oklch(0.18 0.015 285);
   --platform-paper: oklch(0.99 0 0);
   --platform-facebook: oklch(0.54 0.22 260);
@@ -88,27 +88,27 @@
   --platform-telegram: oklch(0.57 0.14 235);
   --platform-logo-shadow: 0 3px 8px -4px oklch(0.2 0.04 285 / 0.25);
   --platform-selected-shadow: 0 5px 18px -8px oklch(0.52 0.22 290 / 0.3), inset 0 0 0 1px oklch(0.52 0.22 290 / 0.12);
-  --background: oklch(0.965 0.02 238);
-  --foreground: oklch(0.2 0.04 285);
-  --card: oklch(0.96 0.025 235 / 0.72);
+  --background: #ffffff;
+  --foreground: #111827;
+  --card: #ffffff;
   --card-foreground: oklch(0.21 0.006 286);
   --popover: oklch(0.99 0.006 295);
   --popover-foreground: oklch(0.21 0.006 286);
-  --primary: oklch(0.54 0.21 258);
+  --primary: #2563eb;
   --primary-foreground: oklch(0.99 0.005 295);
-  --secondary: oklch(0.93 0.035 240);
+  --secondary: #f8fafc;
   --secondary-foreground: oklch(0.21 0.006 286);
-  --muted: oklch(0.93 0.025 240);
-  --muted-foreground: oklch(0.5 0.04 285);
-  --accent: oklch(0.68 0.14 225);
+  --muted: #f8fafc;
+  --muted-foreground: #64748b;
+  --accent: #eff6ff;
   --accent-foreground: oklch(0.99 0.004 295);
-  --destructive: oklch(0.55 0.19 27);
+  --destructive: #dc2626;
   --destructive-foreground: oklch(0.99 0.004 295);
-  --success: oklch(0.55 0.1 160);
+  --success: #16a34a;
   --warning: oklch(0.55 0.02 285);
-  --border: oklch(0.86 0.045 245 / 0.7);
-  --input: oklch(0.84 0.045 245);
-  --ring: oklch(0.54 0.21 258);
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #2563eb;
   --chart-1: oklch(0.37 0.055 165);
   --chart-2: oklch(0.6 0.16 300);
   --chart-3: oklch(0.55 0.014 286);
@@ -139,7 +139,7 @@
   body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: 0; }
   body {
-    background: var(--glass-page-backdrop), var(--background);
+    background: var(--background);
     background-attachment: fixed;
     min-height: 100vh;
   }

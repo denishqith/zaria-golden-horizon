@@ -144,10 +144,11 @@ function OrderForm({ balance, services, initialServiceId, initialQuantity }: Ord
           return (
             <button key={p} type="button" aria-label={p === "All" ? "All platforms" : p === "Other" ? "Other platforms" : p} aria-pressed={selected}
               onClick={() => { setPlatform(p); setCategory(""); setServiceId(""); }}
-              className={`flex h-14 items-center justify-center rounded-lg transition-colors ${selected ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-primary/15"}`}>
+              className={`flex h-16 flex-col items-center justify-center gap-1 rounded-lg transition-colors ${selected ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-primary/15"}`}>
               {p === "All" ? <Menu className="size-6" /> : p === "Other" ? <Plus className={`size-6 ${selected ? "" : "text-primary"}`} /> : (
                 <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true" fill={selected ? "currentColor" : color}><path d={icon!.path} /></svg>
               )}
+              <span className="text-xs font-semibold">{p}</span>
             </button>
           );
         })}

@@ -380,3 +380,10 @@ canvas{pointer-events:none!important}
 .snow-dots{z-index:0!important}
 .page-fade,footer{position:relative;z-index:2}
 html.lang-pending header a,html.lang-pending header button{visibility:hidden}
+/* UI polish */
+body{line-height:1.75}
+h1,h2,h3{line-height:1.4}
+.snow-dots{opacity:.35}
+@media(max-width:640px){body{padding-bottom:96px}}
+button,a,input,select{transition:all .18s ease}
+:focus-visible{outline:2px solid #2563eb;outline-offset:2px}

@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { PAYMENT_METHODS } from "@/lib/payment-methods";
 import { PaymentLogo } from "@/components/PaymentLogo";
 import { useServerFn } from "@tanstack/react-start";
-import { notifyNewTopup } from "@/lib/smm.functions";
+import { notifyNewTopup, uploadReceipt } from "@/lib/smm.functions";
 import { MIN_TOPUP, validateTopup } from "@/lib/topup-validation";
 
 export const Route = createFileRoute("/_authenticated/add-funds")({
@@ -38,6 +38,9 @@ function AddFunds() {
   const [amountText, setAmountText] = useState("");
   const [transactionDigits, setTransactionDigits] = useState("");
   const notifyTopup = useServerFn(notifyNewTopup);
+  const uploadFn = useServerFn(uploadReceipt);
+  const [receipt, setReceipt] = useState<File|null>(null);
+  const [preview, setPreview] = useState<string|null>(null);
   const { data: topups = [] } = useQuery({
     queryKey: ["topups", user?.id],
     enabled: !!user,
@@ -59,7 +62,7 @@ function AddFunds() {
     const f = new FormData(form);
     const amount = Number(f.get("amount"));
     const digits = String(f.get("digits") ?? "").trim();
-    const file = f.get("receipt") as File | null;
+    const file = receipt;
     if (!validation.canSubmit) { toast.error(validation.duplicate ? "A pending top-up with this amount and transaction ID already exists." : validation.amountError ?? validation.digitsError ?? "Enter the amount and transaction digits."); return; }
     if (!/^\d{6}$/.test(digits)) { toast.error("Enter exactly the last 6 digits"); return; }
     setBusy(true);
@@ -68,9 +71,9 @@ function AddFunds() {
       if (file && file.size > 0) {
         if (file.size > 5 * 1024 * 1024) throw new Error("Receipt must be under 5 MB");
         if (!["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error("Receipt must be JPG, PNG or WebP");
-        const path = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "")}`;
-        const { error } = await supabase.storage.from("receipts").upload(path, file);
-        if (error) throw error;
+        const buf = new Uint8Array(await file.arrayBuffer());
+        let bin=""; buf.forEach(b=>bin+=String.fromCharCode(b));
+        const { path } = await uploadFn({ data: { name: file.name, type: file.type as any, base64: btoa(bin) } });
         screenshot_url = path;
       }
       const { data: inserted, error } = await supabase.from("topups").insert({
@@ -79,7 +82,7 @@ function AddFunds() {
       if (error) throw error;
       if (inserted) void notifyTopup({ data: { id: inserted.id } }).catch(() => {});
       toast.success("Top-up submitted. We'll review it shortly.");
-      form.reset();
+      form.reset(); setReceipt(null); setPreview(null);
       setAmountText("");
       setTransactionDigits("");
       qc.invalidateQueries({ queryKey: ["topups"] });
@@ -136,7 +139,7 @@ function AddFunds() {
           <div className="space-y-1.5"><Label htmlFor="amount">Amount (Ks)</Label><Input id="amount" name="amount" type="number" min={MIN_TOPUP} step={1} value={amountText} onChange={e => setAmountText(e.target.value)} aria-invalid={!!validation.amountError} required />{validation.amountError && <p role="alert" className="text-sm text-destructive">{validation.amountError}</p>}</div>
           <div className="space-y-1.5"><Label htmlFor="digits">Last 6 digits of transaction ID</Label><Input id="digits" name="digits" inputMode="numeric" maxLength={6} value={transactionDigits} onChange={e => setTransactionDigits(e.target.value)} required className="num" />{validation.digitsError && <p role="alert" className="text-sm text-destructive">{validation.digitsError}</p>}</div>
           {validation.duplicate && <p role="alert" className="text-sm text-destructive">A pending top-up with this amount and transaction ID already exists. Please wait for review instead of submitting again.</p>}
-          <div className="space-y-1.5"><Label htmlFor="receipt">Receipt screenshot (optional)</Label><Input id="receipt" name="receipt" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files?.[0]; if(f&&(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024)) toast.error("JPG/PNG/WebP, under 5 MB only")}} /></div>
+          <div className="space-y-1.5"><Label htmlFor="receipt">Receipt screenshot (optional)</Label><Input id="receipt" name="receipt" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files?.[0]??null; if(f&&(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024)){toast.error("JPG/PNG/WebP, under 5 MB only"); return;} setReceipt(f); setPreview(f?URL.createObjectURL(f):null);}} />{preview && <div className="space-y-2"><img src={preview} alt="Receipt preview" className="max-h-48 rounded-xl border object-contain" /><div className="flex gap-2"><Button type="button" variant="outline" onClick={()=>document.getElementById("receipt")?.click()}>Replace</Button><Button type="button" variant="outline" onClick={()=>{setReceipt(null);setPreview(null);}}>Remove</Button></div></div>}</div>
           <Button className="w-full" disabled={busy || !validation.canSubmit}>{busy ? "Submitting…" : "Submit for review"}</Button>
         </form>
         <div className="min-w-0">

@@ -206,13 +206,13 @@ export function PremiumTrustCards() {
 
       <ol className="mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm font-medium leading-[1.8] text-muted-foreground">
         <li>
-          <span className="num mr-1.5 text-xs text-primary/70">01</span> အကောင့်ဝင်
+          <span className="num mr-1.5 text-xs font-bold text-primary">01</span> အကောင့်ဝင်
         </li>
         <li>
-          <span className="num mr-1.5 text-xs text-primary/70">02</span> ဝန်ဆောင်မှုရွေး
+          <span className="num mr-1.5 text-xs font-bold text-primary">02</span> ဝန်ဆောင်မှုရွေး
         </li>
         <li>
-          <span className="num mr-1.5 text-xs text-primary/70">03</span> Order တင်
+          <span className="num mr-1.5 text-xs font-bold text-primary">03</span> Order တင်
         </li>
       </ol>
     </section>
@@ -233,7 +233,7 @@ export function HowItWorks() {
               <span className="flex size-11 items-center justify-center rounded-2xl border border-border text-primary">
                 <step.icon aria-hidden="true" className="size-5" />
               </span>
-              <span className="num text-xs text-accent">0{i + 1}</span>
+              <span className="num text-sm font-bold text-primary">0{i + 1}</span>
             </div>
             <h3 className="mt-4 text-xl font-semibold leading-[1.6]">
               {step.title}

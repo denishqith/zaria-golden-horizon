@@ -281,7 +281,7 @@ export function AiSupportWidget() {
             )}
           </div>
 
-          <div className="flex gap-1.5 overflow-x-auto px-3.5 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex flex-wrap gap-1.5 px-3.5 pb-2">
             {QUICK.map((q) => (
               <button key={q} type="button" onClick={() => ask(q)} className="shrink-0 rounded-full border border-blue-200 bg-blue-50/70 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-100 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
                 {q}

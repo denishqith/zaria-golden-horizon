@@ -44,7 +44,7 @@ function Index() {
     : ["Ks ဖြင့် ဈေးပြ", "KBZPay / WavePay", "1,000 Ks မှ စတင်", "@zariasocialboost"];
   return (
     <main className="hero-grid-bg overflow-x-clip">
-      <section className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pb-16 lg:pt-16">
+      <section className="mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 sm:pt-12 lg:px-8 lg:pb-16 lg:pt-16">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="space-y-6 lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3.5 py-1.5 text-xs font-bold leading-[1.7] text-blue-700 dark:border-blue-500/30 dark:bg-blue-600/15 dark:text-blue-100">
@@ -63,9 +63,17 @@ function Index() {
               <a href="#catalogue" className="inline-flex h-12 items-center gap-2 rounded-full bg-blue-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 sm:text-base">
                 {en ? "View rates" : "ဈေးနှုန်းများ ကြည့်မယ်"} <ArrowRight className="size-4" />
               </a>
-              <Link to="/auth" search={{ mode: "signup" }} className="hairline-card inline-flex h-12 items-center rounded-full px-6 text-sm font-bold transition hover:border-blue-500 sm:text-base">
-                {en ? "Create account" : "အကောင့်ဖွင့်မယ်"}
-              </Link>
+              {!ready ? (
+                <Skeleton className="h-12 w-40 rounded-full" />
+              ) : user ? (
+                <Link to="/new-order" className="hairline-card inline-flex h-12 items-center rounded-full px-6 text-sm font-bold transition hover:border-blue-500 sm:text-base">
+                  {en ? "New order" : "Order တင်မယ်"}
+                </Link>
+              ) : (
+                <Link to="/auth" search={{ mode: "signup" }} className="hairline-card inline-flex h-12 items-center rounded-full px-6 text-sm font-bold transition hover:border-blue-500 sm:text-base">
+                  {en ? "Create account" : "အကောင့်ဖွင့်မယ်"}
+                </Link>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-2.5 pt-2 text-xs font-semibold">
               {pills.map((pill) => (
@@ -92,7 +100,7 @@ function Index() {
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
                   <p className="text-xs font-bold uppercase tracking-wider text-blue-600">Welcome Back</p>
-                  <h2 className="text-xl font-extrabold leading-[1.5]">{en ? "Sign in to ZARIA" : "ZARIA အကောင့်ထဲ ဝင်ပါ"}</h2>
+                  <h2 className="text-xl font-extrabold leading-[1.5]">{user ? (en ? "Welcome back" : "ပြန်လာတာကြိုဆိုပါတယ်") : en ? "Sign in to ZARIA" : "ZARIA အကောင့်ထဲ ဝင်ပါ"}</h2>
                 </div>
                 <img src={icon} alt="" className="size-10 shrink-0 object-contain" />
               </div>

@@ -389,3 +389,26 @@ button,a,input,select{transition:all .18s ease}
 :focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.snow-dots{display:none}}
+
+/* Modern SaaS redesign (preview adaptation) */
+:root{--background:#F3F6FB;--foreground:#0F172A;--card:#FFFFFF;--muted:#F8FAFC;--secondary:#F8FAFC;--muted-foreground:#64748B;--border:rgba(15,23,42,.08);--input:rgba(15,23,42,.14)}
+.dark{--background:#0B1120;--foreground:#F8FAFC;--card:#111827;--muted:#172033;--secondary:#172033;--muted-foreground:#94A3B8;--border:rgba(148,163,184,.16);--input:rgba(148,163,184,.28)}
+body{background:var(--background)!important;font-family:"Plus Jakarta Sans","Noto Sans Myanmar","Padauk","Pyidaungsu",-apple-system,BlinkMacSystemFont,sans-serif!important;line-height:1.7}
+html[lang="my"] body{line-height:1.78}
+h1,h2,h3{font-family:"Plus Jakarta Sans","Noto Sans Myanmar","Padauk","Pyidaungsu",sans-serif!important}
+.hairline-card,[data-slot="card"]{background:var(--card)!important;backdrop-filter:none;border:1px solid var(--border)!important;border-radius:1rem!important;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.08)!important}
+.dark .hairline-card,.dark [data-slot="card"]{box-shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px -12px rgba(0,0,0,.5)!important}
+header{background:rgba(255,255,255,.88)!important;backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.dark header{background:rgba(11,17,32,.88)!important}
+.hero-grid-bg{background-image:radial-gradient(circle at 18% 20%,rgba(37,99,235,.12),transparent 42%),radial-gradient(circle at 82% 14%,rgba(59,130,246,.10),transparent 36%)}
+.dark .hero-grid-bg{background-image:radial-gradient(circle at 18% 20%,rgba(37,99,235,.22),transparent 42%),radial-gradient(circle at 82% 14%,rgba(59,130,246,.14),transparent 36%)}
+.eyebrow{font-family:"Plus Jakarta Sans","Noto Sans Myanmar","Padauk","Pyidaungsu",sans-serif;color:#2563EB;font-weight:700}
+input,select,textarea{background:var(--muted)!important;border:1px solid var(--border)!important}
+.dark input,.dark select,.dark textarea{background:#172033!important;color:#F8FAFC!important}
+.saas-marquee{overflow:hidden;border-block:1px solid var(--border);background:rgba(255,255,255,.7);padding:.75rem 0}
+.dark .saas-marquee{background:rgba(15,23,42,.6)}
+.saas-marquee-track{display:flex;width:max-content;animation:marquee-x 28s linear infinite;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-foreground)}
+.saas-marquee:hover .saas-marquee-track{animation-play-state:paused}
+.saas-marquee-track span{margin-inline:1.5rem;white-space:nowrap}
+.saas-marquee-track b{color:#2563EB;margin-inline:.5rem}
+@media(prefers-reduced-motion:reduce){.saas-marquee-track{animation:none}}

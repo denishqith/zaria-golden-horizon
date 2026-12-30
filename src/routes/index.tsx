@@ -9,6 +9,8 @@ import { useSession } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/lib/language";
 import { HomeFaq, HowItWorks, PaymentsSection, PlatformGrid, ServiceTerms } from "@/components/HomeSections";
+import { PlatformLogo } from "@/components/PlatformLogo";
+import { PaymentLogo } from "@/components/PaymentLogo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -77,7 +79,7 @@ function Index() {
           <div className="relative space-y-4 lg:col-span-5">
             <div className="hairline-card flex items-center justify-between gap-3 rounded-2xl p-3.5 sm:ml-6">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-sky-500/15 text-sm font-bold text-sky-600 dark:text-sky-400">TG</span>
+                <PlatformLogo platform="Telegram" className="size-11 rounded-xl [&_svg]:size-6" />
                 <div>
                   <p className="text-sm font-bold leading-snug">Telegram · TikTok · FB · IG</p>
                   <p className="text-xs text-muted-foreground">Followers, Likes, Views, Members</p>
@@ -115,8 +117,8 @@ function Index() {
               <div className="flex items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
                 <span>{en ? "Top up with:" : "ငွေဖြည့်ရန်:"}</span>
                 <span className="flex items-center gap-2">
-                  <span className="rounded-lg bg-[#005BAC] px-2.5 py-1 text-[11px] font-bold tracking-tight text-white">KBZPay</span>
-                  <span className="rounded-lg bg-[#FFCC00] px-2.5 py-1 text-[11px] font-bold tracking-tight text-slate-900">WavePay</span>
+                  <PaymentLogo method="KBZPay" className="size-11 rounded-xl shadow-sm ring-1 ring-black/5" />
+                  <PaymentLogo method="WavePay" className="size-11 rounded-xl shadow-sm ring-1 ring-black/5" />
                 </span>
               </div>
             </div>

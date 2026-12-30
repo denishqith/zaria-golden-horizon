@@ -19,3 +19,5 @@ export function StatusBadge({ status }: { status: string }) {
     </span>
   );
 }
+
+export function StatusLegend(){const items:[string,string][]=[["Pending","စောင့်နေဆဲ"],["In progress","လုပ်နေဆဲ"],["Partial","တစ်စိတ်တစ်ပိုင်း ပြီးပြီ"],["Completed","ပြီးပြီ"],["Canceled","ပယ်ဖျက်ပြီး"]];return <section aria-label="Order status guide" className="hairline-card mb-6 flex flex-wrap gap-2 p-4">{items.map(([s,d])=><span key={s} className="inline-flex items-center gap-2 text-xs"><StatusBadge status={s}/>{d}</span>)}</section>}

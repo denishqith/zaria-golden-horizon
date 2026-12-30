@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Search, Copy, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { formatKs, rateUnit, matchesPlatform, PLATFORMS, type Platform } from "@/lib/pricing";
+import { formatKs, rateUnit, serviceCharge, matchesPlatform, PLATFORMS, type Platform } from "@/lib/pricing";
 import { PlatformPills } from "@/components/PlatformPills";
 import { Input } from "@/components/ui/input";
 import { PlatformLogo, platformForService } from "@/components/PlatformLogo";
@@ -41,7 +41,8 @@ export function useServices() {
 const PAGE = 6;
 
 export function ServiceCatalog() {
-  const { data = [], isLoading, error } = useServices();
+  const { data = [], isLoading, error, refetch } = useServices();
+  const [quick,setQuick]=useState(""); const [copied,setCopied]=useState<string|null>(null); const [calcQty,setCalcQty]=useState<Record<string,string>>({});
   const { user } = useSession();
   const [platform, setPlatform] = useState<Platform>("All");
   const [q, setQ] = useState("");
@@ -54,11 +55,12 @@ export function ServiceCatalog() {
     const rows = data
       .filter((s) => matchesPlatform(`${s.category} ${s.name}`, platform))
       .filter((s) => category === "All" || s.category === category)
-      .filter((s) => !q || `${s.api_service_id} ${s.name} ${s.category}`.toLowerCase().includes(q.toLowerCase()));
+      .filter((s) => !quick || `${s.name} ${s.description??""}`.toLowerCase().includes(quick.toLowerCase()))
+      .filter((s) => !q || q.toLowerCase().split(/\s+/).every(w=>`${s.api_service_id} ${s.name} ${s.category}`.toLowerCase().includes(w)));
     const map = new Map<string, any[]>();
     for (const s of rows) map.set(s.category, [...(map.get(s.category) ?? []), s]);
     return [...map.entries()];
-  }, [data, platform, category, q]);
+  }, [data, platform, category, q, quick]);
 
   const categories = useMemo(() => [...new Set(data
     .filter((s) => matchesPlatform(`${s.category} ${s.name}`, platform))
@@ -80,6 +82,7 @@ export function ServiceCatalog() {
         </dl>
       </section>
       <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex flex-wrap gap-2">{["Refill","NonDrop","Instant"].map(c=><Button key={c} size="sm" variant={quick===c?"default":"outline"} aria-pressed={quick===c} onClick={()=>{setQuick(quick===c?"":c);setPage(1)}}>{c==="Instant"?"Instant Start":c}</Button>)}</div>
         <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setCategory("All"); setPage(1); }} options={PLATFORMS} />
         <div className="flex w-full flex-col gap-3 md:max-w-sm md:self-end">
           <div className="relative w-full">
@@ -97,8 +100,8 @@ export function ServiceCatalog() {
       </div>
 
       {isLoading && <div className="mt-6"><RowsSkeleton /></div>}
-      {error && <p role="alert" className="mt-6 text-destructive">Could not load services.</p>}
-      {!isLoading && !error && groups.length === 0 && <p className="glass mt-6 rounded-2xl p-6 text-sm text-muted-foreground">No services found.</p>}
+      {error && <div role="alert" className="glass mt-6 rounded-2xl p-6"><p className="text-destructive">Could not load services.</p><Button className="mt-3" onClick={()=>refetch()}>Retry</Button></div>}
+      {!isLoading && !error && groups.length === 0 && <div className="glass mt-6 rounded-2xl p-6 text-sm text-muted-foreground"><p>No services found.</p><Button className="mt-3" variant="outline" onClick={()=>{setQ("");setQuick("");setCategory("All");setPlatform("All");setPage(1)}}>Reset filters</Button></div>}
 
       <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
         {visibleGroups.map(([cat, items]) => (
@@ -114,11 +117,11 @@ export function ServiceCatalog() {
                   <Collapsible asChild open={detailId === s.id} onOpenChange={(open) => setDetailId(open ? s.id : null)}>
                   <div className="min-w-0">
                     <CollapsibleTrigger asChild><Button variant="link" className="h-auto max-w-full justify-start whitespace-normal my-text py-1 text-left text-sm leading-[1.8] text-foreground">{s.name}</Button></CollapsibleTrigger>
-                    <span className="num mt-1 inline-flex rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px]">Service ID: {s.api_service_id}</span><p className="num text-[11px] text-muted-foreground">{s.min_order.toLocaleString()}–{s.max_order.toLocaleString()}</p>
+                    <span className="num mt-1 inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px]">Service ID: {s.api_service_id}<button type="button" aria-label={`Copy Service ID ${s.api_service_id}`} onClick={async()=>{await navigator.clipboard.writeText(String(s.api_service_id));setCopied(s.id);setTimeout(()=>setCopied(null),1500)}}>{copied===s.id?<Check className="size-3"/>:<Copy className="size-3"/>}</button>{copied===s.id&&"Copied"}</span><p className="num text-[11px] text-muted-foreground">{s.min_order.toLocaleString()}–{s.max_order.toLocaleString()}</p>
                     {s.average_time && <p className="mt-1 text-xs text-muted-foreground">Average time: {s.average_time}</p>}
                     <CollapsibleContent className="mt-2 space-y-3">
                       <p className="whitespace-pre-line text-xs leading-[1.85] text-muted-foreground [overflow-wrap:anywhere]">{s.description || "No description provided."}</p>
-                      <Button asChild size="sm">{user
+                      <label className="block text-xs">Quantity <Input type="number" min={s.min_order} value={calcQty[s.id]??s.min_order} onChange={e=>setCalcQty(v=>({...v,[s.id]:e.target.value}))} className="mt-1"/></label><p className="num text-sm font-semibold">ခန့်မှန်း: {formatKs(serviceCharge(Number(calcQty[s.id]??s.min_order)||0,s))}</p><Button asChild size="sm">{user
                         ? <Link to="/new-order" search={{ serviceId: s.id, quantity: s.min_order }}>Order this</Link>
                         : <Link to="/auth" search={{ redirect: "new-order", serviceId: s.id, quantity: s.min_order }}>Sign in to order</Link>}
                       </Button>

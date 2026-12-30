@@ -18,7 +18,7 @@ export function SiteFooter() {
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link to="/refund" className="hover:text-foreground">Refund</Link>
         </nav>
-        <p className="text-xs">© 2026 Zaria · Myanmar · Premium growth, local price.</p>
+        <p className="text-xs">© {new Date().getFullYear()} Zaria · Myanmar · Premium growth, local price.</p>
       </div>
     </footer>
   );

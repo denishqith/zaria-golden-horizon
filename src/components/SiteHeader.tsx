@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { PROMO_BANNER } from "@/lib/site-config";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { LogOut, Menu, X } from "lucide-react";
@@ -118,9 +119,7 @@ export function SiteHeader() {
         </div>
       )}
     </header>
-    <div className="newyear-banner" aria-label="Happy New Year 2027">
-      <span>✦</span><span>Happy New Year 2027</span><span>✦</span>
-    </div>
+    {PROMO_BANNER.enabled && new Date() < new Date(PROMO_BANNER.expiresAt) && <div className="newyear-banner" aria-label={PROMO_BANNER.text}><span>✦</span><span>{PROMO_BANNER.text}</span><span>✦</span></div>}
     </div>
   );
 }

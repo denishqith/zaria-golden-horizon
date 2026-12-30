@@ -39,7 +39,7 @@ function Index() {
   const [topupOpen, setTopupOpen] = useState(false);
   const { en } = useLanguage();
   return (
-    <main>
+    <main className="hero-grid-bg">
       <Dialog open={topupOpen} onOpenChange={setTopupOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>An account is needed to top up</DialogTitle><DialogDescription>Create an account or sign in before adding funds. Minimum top-up: 1,000 Ks. Payments: KBZPay / WavePay. Payment account details are available only after sign-in.</DialogDescription></DialogHeader>
@@ -114,6 +114,7 @@ function Index() {
       <div className="mt-7 flex flex-wrap justify-center gap-2 text-sm font-medium"><span className="rounded-full border px-4 py-2">KBZPay / WavePay</span><span className="rounded-full border px-4 py-2">1,000 Ks ကနေ စတင်</span><span className="rounded-full border px-4 py-2">ဈေးကို ကျပ်နဲ့ ပြထားတယ်</span></div>
       </section>
 
+      <div aria-hidden="true" className="saas-marquee"><div className="saas-marquee-track">{[0,1].map(i=>(<span key={i}>TikTok <b>✦</b> Facebook <b>✦</b> Instagram <b>✦</b> Telegram <b>✦</b> Followers <b>✦</b> Likes <b>✦</b> Views <b>✦</b> Members <b>✦</b></span>))}</div></div>
       <FirstVisitGuide />
 
       <PremiumTrustCards />

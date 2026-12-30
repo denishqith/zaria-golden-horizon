@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 export type Lang = "my" | "en";
 export const getLang = (): Lang => (typeof localStorage !== "undefined" && localStorage.getItem("zaria-lang") === "en" ? "en" : "my");
+export const LANGUAGE_INIT_SCRIPT = `(function(){try{var l=localStorage.getItem("zaria-lang")==="en"?"en":"my";document.documentElement.lang=l;document.documentElement.dataset.lang=l;document.documentElement.classList.add("lang-pending");}catch(e){}})();`;
 export function setLanguage(lang: Lang) { localStorage.setItem("zaria-lang", lang); window.location.reload(); }
 export function useLanguage() {
   const [lang, setLangState] = useState<Lang>(getLang);
@@ -161,7 +162,50 @@ const EN_MY: Record<string,string> = {
  "Balance": "လက်ကျန်ငွေ",
  "Log out": "ထွက်မယ်",
  "Settings": "ဆက်တင်များ",
- "English": "English"
+ "English": "English",
+ "Services & rates": "ဝန်ဆောင်မှုနဲ့ ဈေးနှုန်း",
+ "Free lessons": "အခမဲ့ သင်ခန်းစာများ",
+ "Terms": "စည်းမျဉ်းများ",
+ "Privacy": "ကိုယ်ရေးအချက်အလက်",
+ "Refund": "ငွေပြန်အမ်းခြင်း",
+ "Support ticket": "အကူအညီ တောင်းရန်",
+ "© 2026 Zaria · Myanmar · Premium growth, local price.": "© 2026 Zaria · မြန်မာ · ဈေးနှုန်း ကျပ်နဲ့ ပြထားပါတယ်။",
+ "Zaria Journal": "Zaria",
+ "“Every audience starts with a single, patient step.”": "“ပရိသတ်တိုင်းဟာ တစ်ဆင့်ချင်း စတင်တာပါ။”",
+ "Join creators across Yangon, Mandalay and beyond who use Zaria to grow with clarity — transparent prices, local payments, no noise.": "ဈေးနှုန်း ရှင်းရှင်းလင်းလင်း၊ KBZPay / WavePay နဲ့ ငွေဖြည့်ပြီး Zaria ကို သုံးနိုင်ပါတယ်။",
+ "KBZPay · WavePay · Kyat pricing": "KBZPay · WavePay · ဈေးနှုန်း ကျပ်",
+ "Sign in or create an account to continue.": "ဆက်လုပ်ဖို့ အကောင့်ဝင်ပါ၊ ဒါမှမဟုတ် အကောင့်ဖွင့်ပါ။",
+ "An account is needed to top up. Minimum top-up: 1,000 Ks. Payments: KBZPay / WavePay. Sign in or create an account to see payment details.": "ငွေဖြည့်ဖို့ အကောင့်လိုပါတယ်။ အနည်းဆုံး 1,000 Ks ပါ။ KBZPay / WavePay နဲ့ ဖြည့်နိုင်ပါတယ်။ ငွေလွှဲအချက်အလက် ကြည့်ဖို့ အကောင့်ဝင်ပါ၊ ဒါမှမဟုတ် အကောင့်ဖွင့်ပါ။",
+ "Email": "အီးမေးလ်",
+ "Password": "စကားဝှက်",
+ "Full name": "နာမည် အပြည့်အစုံ",
+ "Forgot password?": "စကားဝှက် မေ့နေလား?",
+ "Password: use 8–72 characters.": "စကားဝှက် 8–72 လုံး သုံးပါ။",
+ "Before creating an account, read our": "အကောင့်မဖွင့်ခင်",
+ "Privacy policy": "ကိုယ်ရေးအချက်အလက် စည်းမျဉ်း",
+ "and": "နဲ့",
+ "Hide password": "စကားဝှက် ဖျောက်ရန်",
+ "Show password": "စကားဝှက် ပြရန်",
+ "Reset your password": "စကားဝှက် အသစ်ပြောင်းရန်",
+ "Send reset link": "Reset link ပို့မယ်",
+ "Ordering": "Order တင်ခြင်း",
+ "Wallet and payments": "Wallet နဲ့ ငွေပေးချေမှု",
+ "Choose an available service and check its description, quantity limits and displayed charge before placing an order. Provide the correct target link. Delivery times depend on the service; no universal start time or growth result is guaranteed.": "Order မတင်ခင် service ရဲ့ description၊ အနည်းဆုံး/အများဆုံး ပမာဏနဲ့ စုစုပေါင်း ဈေးကို စစ်ပါ။ Link အမှန် ထည့်ပါ။ ကြာချိန်က service တစ်ခုနဲ့ တစ်ခု မတူပါဘူး။ စတင်ချိန်နဲ့ ရလဒ်ကို အာမမခံပါ။",
+ "Send payment only to the accounts displayed on Add funds. The minimum top-up is 1,000 Ks. Requests require review before credit is added. Do not submit the same transaction again while it is pending.": "Add Funds မှာ ပြထားတဲ့ အကောင့်ကိုပဲ လွှဲပါ။ အနည်းဆုံး 1,000 Ks ပါ။ Admin စစ်ပြီးမှ wallet ထဲ ငွေဝင်ပါတယ်။ စစ်နေတုန်း ပြေစာအတူတူကို ထပ်မတင်ပါနဲ့။",
+ "For account, payment or order questions, contact @zariasocialboost on Telegram. Never send your password or a payment PIN to support.": "အကောင့်၊ ငွေဖြည့်တာ၊ order အကြောင်း မေးချင်ရင် Telegram @zariasocialboost ကို ဆက်သွယ်ပါ။ စကားဝှက်နဲ့ PIN ကို ဘယ်သူ့ကိုမှ မပို့ပါနဲ့။",
+ "Information saved": "သိမ်းထားတဲ့ အချက်အလက်",
+ "How it is used": "ဘယ်လို သုံးလဲ",
+ "Questions": "မေးချင်တာများ",
+ "Zaria saves account information, wallet balances, service orders and target links, and top-up amounts, payment methods and transaction digits. Uploaded receipt screenshots are stored when you provide them.": "Zaria မှာ အကောင့်အချက်အလက်၊ wallet လက်ကျန်၊ order နဲ့ link တွေ၊ ငွေဖြည့်ပမာဏ၊ ငွေလွှဲနည်းနဲ့ transaction ဂဏန်းတွေ သိမ်းထားပါတယ်။ ပြေစာပုံ တင်ရင် အဲဒီပုံကိုလည်း သိမ်းထားပါတယ်။",
+ "This information is used to provide your account, process orders, review payments and help with support. Administrators can review customers, orders and payments. The service provider receives the service ID, target link and quantity needed to fulfil an order.": "ဒီအချက်အလက်တွေကို အကောင့်သုံးဖို့၊ order လုပ်ဖို့၊ ငွေဖြည့်တာ စစ်ဖို့နဲ့ အကူအညီပေးဖို့ သုံးပါတယ်။ Admin က customer၊ order နဲ့ ငွေဖြည့်တာတွေကို စစ်နိုင်ပါတယ်။ Provider ကိုတော့ Service ID၊ link နဲ့ အရေအတွက်ပဲ ပို့ပါတယ်။",
+ "Contact @zariasocialboost on Telegram for questions about your account or information. Avoid uploading unrelated personal information in receipts. This page does not claim a certification, guaranteed deletion deadline or legal compliance status.": "အကောင့်နဲ့ အချက်အလက်အကြောင်း မေးချင်ရင် Telegram @zariasocialboost ကို ဆက်သွယ်ပါ။ ပြေစာထဲမှာ မလိုတဲ့ ကိုယ်ရေးအချက်အလက် မပါအောင် သတိထားပါ။",
+ "Rejected orders": "ပယ်ချခံရတဲ့ order",
+ "Unclear responses": "အဖြေ မရှင်းတဲ့ အခြေအနေ",
+ "Other requests": "တခြား တောင်းဆိုမှုများ",
+ "When the provider explicitly rejects an order after the wallet charge is reserved, the app returns that charge to the wallet and marks the order Refunded. The same order is not refunded twice.": "Provider က order ကို ပယ်ချရင် ဖြတ်ထားတဲ့ ငွေ wallet ထဲ ပြန်ဝင်ပြီး Refunded လို့ ပြပါတယ်။ Order တစ်ခုကို နှစ်ခါ ပြန်မအမ်းပါ။",
+ "If a connection fails or the provider response is unclear, the order is marked Needs review. An automatic refund is not promised because the provider may already have accepted the order. Contact support before placing it again.": "လိုင်းပြတ်တာ၊ provider အဖြေ မရှင်းတာဖြစ်ရင် Needs review လို့ ပြပါတယ်။ Provider က လက်ခံပြီးသား ဖြစ်နိုင်လို့ အလိုအလျောက် ငွေပြန်အမ်းမယ်လို့ အာမမခံပါ။ ထပ်မတင်ခင် support ကို မေးပါ။",
+ "For partial delivery, cancellation, payment mistakes or another refund question, contact @zariasocialboost with your order or transaction details. A canceled status alone does not mean money has been returned. Refill and cancellation availability depend on the service; no universal refund period or cash-withdrawal promise is made.": "တစ်စိတ်တစ်ပိုင်း ရတာ၊ cancel လုပ်ချင်တာ၊ ငွေမှားလွှဲတာ၊ refund မေးချင်တာရှိရင် Order ID နဲ့ @zariasocialboost ကို ဆက်သွယ်ပါ။ Cancel ဖြစ်ရုံနဲ့ ငွေပြန်ရပြီလို့ မဆိုလိုပါ။ Refill နဲ့ cancel ရမရက service ပေါ် မူတည်ပါတယ်။",
+ "Contact Support · @zariasocialboost": "အကူအညီ · @zariasocialboost"
 };
 const sorted = Object.entries(MY_EN).sort((a,b)=>b[0].length-a[0].length);
 function translateText(text: string, lang: Lang): string {
@@ -196,6 +240,7 @@ export function initLanguageTranslator() {
     } finally { busy = false; }
   };
   apply(document.body);
+  document.documentElement.classList.remove("lang-pending");
   const obs = new MutationObserver((ms) => { for (const m of ms) { if (m.type === "characterData") apply(m.target.parentNode || document.body); m.addedNodes.forEach((n)=>apply(n)); } });
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   return () => obs.disconnect();

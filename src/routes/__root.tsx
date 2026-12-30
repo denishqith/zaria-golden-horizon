@@ -24,7 +24,7 @@ import { MotionEffects } from "@/components/MotionEffects";
 import { AiSupportWidget } from "@/components/AiSupportWidget";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { APPEARANCE_INIT_SCRIPT } from "@/components/AppearanceMenu";
-import { initLanguageTranslator } from "@/lib/language";
+import { initLanguageTranslator, LANGUAGE_INIT_SCRIPT } from "@/lib/language";
 
 function NotFoundComponent() {
   return (
@@ -108,10 +108,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="my">
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LANGUAGE_INIT_SCRIPT }} />
       </head>
       <body>
         {children}

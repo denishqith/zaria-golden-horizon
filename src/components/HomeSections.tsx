@@ -293,7 +293,7 @@ export function FirstVisitGuide() {
     {
       icon: ListChecks,
       title: "ဘယ် platform တွေအတွက်လဲ?",
-      text: "TikTok · Facebook · Instagram · Telegram",
+      text: "TikTok · Facebook · Instagram · Telegram · Other",
     },
     {
       icon: ArrowRight,

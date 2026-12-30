@@ -41,6 +41,10 @@ function AuthPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(false);
+  const [fails, setFails] = useState(0);
+  const [cooldown, setCooldown] = useState(0);
+  useEffect(()=>{ if(cooldown<=0) return; const t=setInterval(()=>setCooldown(c=>Math.max(0,c-1)),1000); return ()=>clearInterval(t); },[cooldown]);
+  const noteFail=()=>{ const n=fails+1; setFails(n); if(n>=3) setCooldown(30); };
 
   useEffect(() => {
     const destination = authDestination({ redirect, serviceId, quantity, topup });
@@ -59,7 +63,7 @@ function AuthPage() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email: email.data, password: String(f.get("password")) });
     setBusy(false);
-    if (error) toast.error(error.message);
+    if (error) { noteFail(); toast.error(error.message); }
   }
 
   async function signUp(e: React.FormEvent<HTMLFormElement>) {
@@ -79,7 +83,7 @@ function AuthPage() {
       options: { emailRedirectTo: window.location.origin, data: { full_name: name.slice(0, 100) } },
     });
     setBusy(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { noteFail(); toast.error(error.message); return; }
     if (!data.session) toast.success("Check your email to confirm your account.");
   }
 
@@ -102,6 +106,7 @@ function AuthPage() {
           <p className="mt-2 text-sm text-muted-foreground">Sign in or create an account to continue.</p>
 
           {topup && <p role="status" className="glass mt-4 rounded-xl p-4 text-sm">An account is needed to top up. Minimum top-up: 1,000 Ks. Payments: KBZPay / WavePay. Sign in or create an account to see payment details.</p>}
+          {cooldown>0 && <p role="alert" className="mt-4 text-sm text-destructive">Too many attempts. Please wait {cooldown} seconds and try again.</p>}
           <Tabs className="mt-8" value={mode === "signup" ? "signup" : "signin"} onValueChange={(value) => navigate({ to: "/auth", search: { ...search, mode: value === "signup" ? "signup" : undefined }, replace: true })}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">Sign in</TabsTrigger>
@@ -111,7 +116,7 @@ function AuthPage() {
               <form onSubmit={signIn} className="mt-4 space-y-4">
                 <Field label="Email" name="email" type="email" />
                 <Field label="Password" name="password" type="password" />
-                <Button className="w-full" disabled={busy}>{busy?"Signing in…":"Sign in"}</Button>
+                <Button className="w-full" disabled={busy||cooldown>0}>{cooldown>0?`Wait ${cooldown}s`:busy?"Signing in…":"Sign in"}</Button>
                 <button type="button" onClick={() => setForgot(true)} className="w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline">
                   Forgot password?
                 </button>
@@ -125,7 +130,7 @@ function AuthPage() {
                 <Field label="Password" name="password" type="password" autoComplete="new-password" />
                 <Field label="Confirm password" name="confirm" type="password" autoComplete="new-password" />
                 <p className="text-xs text-muted-foreground">Before creating an account, read our <Link to="/terms" className="text-primary underline">Terms</Link> and <Link to="/privacy" className="text-primary underline">Privacy policy</Link>.</p>
-                <Button className="w-full" disabled={busy}>{busy?"Creating…":"Create account"}</Button>
+                <Button className="w-full" disabled={busy||cooldown>0}>{cooldown>0?`Wait ${cooldown}s`:busy?"Creating…":"Create account"}</Button>
               </form>
             </TabsContent>
           </Tabs>
@@ -173,7 +178,7 @@ function ForgotDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
     const r = emailSchema.safeParse(email);
     if (!r.success) { toast.error(r.error.issues[0]?.message); return; }
     const { error } = await supabase.auth.resetPasswordForEmail(r.data, { redirectTo: `${window.location.origin}/reset-password` });
-    if (error) { toast.error(error.message); return; }
+    if (error) { noteFail(); toast.error(error.message); return; }
     toast.success("Reset link sent. Check your inbox.");
     onOpenChange(false);
   }

@@ -371,3 +371,6 @@ button:active{transform:scale(.97)}
 /* UI fixes batch */
 body{font-family:'Noto Sans Myanmar','Padauk','Pyidaungsu',system-ui,sans-serif}
 [class*="animate"],[style*="opacity: 0"]{opacity:1!important}
+/* Remaining UI fixes */
+.grid{align-items:start}
+canvas{pointer-events:none!important}

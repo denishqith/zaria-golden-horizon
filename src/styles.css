@@ -374,3 +374,9 @@ body{font-family:'Noto Sans Myanmar','Padauk','Pyidaungsu',system-ui,sans-serif}
 /* Remaining UI fixes */
 .grid{align-items:start}
 canvas{pointer-events:none!important}
+
+/* Banner, confetti, flash fixes */
+.newyear-banner{width:100%;margin-top:.5rem;border-radius:999px;background:linear-gradient(90deg,#101c3f,#1e2a5a,#101c3f);position:relative;z-index:70;box-sizing:border-box}
+.snow-dots{z-index:0!important}
+.page-fade,footer{position:relative;z-index:2}
+html.lang-pending header a,html.lang-pending header button{visibility:hidden}

@@ -387,3 +387,5 @@ h1,h2,h3{line-height:1.4}
 @media(max-width:640px){body{padding-bottom:96px}}
 button,a,input,select{transition:all .18s ease}
 :focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.snow-dots{display:none}}

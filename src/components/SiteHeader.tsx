@@ -19,7 +19,7 @@ const appLinks = [
 ] as const;
 
 export function SiteHeader() {
-  const { user } = useSession();
+  const { user, ready } = useSession();
   const { data } = useProfile(user?.id);
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -35,6 +35,7 @@ export function SiteHeader() {
   const name = data?.profile?.full_name || user?.email?.split("@")[0] || "";
 
   return (
+    <>
     <div className="sticky top-2 z-[70] mx-auto w-[calc(100%-1rem)] max-w-6xl">
     <header className={`relative z-10 overflow-visible glass ${open ? "rounded-3xl" : "rounded-full"}`}>
       <div className="mx-auto flex h-14 items-center justify-between px-4 sm:px-5">
@@ -85,8 +86,12 @@ export function SiteHeader() {
             </nav>
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <AppearanceMenu />
-              <Button asChild variant="outline" size="sm" className="hidden h-9 shrink-0 rounded-full px-3 text-sm font-semibold min-[480px]:inline-flex sm:px-4"><Link to="/auth">Sign in</Link></Button>
-              <Button asChild size="sm" className="h-9 shrink-0 rounded-full bg-blue-600 px-3 text-sm font-bold text-white hover:bg-blue-700 sm:px-4"><Link to="/auth" search={{ mode: "signup" }}>Get started</Link></Button>
+              {ready && (
+                <>
+                  <Button asChild variant="outline" size="sm" className="hidden h-9 shrink-0 rounded-full px-3 text-sm font-semibold min-[480px]:inline-flex sm:px-4"><Link to="/auth">Sign in</Link></Button>
+                  <Button asChild size="sm" className="h-9 shrink-0 rounded-full bg-blue-600 px-3 text-sm font-bold text-white hover:bg-blue-700 sm:px-4"><Link to="/auth" search={{ mode: "signup" }}>Get started</Link></Button>
+                </>
+              )}
               <button onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card/60 text-foreground lg:hidden">
                 {open ? <X className="size-5" /> : <Menu className="size-5" />}
               </button>
@@ -130,8 +135,13 @@ export function SiteHeader() {
         </div>
       )}
     </header>
-    {PROMO_BANNER.enabled && new Date() < new Date(PROMO_BANNER.expiresAt) && <div className="newyear-banner" aria-label={PROMO_BANNER.text}><span>✦</span><span>{PROMO_BANNER.text}</span><span>✦</span></div>}
     </div>
+    {PROMO_BANNER.enabled && new Date() < new Date(PROMO_BANNER.expiresAt) && (
+      <div className="mx-auto w-[calc(100%-1rem)] max-w-6xl">
+        <div className="newyear-banner" aria-label={PROMO_BANNER.text}><span>✦</span><span>{PROMO_BANNER.text}</span><span>✦</span></div>
+      </div>
+    )}
+    </>
   );
 }
 

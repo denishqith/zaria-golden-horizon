@@ -31,7 +31,7 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl text-foreground">404</h1>
-        <h2 className="mt-4 text-xl text-foreground">Page not found</h2>
+        <h2 className="mt-4 text-xl text-foreground">Page not found · စာမျက်နှာ မတွေ့ပါ</h2>
         <p className="mt-2 text-sm text-muted-foreground">The page you're looking for doesn't exist or has been moved.</p>
         <div className="mt-6">
           <Link to="/" className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
@@ -85,13 +85,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Followers, likes and views for TikTok, Facebook, Instagram and Telegram. Pay with KBZPay or WavePay." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "ZARIA — Myanmar SMM" },
+      { name: "twitter:description", content: "TikTok, Facebook, Instagram, Telegram service များ — KBZPay / WavePay" },
+      { name: "twitter:image", content: "https://zariaboostmm.pages.dev/og-image.png" },
       { name: "theme-color", content: "#1d6fe0" },
       { property: "og:image", content: "https://zariaboostmm.pages.dev/og-image.png" },
       { property: "og:url", content: "https://zariaboostmm.pages.dev/" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "canonical", href: "https://zariaboostmm.pages.dev/" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

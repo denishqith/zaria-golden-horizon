@@ -71,6 +71,7 @@ function AuthPage() {
     if (!name) { toast.error("Please enter your name"); return; }
     if (!email.success) { toast.error(email.error.issues[0]?.message); return; }
     if (!pw.success) { toast.error(pw.error.issues[0]?.message); return; }
+    if (String(f.get("confirm")) !== pw.data) { toast.error("Passwords do not match"); return; }
     setBusy(true);
     const { data, error } = await supabase.auth.signUp({
       email: email.data,
@@ -110,7 +111,7 @@ function AuthPage() {
               <form onSubmit={signIn} className="mt-4 space-y-4">
                 <Field label="Email" name="email" type="email" />
                 <Field label="Password" name="password" type="password" />
-                <Button className="w-full" disabled={busy}>Sign in</Button>
+                <Button className="w-full" disabled={busy}>{busy?"Signing in…":"Sign in"}</Button>
                 <button type="button" onClick={() => setForgot(true)} className="w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline">
                   Forgot password?
                 </button>
@@ -122,8 +123,9 @@ function AuthPage() {
                 <Field label="Full name" name="name" />
                 <Field label="Email" name="email" type="email" />
                 <Field label="Password" name="password" type="password" autoComplete="new-password" />
+                <Field label="Confirm password" name="confirm" type="password" autoComplete="new-password" />
                 <p className="text-xs text-muted-foreground">Before creating an account, read our <Link to="/terms" className="text-primary underline">Terms</Link> and <Link to="/privacy" className="text-primary underline">Privacy policy</Link>.</p>
-                <Button className="w-full" disabled={busy}>Create account</Button>
+                <Button className="w-full" disabled={busy}>{busy?"Creating…":"Create account"}</Button>
               </form>
             </TabsContent>
           </Tabs>

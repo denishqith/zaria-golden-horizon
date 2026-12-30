@@ -431,3 +431,19 @@ export const recommendServices = createServerFn({ method: "POST" })
       .filter(Boolean) as { service: any; reason: string; quantity: number }[];
     return { summary: String(out.summary ?? ""), picks };
   });
+
+export const uploadReceipt = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ name: z.string().max(120), type: z.enum(["image/jpeg","image/png","image/webp"]), base64: z.string().max(7000000) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const bytes = Uint8Array.from(atob(data.base64), c => c.charCodeAt(0));
+    if (bytes.length > 5*1024*1024) throw new Error("Receipt must be under 5 MB");
+    const magic = data.type==="image/jpeg" ? bytes[0]===0xff&&bytes[1]===0xd8 : data.type==="image/png" ? bytes[0]===0x89&&bytes[1]===0x50 : bytes[0]===0x52&&bytes[8]===0x57;
+    if (!magic) throw new Error("Receipt file type does not match its contents");
+    const ext = data.type==="image/jpeg"?"jpg":data.type==="image/png"?"png":"webp";
+    const path = `${context.userId}/${crypto.randomUUID()}.${ext}`;
+    const db = await admin();
+    const { error } = await db.storage.from("receipts").upload(path, bytes, { contentType: data.type });
+    if (error) throw error;
+    return { path };
+  });

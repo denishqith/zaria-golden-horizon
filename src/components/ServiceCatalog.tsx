@@ -42,7 +42,7 @@ const PAGE = 6;
 
 export function ServiceCatalog() {
   const { data = [], isLoading, error, refetch } = useServices();
-  const [quick,setQuick]=useState(""); const [copied,setCopied]=useState<string|null>(null); const [calcQty,setCalcQty]=useState<Record<string,string>>({});
+  const [quick,setQuick]=useState(""); const [globalQty,setGlobalQty]=useState("1000"); const [copied,setCopied]=useState<string|null>(null); const [calcQty,setCalcQty]=useState<Record<string,string>>({});
   const { user } = useSession();
   const [platform, setPlatform] = useState<Platform>("All");
   const [q, setQ] = useState("");
@@ -70,24 +70,21 @@ export function ServiceCatalog() {
 
   return (
     <div>
-      <section aria-label="Service terms guide" className="hairline-card mb-6 rounded-3xl p-5 text-sm leading-[1.85]">
-        <h3 className="font-semibold leading-[1.75]">ဝန်ဆောင်မှုရွေးချယ်ရန် လမ်းညွှန် (Service terms)</h3>
-        <dl className="mt-3 space-y-2.5 leading-[1.85]">
-          <div><dt className="inline font-semibold">NR / ND / NonDrop: </dt><dd className="inline">NR သည် ပုံမှန်အားဖြင့် No Refill (ပြန်ဖြည့်မပေး)၊ ND / NonDrop သည် ပြန်မကျရန် ရည်ရွယ်သည့် service ဖြစ်သည်။ လုံးဝမကျဟု အာမခံခြင်းမဟုတ်ပါ။ Supplier description ကို စစ်ပါ။</dd></div>
-          <div><dt className="inline font-semibold">Refill: </dt><dd className="inline">လျော့သွားသည့် ပမာဏကို သတ်မှတ်ကာလနှင့် စည်းကမ်းအတွင်း ပြန်ဖြည့်ပေးခြင်းပါ။ Service တိုင်း မပါဝင်ပါ။</dd></div>
-          <div><dt className="inline font-semibold">Drip-feed: </dt><dd className="inline">တစ်ခါတည်းမပို့ဘဲ အချိန်ခြား၍ အပိုင်းလိုက်ပို့ခြင်းပါ။ ရရှိနိုင်မှုကို description တွင် စစ်ပါ။</dd></div>
-          <div><dt className="inline font-semibold">Instant Start: </dt><dd className="inline">စတင်မြန်ရန် ရည်ရွယ်ခြင်းပါ။ ချက်ချင်းပြီးစီးမည်ဟု အာမခံခြင်းမဟုတ်ပါ။</dd></div>
-          <div><dt className="inline font-semibold">Average time: </dt><dd className="inline">ယခင် orders အပေါ် အခြေခံသည့် ပျမ်းမျှကြာချိန်ပါ။ ခန့်မှန်းချက်သာဖြစ်ပြီး deadline မဟုတ်ပါ။</dd></div>
-          <div><dt className="inline font-semibold">S1–S5: </dt><dd className="inline">Supplier ၏ server / service အမျိုးအစား ခွဲခြားသည့် label များပါ။ အရည်အသွေးအဆင့်ဟု မယူဆပါနှင့်။ အသေးစိတ်ကို description တွင် စစ်ပါ။</dd></div>
-        </dl>
-      </section>
+      <div className="hairline-card mb-6 space-y-4 rounded-2xl p-4">
+        <div className="flex flex-col justify-between gap-3 border-b border-border pb-3 text-sm sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2 font-bold"><span className="rounded-md bg-blue-600/10 px-2 py-0.5 text-xs text-blue-600">Calculator</span><span className="leading-[1.75]">အရေအတွက် ရိုက်ပြီး ကျသင့်ငွေ ခန့်မှန်းကြည့်ပါ</span></div>
+          <div className="flex items-center gap-3">
+            <Input type="number" min={1} step={100} aria-label="Quantity" value={globalQty} onChange={(e)=>setGlobalQty(e.target.value)} className="num h-9 w-28 font-bold" />
+            <span className="text-xs leading-[1.7] text-muted-foreground">ခု အတွက် ကတ်တိုင်းမှာ ဈေးတွက်ပြထားပါတယ်</span>
+          </div>
+        </div>
       <div className="flex min-w-0 flex-col gap-5">
         <div className="flex flex-wrap gap-2">{["Refill","NonDrop","Instant"].map(c=><Button key={c} size="sm" variant={quick===c?"default":"outline"} aria-pressed={quick===c} onClick={()=>{setQuick(quick===c?"":c);setPage(1)}}>{c==="Instant"?"Instant Start":c}</Button>)}</div>
         <PlatformPills value={platform} onChange={(p) => { setPlatform(p); setCategory("All"); setPage(1); }} options={PLATFORMS} />
         <div className="flex w-full flex-col gap-3 md:max-w-sm md:self-end">
           <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input aria-label="Search services" placeholder="Search services by name or ID" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="glass rounded-full pl-9" />
+            <Input aria-label="Search services" placeholder="Service ID သို့မဟုတ် keyword ရှာမယ် (ဥပမာ tiktok, 102)" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="glass rounded-full pl-9" />
           </div>
           <Select value={category} onValueChange={(value) => { setCategory(value); setPage(1); }}>
             <SelectTrigger aria-label="Filter by category" className="glass w-full rounded-full"><SelectValue placeholder="All categories" /></SelectTrigger>
@@ -98,12 +95,13 @@ export function ServiceCatalog() {
           </Select>
         </div>
       </div>
+      </div>
 
       {isLoading && <div className="mt-6"><RowsSkeleton /></div>}
       {error && <div role="alert" className="glass mt-6 rounded-2xl p-6"><p className="text-destructive">Could not load services.</p><Button className="mt-3" onClick={()=>refetch()}>Retry</Button></div>}
       {!isLoading && !error && groups.length === 0 && <div className="glass mt-6 rounded-2xl p-6 text-sm text-muted-foreground"><p>No services found.</p><Button className="mt-3" variant="outline" onClick={()=>{setQ("");setQuick("");setCategory("All");setPlatform("All");setPage(1)}}>Reset filters</Button></div>}
 
-      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         {visibleGroups.map(([cat, items]) => (
           <div key={cat} className="hairline-card min-w-0 overflow-hidden rounded-3xl bg-white dark:bg-card">
             <div className="flex items-center justify-between gap-3 bg-primary/5 px-5 py-3.5">
@@ -128,7 +126,7 @@ export function ServiceCatalog() {
                     </CollapsibleContent>
                   </div>
                   </Collapsible>
-                  <span className="num shrink-0 text-right text-sm font-medium text-primary">{formatKs(s.selling_rate)}<span className="block text-[11px] text-muted-foreground">{rateUnit(s)}</span></span>
+                  <span className="num shrink-0 text-right text-base font-extrabold text-blue-600">{formatKs(s.selling_rate)}<span className="block text-[11px] font-semibold text-muted-foreground">{rateUnit(s)}</span><span className="block text-[11px] font-semibold text-muted-foreground">≈ {formatKs(serviceCharge(Number(globalQty)||0,s))} ({(Number(globalQty)||0).toLocaleString()})</span></span>
                 </li>
               ))}
               {items.length > 5 && <li className="px-5 py-2.5"><Button variant="link" className="h-auto p-0 text-xs" onClick={() => setExpanded(v => ({ ...v, [cat]: !v[cat] }))}>{expanded[cat] ? "Show fewer" : `+${items.length - 5} more`}</Button></li>}

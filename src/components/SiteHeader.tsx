@@ -38,10 +38,12 @@ export function SiteHeader() {
     <div className="sticky top-2 z-[70] mx-auto w-[calc(100%-1rem)] max-w-6xl">
     <header className={`relative z-10 overflow-visible glass ${open ? "rounded-3xl" : "rounded-full"}`}>
       <div className="mx-auto flex h-14 items-center justify-between px-4 sm:px-5">
-        <Link to="/" className="flex items-center gap-2">
-          <img src={icon} alt="Zaria logo" className="size-8 object-contain" />
-          <span className="font-serif text-lg font-bold tracking-[0.18em]">ZARIA</span>
-          <span aria-hidden="true" className="-ml-1 text-xl leading-none">✦</span>
+        <Link to="/" className="flex shrink-0 items-center gap-2.5">
+          <img src={icon} alt="Zaria logo" className="size-9 shrink-0 object-contain" />
+          <span className="leading-tight">
+            <span className="flex items-center gap-1 text-base font-extrabold tracking-tight">ZARIA <span aria-hidden="true" className="text-xs text-blue-600">✦</span></span>
+            <span className="block whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">SMM Panel · Myanmar</span>
+          </span>
         </Link>
         {user ? (
           <>
@@ -75,20 +77,29 @@ export function SiteHeader() {
             </div>
           </>
         ) : (
-          <div className="flex items-center gap-2">
-            <AppearanceMenu />
-            <Button asChild variant="outline" size="sm" className="h-10 shrink-0 px-3 text-sm font-semibold"><Link to="/auth">Sign in</Link></Button>
-            <Button asChild size="sm" className="hidden h-10 px-4 text-sm min-[560px]:inline-flex"><Link to="/auth" search={{ mode: "signup" }}>Get started</Link></Button>
-            <button onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card/60 text-foreground min-[560px]:hidden">
-              {open ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
-          </div>
+          <>
+            <nav aria-label="Sections" className="hidden items-center gap-6 text-sm font-semibold lg:flex">
+              {[["/#services","ဝန်ဆောင်မှုများ"],["/#payments","ငွေဖြည့်ရန်"],["/#how","အသုံးပြုပုံ"],["/#catalogue","ဈေးနှုန်းများ"],["/#faq","FAQ"]].map(([href,label])=>(
+                <a key={href} href={href} className="leading-[1.7] text-muted-foreground transition-colors hover:text-blue-600">{label}</a>
+              ))}
+            </nav>
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <AppearanceMenu />
+              <Button asChild variant="outline" size="sm" className="hidden h-9 shrink-0 rounded-full px-3 text-sm font-semibold min-[480px]:inline-flex sm:px-4"><Link to="/auth">Sign in</Link></Button>
+              <Button asChild size="sm" className="h-9 shrink-0 rounded-full bg-blue-600 px-3 text-sm font-bold text-white hover:bg-blue-700 sm:px-4"><Link to="/auth" search={{ mode: "signup" }}>Get started</Link></Button>
+              <button onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card/60 text-foreground lg:hidden">
+                {open ? <X className="size-5" /> : <Menu className="size-5" />}
+              </button>
+            </div>
+          </>
         )}
       </div>
       {!user && open && (
-        <div className="border-t border-border px-4 pb-4 min-[560px]:hidden">
+        <div className="border-t border-border px-4 pb-4 lg:hidden">
           <nav className="flex flex-col gap-1 pt-3" aria-label="Mobile">
-            <a href="/#catalogue" onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 text-sm font-medium hover:bg-muted">Services &amp; rates</a>
+            {[["/#services","ဝန်ဆောင်မှုများ"],["/#payments","ငွေဖြည့်ရန်"],["/#how","အသုံးပြုပုံ"],["/#catalogue","ဈေးနှုန်းများ"],["/#faq","FAQ"]].map(([href,label])=>(
+              <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 text-sm font-medium leading-[1.7] hover:bg-muted">{label}</a>
+            ))}
             <a href="https://t.me/zariadp" target="_blank" rel="noreferrer" className="rounded-xl px-3 py-3 text-sm font-medium hover:bg-muted">Free lessons · @zariadp</a>
             <a href="https://t.me/zariasocialboost" target="_blank" rel="noreferrer" className="rounded-xl px-3 py-3 text-sm font-medium hover:bg-muted">Support · @zariasocialboost</a>
             <Link to="/auth" onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 text-sm font-semibold text-primary hover:bg-muted">Sign in</Link>

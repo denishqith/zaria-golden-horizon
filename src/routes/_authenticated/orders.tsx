@@ -9,7 +9,7 @@ import { useSession } from "@/hooks/use-auth";
 import { refreshOrders } from "@/lib/smm.functions";
 import { formatKs } from "@/lib/pricing";
 import { orderSubmissionMessage, orderDisplayStatus } from "@/lib/order-display";
-import { StatusBadge } from "@/components/StatusBadge";
+import { StatusBadge, StatusLegend } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/orders")({
@@ -68,7 +68,7 @@ function Orders() {
           <RefreshCw className={busy === "all" ? "animate-spin" : ""} /> အခြေအနေ ပြန်စစ်မယ်
         </Button>
       </div>
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">{["All","Pending","In progress","Completed"].map(x=><button key={x} onClick={()=>setFilter(x)} className={`hairline-card p-4 text-left ${filter===x?"ring-1 ring-primary":""}`}><p className="text-xs text-muted-foreground">{x==="All"?"အားလုံး":x}</p><p className="num text-2xl">{x==="All"?orders.length:orders.filter(o=>orderDisplayStatus(o)===x).length}</p></button>)}</div>
+      <div className="mt-6"><StatusLegend/></div><div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">{["All","Pending","In progress","Completed"].map(x=><button key={x} onClick={()=>setFilter(x)} className={`hairline-card p-4 text-left ${filter===x?"ring-1 ring-primary":""}`}><p className="text-xs text-muted-foreground">{x==="All"?"အားလုံး":x}</p><p className="num text-2xl">{x==="All"?orders.length:orders.filter(o=>orderDisplayStatus(o)===x).length}</p></button>)}</div>
       <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Order ID / service ရှာပါ" className="mt-4 w-full rounded-full border bg-background px-4 py-3 text-sm" />
       <div className="mt-8 space-y-3">
         {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}

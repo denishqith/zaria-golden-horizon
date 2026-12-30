@@ -67,6 +67,7 @@ function AddFunds() {
       let screenshot_url: string | null = null;
       if (file && file.size > 0) {
         if (file.size > 5 * 1024 * 1024) throw new Error("Receipt must be under 5 MB");
+        if (!["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error("Receipt must be JPG, PNG or WebP");
         const path = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "")}`;
         const { error } = await supabase.storage.from("receipts").upload(path, file);
         if (error) throw error;
@@ -127,7 +128,7 @@ function AddFunds() {
         ))}
       </div>
       <p className="mt-4 text-sm text-muted-foreground">Send the amount to the account above, then submit the form with the last 6 digits of your transaction ID.</p>
-      <p className="mt-2 text-sm text-muted-foreground">Minimum top-up: {formatKs(MIN_TOPUP)}. Top-ups require admin review; a receipt does not automatically credit your wallet.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Minimum top-up: {formatKs(MIN_TOPUP)}. Top-ups require admin review; a receipt does not automatically credit your wallet. Approval ETA: 5–30 minutes. Support @zariasocialboost, 9am–10pm.</p>
 
       <div className="mt-10 grid min-w-0 grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <form onSubmit={submit} className="min-w-0 space-y-4">
@@ -135,7 +136,7 @@ function AddFunds() {
           <div className="space-y-1.5"><Label htmlFor="amount">Amount (Ks)</Label><Input id="amount" name="amount" type="number" min={MIN_TOPUP} step={1} value={amountText} onChange={e => setAmountText(e.target.value)} aria-invalid={!!validation.amountError} required />{validation.amountError && <p role="alert" className="text-sm text-destructive">{validation.amountError}</p>}</div>
           <div className="space-y-1.5"><Label htmlFor="digits">Last 6 digits of transaction ID</Label><Input id="digits" name="digits" inputMode="numeric" maxLength={6} value={transactionDigits} onChange={e => setTransactionDigits(e.target.value)} required className="num" />{validation.digitsError && <p role="alert" className="text-sm text-destructive">{validation.digitsError}</p>}</div>
           {validation.duplicate && <p role="alert" className="text-sm text-destructive">A pending top-up with this amount and transaction ID already exists. Please wait for review instead of submitting again.</p>}
-          <div className="space-y-1.5"><Label htmlFor="receipt">Receipt screenshot (optional)</Label><Input id="receipt" name="receipt" type="file" accept="image/*" /></div>
+          <div className="space-y-1.5"><Label htmlFor="receipt">Receipt screenshot (optional)</Label><Input id="receipt" name="receipt" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files?.[0]; if(f&&(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024)) toast.error("JPG/PNG/WebP, under 5 MB only")}} /></div>
           <Button className="w-full" disabled={busy || !validation.canSubmit}>{busy ? "Submitting…" : "Submit for review"}</Button>
         </form>
         <div className="min-w-0">

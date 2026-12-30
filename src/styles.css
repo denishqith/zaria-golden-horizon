@@ -412,3 +412,9 @@ input,select,textarea{background:var(--muted)!important;border:1px solid var(--b
 .saas-marquee-track span{margin-inline:1.5rem;white-space:nowrap}
 .saas-marquee-track b{color:#2563EB;margin-inline:.5rem}
 @media(prefers-reduced-motion:reduce){.saas-marquee-track{animation:none}}
+
+/* Preview match: Myanmar glyphs everywhere, no tofu, no clipped header actions */
+body,button,input,select,textarea{font-family:"Plus Jakarta Sans","Noto Sans Myanmar","Padauk","Pyidaungsu",-apple-system,BlinkMacSystemFont,sans-serif}
+.eyebrow{letter-spacing:.02em;text-transform:none;font-size:.75rem;line-height:1.8}
+header{max-width:100%}
+@media (max-width:479px){header .num{font-size:.72rem}}

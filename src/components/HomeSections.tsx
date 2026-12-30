@@ -14,6 +14,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { PaymentLogo } from "@/components/PaymentLogo";
+import { PlatformLogo } from "@/components/PlatformLogo";
+import type { Platform } from "@/lib/pricing";
 import { PAYMENT_METHODS } from "@/lib/payment-methods";
 
 const steps = [
@@ -318,12 +320,12 @@ export function FirstVisitGuide() {
   );
 }
 
-const platformCards=[
- {code:"TT",name:"TikTok",desc:"Followers, Likes, Views, Shares",cls:"bg-slate-900 text-white dark:bg-white dark:text-slate-900"},
- {code:"FB",name:"Facebook",desc:"Page/Profile Followers, Likes, Comments",cls:"bg-[#1877F2] text-white"},
- {code:"IG",name:"Instagram",desc:"Followers, Likes, Reel Views",cls:"bg-gradient-to-br from-pink-500 via-rose-500 to-amber-500 text-white"},
- {code:"TG",name:"Telegram",desc:"Members, Post Views, Reactions",cls:"bg-[#229ED9] text-white"},
- {code:"＋",name:"Other",desc:"YouTube & Other Social Services",cls:"bg-primary/15 text-primary"},
+const platformCards: { platform: Platform; name: string; desc: string }[]=[
+ {platform:"TikTok",name:"TikTok",desc:"Followers, Likes, Views, Shares"},
+ {platform:"Facebook",name:"Facebook",desc:"Page/Profile Followers, Likes, Comments"},
+ {platform:"Instagram",name:"Instagram",desc:"Followers, Likes, Reel Views"},
+ {platform:"Telegram",name:"Telegram",desc:"Members, Post Views, Reactions"},
+ {platform:"Other",name:"Other",desc:"YouTube & Other Social Services"},
 ];
 export function PlatformGrid(){
  return <section id="services" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8">
@@ -333,7 +335,7 @@ export function PlatformGrid(){
   </div>
   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
    {platformCards.map(c=><a key={c.name} href="#catalogue" className="hairline-card group rounded-2xl p-5 text-left transition hover:border-primary/50">
-    <span className={`mb-3 flex size-10 items-center justify-center rounded-xl text-xs font-extrabold ${c.cls}`}>{c.code}</span>
+    <PlatformLogo platform={c.platform} className="mb-3 size-14 rounded-2xl [&_svg]:size-8" />
     <span className="block text-base font-extrabold">{c.name}</span>
     <span className="mt-1 block text-xs leading-[1.7] text-muted-foreground">{c.desc}</span>
     <span className="mt-4 block text-xs font-bold text-primary transition-transform group-hover:translate-x-0.5">ဝန်ဆောင်မှုကြည့်မယ် →</span>
@@ -342,8 +344,8 @@ export function PlatformGrid(){
 }
 export function PaymentsSection(){
  const cards=[
-  {name:"KBZPay",strip:"bg-[#005BAC]",badge:"bg-[#005BAC] text-white",title:"KBZPay ငွေလွှဲ / ပြေစာတင်",desc:"1,000 Ks ကနေ စတင်ဖြည့်နိုင်ပါတယ်။ Add Funds စာမျက်နှာမှာ ငွေလွှဲပြီး ပြေစာပုံတင်ပေးရုံပါပဲ။"},
-  {name:"WavePay",strip:"bg-[#FFCC00]",badge:"bg-[#FFCC00] text-slate-900",title:"WavePay ငွေလွှဲ / ပြေစာတင်",desc:"WavePay နဲ့လည်း 1,000 Ks ကနေ ဖြည့်နိုင်ပြီး Admin စစ်ဆေး approve လုပ်တာနဲ့ wallet ထဲ ဝင်ပါမယ်။"},
+  {name:"KBZPay" as const,strip:"bg-[#005BAC]",title:"KBZPay ငွေလွှဲ / ပြေစာတင်",desc:"1,000 Ks ကနေ စတင်ဖြည့်နိုင်ပါတယ်။ Add Funds စာမျက်နှာမှာ ငွေလွှဲပြီး ပြေစာပုံတင်ပေးရုံပါပဲ။"},
+  {name:"WavePay" as const,strip:"bg-[#FFCC00]",title:"WavePay ငွေလွှဲ / ပြေစာတင်",desc:"WavePay နဲ့လည်း 1,000 Ks ကနေ ဖြည့်နိုင်ပြီး Admin စစ်ဆေး approve လုပ်တာနဲ့ wallet ထဲ ဝင်ပါမယ်။"},
  ];
  return <section id="payments" className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-14 sm:px-6 lg:px-8">
   <div className="mb-8"><p className="eyebrow">ငွေဖြည့်ရန်</p><h2 className="mt-1.5 text-2xl font-extrabold leading-[1.5] md:text-3xl">KBZPay / WavePay နဲ့ အလွယ်တကူ ငွေဖြည့်ပါ</h2></div>
@@ -351,7 +353,7 @@ export function PaymentsSection(){
    {cards.map(c=><article key={c.name} className="hairline-card overflow-hidden rounded-2xl !p-0">
     <div className={`h-1.5 ${c.strip}`}/>
     <div className="flex items-start justify-between gap-4 p-6"><div className="space-y-2">
-     <span className={`inline-flex rounded-lg px-3 py-1 text-xs font-extrabold ${c.badge}`}>{c.name}</span>
+     <PaymentLogo method={c.name} className="size-16 rounded-2xl shadow-sm ring-1 ring-black/5" />
      <h3 className="text-lg font-extrabold leading-[1.6]">{c.title}</h3>
      <p className="text-sm leading-[1.85] text-muted-foreground">{c.desc}</p></div>
      <span className="num whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">1,000 Ks+</span></div>

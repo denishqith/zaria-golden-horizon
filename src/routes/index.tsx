@@ -1,16 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { ArrowRight, LayoutGrid, Wallet, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import icon from "@/assets/zaria-icon.png";
 import { Button } from "@/components/ui/button";
-import { ServiceCatalog } from "@/components/ServiceCatalog";
+import { ServiceCatalog, useServices } from "@/components/ServiceCatalog";
 import { useSession } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PlatformLogo } from "@/components/PlatformLogo";
-import { PLATFORMS } from "@/lib/pricing";
 import { useLanguage } from "@/lib/language";
-import { FirstVisitGuide, HomeFaq, HowItWorks, PremiumTrustCards, WhyChoose } from "@/components/HomeSections";
+import { HomeFaq, HowItWorks, PaymentsSection, PlatformGrid, ServiceTerms } from "@/components/HomeSections";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -36,100 +34,136 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { user, ready } = useSession();
-  const [topupOpen, setTopupOpen] = useState(false);
   const { en } = useLanguage();
+  const { data: services = [] } = useServices();
+  const categoryCount = new Set(services.map((s: any) => s.category)).size;
+  const pills = en
+    ? ["Prices in Ks", "KBZPay / WavePay", "From 1,000 Ks", "@zariasocialboost"]
+    : ["Ks ဖြင့် ဈေးပြ", "KBZPay / WavePay", "1,000 Ks မှ စတင်", "@zariasocialboost"];
   return (
-    <main className="hero-grid-bg">
-      <Dialog open={topupOpen} onOpenChange={setTopupOpen}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>An account is needed to top up</DialogTitle><DialogDescription>Create an account or sign in before adding funds. Minimum top-up: 1,000 Ks. Payments: KBZPay / WavePay. Payment account details are available only after sign-in.</DialogDescription></DialogHeader>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild><Link to="/auth" search={{ topup: true }}>Sign in</Link></Button>
-            <Button asChild variant="outline"><Link to="/auth" search={{ mode: "signup", topup: true }}>Create account</Link></Button>
+    <main className="hero-grid-bg overflow-x-clip">
+      <section className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pb-16 lg:pt-16">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-6 lg:col-span-7">
+            <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3.5 py-1.5 text-xs font-bold leading-[1.7] text-blue-700 dark:border-blue-500/30 dark:bg-blue-600/15 dark:text-blue-100">
+              <span className="size-2 rounded-full bg-emerald-500" />
+              {en ? "Myanmar Social Media Service" : "မြန်မာအတွက် Social Media Service"}
+            </span>
+            <h1 className="text-3xl font-extrabold leading-[1.25] tracking-tight sm:text-5xl sm:leading-[1.15]">
+              Your Social Media Growth Starts Here.
+            </h1>
+            <p className="max-w-2xl text-base leading-[1.85] text-muted-foreground sm:text-lg">
+              {en
+                ? "Order Likes, Views, Followers, and Members for TikTok, Facebook, Instagram, and Telegram. Prices are shown clearly in Kyat (Ks), with KBZPay / WavePay top-ups starting from 1,000 Ks."
+                : "TikTok, Facebook, Instagram နဲ့ Telegram အတွက် Like, View, Follower, Member စတာတွေ ဝယ်နိုင်ပါတယ်။ ဈေးကို ကျပ် (Ks) နဲ့ ရှင်းရှင်းလင်းလင်း ပြထားပြီး KBZPay / WavePay နဲ့ 1,000 Ks ကနေ စဖြည့်နိုင်ပါတယ်။"}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a href="#catalogue" className="inline-flex h-12 items-center gap-2 rounded-full bg-blue-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 sm:text-base">
+                {en ? "View rates" : "ဈေးနှုန်းများ ကြည့်မယ်"} <ArrowRight className="size-4" />
+              </a>
+              <Link to="/auth" search={{ mode: "signup" }} className="hairline-card inline-flex h-12 items-center rounded-full px-6 text-sm font-bold transition hover:border-blue-500 sm:text-base">
+                {en ? "Create account" : "အကောင့်ဖွင့်မယ်"}
+              </Link>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2 text-xs font-semibold">
+              {pills.map((pill) => (
+                <span key={pill} className="hairline-card flex items-center gap-1.5 rounded-full px-3 py-1.5 leading-[1.7]">
+                  <span className="text-blue-600">✓</span> {pill}
+                </span>
+              ))}
+            </div>
           </div>
-        </DialogContent>
-      </Dialog>
 
-      {/* Hero — centered headline + sign-in / get-started card */}
-      <section className="mx-auto max-w-3xl px-5 pb-10 pt-8 text-center md:pt-12">
-        <div className="hairline-card rounded-[1.75rem] px-6 py-9 shadow-sm md:px-10 md:py-11">
-          <img src={icon} alt="" className="mx-auto size-14 object-contain" />
-          <p className="eyebrow mt-4 leading-[1.8]">{en ? "Social Media Services for Myanmar" : "မြန်မာအတွက် Social Media Service"}</p>
-          <h1 className="mt-3 text-[2rem] font-bold leading-[1.25] tracking-tight md:text-5xl">
-            Your Social Media <span className="text-gradient">Growth Starts Here.</span>
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-[1.85] text-muted-foreground">
-            {en ? "Buy Likes, Views, Followers and Members for TikTok, Facebook, Instagram and Telegram. Prices are shown in Kyat. Top up with KBZPay / WavePay from 1,000 Ks." : "TikTok, Facebook, Instagram နဲ့ Telegram အတွက် Like, View, Follower, Member စတာတွေ ဝယ်နိုင်ပါတယ်။ ဈေးကို ကျပ်နဲ့ ပြထားပါတယ်။ KBZPay / WavePay နဲ့ 1,000 Ks ကနေ ငွေဖြည့်နိုင်ပါတယ်။"}
-          </p>
-        </div>
-
-        <div className="hairline-card mx-auto mt-8 max-w-md rounded-[1.75rem] p-6 text-left shadow-sm">
-          {!ready ? (
-            <Skeleton className="h-24 w-full" />
-          ) : user ? (
-            <>
-              <p className="text-sm font-semibold leading-[1.75]">အကောင့် ဝင်ထားပါတယ်</p>
-              <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">Dashboard ကနေ order နဲ့ wallet ကို စစ်နိုင်ပါတယ်။</p>
-              <div className="mt-4 grid gap-2.5">
-                <Button asChild size="lg" className="h-14 w-full text-base font-semibold"><Link to="/dashboard">Dashboard <ArrowRight /></Link></Button>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <Button asChild variant="outline" className="h-12 w-full text-base font-semibold"><Link to="/new-order">Order အသစ်</Link></Button>
-                  <Button asChild variant="outline" className="h-12 w-full text-base font-semibold"><Link to="/add-funds"><Wallet /> ငွေဖြည့်မယ်</Link></Button>
+          <div className="relative space-y-4 lg:col-span-5">
+            <div className="hairline-card flex items-center justify-between gap-3 rounded-2xl p-3.5 sm:ml-6">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-sky-500/15 text-sm font-bold text-sky-600 dark:text-sky-400">TG</span>
+                <div>
+                  <p className="text-sm font-bold leading-snug">Telegram · TikTok · FB · IG</p>
+                  <p className="text-xs text-muted-foreground">Followers, Likes, Views, Members</p>
                 </div>
               </div>
-            </>
-          ) : (
-            <>
-              <p className="text-sm font-semibold leading-[1.75]">အကောင့် ဝင်ပါ</p>
-              <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">အကောင့်ဝင်ပြီး ငွေဖြည့်၊ order တင်နိုင်ပါတယ်။ ငွေဖြည့်တာ 1,000 Ks ကနေ စပါတယ်။</p>
-              <div className="mt-4 grid gap-2.5">
-                <Button asChild size="lg" className="h-14 w-full text-base font-semibold"><Link to="/auth">အကောင့် ဝင်မယ် <ArrowRight /></Link></Button>
-                <Button asChild size="lg" variant="outline" className="h-14 w-full text-base font-semibold"><Link to="/auth" search={{ mode: "signup" }}>အကောင့် ဖွင့်မယ်</Link></Button>
+              <span className="whitespace-nowrap rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Live</span>
+            </div>
+
+            <div className="hairline-card space-y-5 rounded-3xl p-6 shadow-lg sm:p-7">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="text-xs font-bold uppercase tracking-wider text-blue-600">Welcome Back</p>
+                  <h2 className="text-xl font-extrabold leading-[1.5]">{en ? "Sign in to ZARIA" : "ZARIA အကောင့်ထဲ ဝင်ပါ"}</h2>
+                </div>
+                <img src={icon} alt="" className="size-10 shrink-0 object-contain" />
               </div>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-xs leading-[1.75] text-muted-foreground">
-                <ShieldCheck aria-hidden="true" className="size-3.5 text-primary" /> KBZPay / WavePay · Balance မလောက်ရင် order မတင်ပါ
+              <p className="text-sm leading-[1.85] text-muted-foreground">
+                {en
+                  ? "Top up from 1,000 Ks via KBZPay / WavePay, pick a service, paste your link, and place your order."
+                  : "KBZPay / WavePay နဲ့ 1,000 Ks ကနေ ငွေဖြည့်ပြီး Service ID ရွေး၊ link ထည့်ကာ order တင်နိုင်ပါတယ်။"}
               </p>
-            </>
-          )}
+              {!ready ? (
+                <Skeleton className="h-11 w-full" />
+              ) : user ? (
+                <div className="grid grid-cols-2 gap-3">
+                  <Button asChild className="h-11 rounded-full bg-blue-600 font-bold text-white hover:bg-blue-700"><Link to="/dashboard">Dashboard</Link></Button>
+                  <Button asChild variant="outline" className="h-11 rounded-full font-bold"><Link to="/new-order">{en ? "New order" : "Order အသစ်"}</Link></Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <Button asChild className="h-11 rounded-full bg-blue-600 font-bold text-white hover:bg-blue-700"><Link to="/auth">{en ? "Sign in" : "အကောင့်ဝင်မယ်"}</Link></Button>
+                  <Button asChild variant="outline" className="h-11 rounded-full font-bold"><Link to="/auth" search={{ mode: "signup" }}>{en ? "Sign up" : "အကောင့်ဖွင့်"}</Link></Button>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+                <span>{en ? "Top up with:" : "ငွေဖြည့်ရန်:"}</span>
+                <span className="flex items-center gap-2">
+                  <span className="rounded-lg bg-[#005BAC] px-2.5 py-1 text-[11px] font-bold tracking-tight text-white">KBZPay</span>
+                  <span className="rounded-lg bg-[#FFCC00] px-2.5 py-1 text-[11px] font-bold tracking-tight text-slate-900">WavePay</span>
+                </span>
+              </div>
+            </div>
+
+            <div className="hairline-card flex items-center gap-3 rounded-2xl p-3.5 sm:mr-6">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-xs font-bold text-blue-600">Ks</span>
+              <p className="text-xs font-semibold leading-[1.8]">
+                {en ? "Orders only submit when your wallet balance is sufficient" : "Balance မလောက်ရင် order မတင်ပါ — ဈေးကို အရင်စစ်နိုင်ပါတယ်"}
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-          <Button asChild variant="secondary" className="h-12 flex-1 rounded-full text-base sm:flex-none border border-primary/20 bg-primary/5 px-5 font-semibold text-primary hover:bg-primary/10">
-            <a href="#catalogue"><LayoutGrid /> ဈေးနှုန်းများ ကြည့်မယ်</a>
-          </Button>
-          {!user && ready && (
-            <Button type="button" variant="secondary" onClick={() => setTopupOpen(true)} className="h-12 flex-1 rounded-full text-base sm:flex-none border border-primary/20 bg-primary/5 px-5 font-semibold text-primary hover:bg-primary/10">
-              <Wallet /> ငွေဖြည့်မယ်
-            </Button>
-          )}
+        <div className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="hairline-card rounded-2xl p-5">
+            <p className="num text-2xl font-extrabold text-blue-600 sm:text-3xl">{categoryCount || "—"}</p>
+            <p className="mt-1 text-xs font-semibold text-muted-foreground sm:text-sm">Categories</p>
+          </div>
+          <div className="hairline-card rounded-2xl p-5">
+            <p className="num text-2xl font-extrabold sm:text-3xl">1,000 Ks</p>
+            <p className="mt-1 text-xs font-semibold leading-[1.7] text-muted-foreground sm:text-sm">{en ? "Minimum Top-Up" : "အနည်းဆုံး ငွေဖြည့်"}</p>
+          </div>
+          <div className="hairline-card rounded-2xl p-5">
+            <p className="text-xl font-extrabold leading-tight sm:text-2xl">KBZ / Wave</p>
+            <p className="mt-1 text-xs font-semibold text-muted-foreground sm:text-sm">Manual Slip Verification</p>
+          </div>
+          <div className="hairline-card rounded-2xl p-5">
+            <p className="text-xl font-extrabold leading-tight sm:text-2xl">Telegram</p>
+            <p className="mt-1 text-xs font-semibold text-muted-foreground sm:text-sm">@zariasocialboost</p>
+          </div>
         </div>
-
-        <div aria-label="Platforms" className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-          {PLATFORMS.filter((p) => p !== "All").map((p) => (
-            <span key={p} className="flex items-center gap-2 text-sm text-muted-foreground">
-              <PlatformLogo platform={p} className="size-6" />{p}
-            </span>
-          ))}
-        </div>
-      <div className="mt-7 flex flex-wrap justify-center gap-2 text-sm font-medium"><span className="rounded-full border px-4 py-2">KBZPay / WavePay</span><span className="rounded-full border px-4 py-2">1,000 Ks ကနေ စတင်</span><span className="rounded-full border px-4 py-2">ဈေးကို ကျပ်နဲ့ ပြထားတယ်</span></div>
       </section>
 
       <div aria-hidden="true" className="saas-marquee"><div className="saas-marquee-track">{[0,1].map(i=>(<span key={i}>TikTok <b>✦</b> Facebook <b>✦</b> Instagram <b>✦</b> Telegram <b>✦</b> Followers <b>✦</b> Likes <b>✦</b> Views <b>✦</b> Members <b>✦</b></span>))}</div></div>
-      <FirstVisitGuide />
 
-      <PremiumTrustCards />
-
-      <WhyChoose />
-
+      <PlatformGrid />
+      <PaymentsSection />
       <HowItWorks />
 
-      <section id="catalogue" className="mx-auto w-full max-w-6xl scroll-mt-20 overflow-hidden px-5 py-12 md:py-16">
-        <div className="text-center">
-          <p className="eyebrow leading-[1.9]">ဈေးနှုန်းများ</p>
-          <h2 className="mt-3 text-3xl leading-[1.5] md:text-4xl">ဝန်ဆောင်မှုနှင့် ဈေးနှုန်းများ</h2>
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-[1.8] text-muted-foreground">ဈေးနှုန်းများကို အခု 1,000 အတွက် ပြထားပါတယ်။ Per item လို့ ရေးထားရင် တစ်ခုချင်းဈေးပါ။</p>
+      <section id="catalogue" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-14 sm:px-6 lg:px-8">
+        <div className="mb-6">
+          <p className="eyebrow">ဈေးနှုန်းများ</p>
+          <h2 className="mt-1.5 text-2xl font-extrabold leading-[1.5] md:text-3xl">ဝန်ဆောင်မှုနှင့် ဈေးနှုန်းများ</h2>
+          <p className="mt-1 text-xs leading-[1.8] text-muted-foreground sm:text-sm">ဈေးနှုန်းများကို အခု 1,000 အတွက် ပြထားပါသည်။</p>
         </div>
-        <div className="mt-7 min-w-0"><ServiceCatalog /></div>
+        <div className="min-w-0"><ServiceCatalog /></div>
+        <ServiceTerms />
       </section>
 
       <HomeFaq />

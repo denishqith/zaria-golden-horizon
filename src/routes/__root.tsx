@@ -23,6 +23,7 @@ import { useReveal } from "@/hooks/use-reveal";
 import { MotionEffects } from "@/components/MotionEffects";
 import { AiSupportWidget } from "@/components/AiSupportWidget";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { PwaInstallBanner } from "@/components/PwaInstallBanner";
 import { APPEARANCE_INIT_SCRIPT } from "@/components/AppearanceMenu";
 import { initLanguageTranslator, LANGUAGE_INIT_SCRIPT } from "@/lib/language";
 
@@ -89,6 +90,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "TikTok, Facebook, Instagram, Telegram service များ — KBZPay / WavePay" },
       { name: "twitter:image", content: "https://zariaboostmm.pages.dev/og-image.png" },
       { name: "theme-color", content: "#1d6fe0" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "apple-mobile-web-app-title", content: "ZARIA" },
       { property: "og:image", content: "https://zariaboostmm.pages.dev/og-image.png" },
       { property: "og:url", content: "https://zariaboostmm.pages.dev/" },
     ],
@@ -97,6 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "canonical", href: "https://zariaboostmm.pages.dev/" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -164,6 +170,7 @@ function RootComponent() {
       </div>
       <SiteFooter />
       <AiSupportWidget />
+      <PwaInstallBanner />
       <MobileBottomNav />
       <div aria-hidden="true" className="h-20 sm:hidden" />
       <Toaster position="top-center" />

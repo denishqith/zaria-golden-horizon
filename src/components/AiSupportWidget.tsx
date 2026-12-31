@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Bot, Send, X } from "lucide-react";
+import { Bot, Send } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { formatKs, isPerItem, serviceCharge } from "@/lib/pricing";
 
@@ -217,8 +218,7 @@ async function answer(raw: string): Promise<string> {
   return faqAnswer(raw) ?? OFF_TOPIC;
 }
 
-export function AiSupportWidget() {
-  const [open, setOpen] = useState(false);
+export function AiSupportChat() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([
@@ -228,13 +228,7 @@ export function AiSupportWidget() {
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [msgs, open, busy]);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [msgs, busy]);
 
   const ask = async (text: string) => {
     const t = text.trim();
@@ -251,81 +245,68 @@ export function AiSupportWidget() {
   };
 
   return (
-    <>
-      {open && (
-        <div className="fixed bottom-40 right-3 z-[80] flex w-[min(88vw,22rem)] max-h-[min(62dvh,calc(100dvh-14rem))] flex-col overflow-hidden rounded-[1.75rem] border border-white/60 bg-white/95 shadow-2xl shadow-blue-500/25 backdrop-blur-xl sm:bottom-24 sm:right-5 sm:w-96 dark:border-white/10 dark:bg-slate-900/95">
-          <div className="flex items-center gap-3 bg-brand-gradient px-4 py-3 text-white">
-            <span className="relative flex size-10 items-center justify-center rounded-full bg-white/20">
-              <Bot className="size-6" />
-              <span className="absolute -right-0.5 -top-0.5 size-3 rounded-full border-2 border-white bg-emerald-400" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold leading-tight">ZARIA AI Support</p>
-              <p className="text-xs opacity-90">24/7 · မြန်မာ / English</p>
-            </div>
-            <button type="button" aria-label="Close AI support" onClick={() => setOpen(false)} className="flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-3 py-2 text-xs font-bold hover:bg-white/30">
-              <X className="size-4" /> ပိတ်မယ်
-            </button>
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-blue-100 bg-white shadow-xl shadow-blue-500/10 dark:border-white/10 dark:bg-slate-900">
+      <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+        {msgs.map((m, i) => (
+          <div key={i} className={m.from === "user" ? "flex justify-end" : "flex justify-start"}>
+            <p className={m.from === "user"
+              ? "max-w-[88%] whitespace-pre-line rounded-3xl rounded-br-md bg-brand-gradient px-4 py-3 text-base leading-[1.8] text-white shadow-md shadow-blue-500/20 sm:max-w-[75%]"
+              : "max-w-[88%] whitespace-pre-line rounded-3xl rounded-bl-md bg-blue-50 px-4 py-3 text-base leading-[1.8] text-slate-800 dark:bg-slate-800 dark:text-slate-100 sm:max-w-[75%]"}>
+              {m.text}
+            </p>
           </div>
-
-          <div ref={scrollRef} className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3.5 py-3">
-            {msgs.map((m, i) => (
-              <div key={i} className={m.from === "user" ? "flex justify-end" : "flex justify-start"}>
-                <p className={m.from === "user"
-                  ? "max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-md bg-brand-gradient px-3 py-2 text-[13px] leading-relaxed text-white shadow-md shadow-blue-500/20"
-                  : "max-w-[85%] whitespace-pre-line rounded-2xl rounded-bl-md bg-blue-50 px-3 py-2 text-[13px] leading-relaxed text-slate-800 dark:bg-slate-800 dark:text-slate-100"}>
-                  {m.text}
-                </p>
-              </div>
-            ))}
-            {busy && (
-              <div className="flex justify-start">
-                <p className="rounded-2xl rounded-bl-md bg-blue-50 px-3.5 py-2.5 text-sm text-slate-500 dark:bg-slate-800 dark:text-slate-300">
-                  စစ်နေပါတယ်…
-                </p>
-              </div>
-            )}
+        ))}
+        {busy && (
+          <div className="flex justify-start">
+            <p className="rounded-3xl rounded-bl-md bg-blue-50 px-4 py-3 text-base leading-[1.8] text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+              စစ်နေပါတယ်…
+            </p>
           </div>
+        )}
+      </div>
 
-          <div className="flex flex-wrap gap-1.5 px-3.5 pb-2">
-            {QUICK.map((q) => (
-              <button key={q} type="button" onClick={() => ask(q)} className="shrink-0 rounded-full border border-blue-200 bg-blue-50/70 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-100 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
-                {q}
-              </button>
-            ))}
-          </div>
+      <div className="flex gap-2 overflow-x-auto px-4 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {QUICK.map((q) => (
+          <button key={q} type="button" onClick={() => ask(q)} className="shrink-0 whitespace-nowrap rounded-full border border-blue-200 bg-blue-50/70 px-4 py-2 text-sm font-medium leading-[1.7] text-blue-700 transition hover:bg-blue-100 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+            {q}
+          </button>
+        ))}
+      </div>
 
-          <form
-            className="flex items-center gap-2 border-t border-blue-100 px-3 py-2.5 dark:border-white/10"
-            onSubmit={(e) => { e.preventDefault(); ask(input); }}
-          >
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="မေးခွန်းရေးပါ…"
-              aria-label="Ask AI support"
-              className="min-w-0 flex-1 rounded-full border border-blue-100 bg-blue-50/60 px-4 py-2.5 text-base outline-none focus:border-blue-400 focus:bg-white dark:border-white/10 dark:bg-slate-800"
-            />
-            <button type="submit" disabled={busy} aria-label="Send" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white shadow-lg shadow-blue-500/30 transition hover:scale-105 active:scale-95 disabled:opacity-50">
-              <Send className="size-4.5" />
-            </button>
-          </form>
-
-          <a href={TELEGRAM} target="_blank" rel="noreferrer" className="block bg-blue-50 px-4 py-2.5 text-center text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:bg-slate-800 dark:text-blue-300">
-            Telegram မှာ လူနဲ့ပြောမယ် · @zariasocialboost
-          </a>
-        </div>
-      )}
-
-      <button
-        type="button"
-        aria-label="AI Support"
-        onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-24 right-4 z-[80] flex size-14 items-center justify-center rounded-full bg-brand-gradient text-white shadow-xl shadow-blue-500/40 ring-4 ring-blue-400/20 transition hover:scale-105 active:scale-95 sm:bottom-5 sm:right-5"
+      <form
+        className="flex items-center gap-2 border-t border-blue-100 px-3 py-3 dark:border-white/10"
+        onSubmit={(e) => { e.preventDefault(); ask(input); }}
       >
-        {open ? <X className="size-7" /> : <Bot className="size-7" />}
-        <span className="absolute right-0.5 top-0.5 size-3.5 rounded-full border-2 border-white bg-emerald-400" />
-      </button>
-    </>
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="မေးခွန်းရေးပါ…"
+          aria-label="Ask AI support"
+          className="min-w-0 flex-1 rounded-full border border-blue-100 bg-blue-50/60 px-5 py-3 text-base leading-[1.7] outline-none focus:border-blue-400 focus:bg-white dark:border-white/10 dark:bg-slate-800"
+        />
+        <button type="submit" disabled={busy} aria-label="Send" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-white shadow-lg shadow-blue-500/30 transition hover:scale-105 active:scale-95 disabled:opacity-50">
+          <Send className="size-5" />
+        </button>
+      </form>
+
+      <a href={TELEGRAM} target="_blank" rel="noreferrer" className="block bg-blue-50 px-4 py-3 text-center text-sm font-semibold leading-[1.8] text-blue-700 hover:bg-blue-100 dark:bg-slate-800 dark:text-blue-300">
+        Telegram မှာ လူနဲ့ပြောမယ် · @zariasocialboost
+      </a>
+    </div>
+  );
+}
+
+export function AiSupportWidget() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  if (pathname === "/ai-support") return null;
+  return (
+    <Link
+      to="/ai-support"
+      aria-label="AI Support"
+      className="fixed bottom-24 right-4 z-[80] flex size-14 items-center justify-center rounded-full bg-brand-gradient text-white shadow-xl shadow-blue-500/40 ring-4 ring-blue-400/20 transition hover:scale-105 active:scale-95 sm:bottom-5 sm:right-5"
+    >
+      <Bot className="size-7" />
+      <span className="absolute right-0.5 top-0.5 size-3.5 rounded-full border-2 border-white bg-emerald-400" />
+    </Link>
   );
 }

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { PROMO_BANNER } from "@/lib/site-config";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -24,6 +24,7 @@ export function SiteHeader() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   async function signOut() {
     await qc.cancelQueries();
@@ -136,7 +137,7 @@ export function SiteHeader() {
       )}
     </header>
     </div>
-    {PROMO_BANNER.enabled && new Date() < new Date(PROMO_BANNER.expiresAt) && (
+    {pathname !== "/ai-support" && PROMO_BANNER.enabled && new Date() < new Date(PROMO_BANNER.expiresAt) && (
       <div className="mx-auto w-[calc(100%-1rem)] max-w-6xl">
         <div className="newyear-banner" aria-label={PROMO_BANNER.text}><span>✦</span><span>{PROMO_BANNER.text}</span><span>✦</span></div>
       </div>

@@ -250,8 +250,8 @@ export function AiSupportChat() {
         {msgs.map((m, i) => (
           <div key={i} className={m.from === "user" ? "flex justify-end" : "flex justify-start"}>
             <p className={m.from === "user"
-              ? "max-w-[88%] whitespace-pre-line rounded-3xl rounded-br-md bg-brand-gradient px-4 py-3 text-base leading-[1.8] text-white shadow-md shadow-blue-500/20 sm:max-w-[75%]"
-              : "max-w-[88%] whitespace-pre-line rounded-3xl rounded-bl-md bg-blue-50 px-4 py-3 text-base leading-[1.8] text-slate-800 dark:bg-slate-800 dark:text-slate-100 sm:max-w-[75%]"}>
+              ? "max-w-[94%] whitespace-pre-line rounded-3xl rounded-br-md bg-brand-gradient px-4 py-3 text-base leading-[1.8] text-white shadow-md shadow-blue-500/20 sm:max-w-[75%]"
+              : "max-w-[94%] whitespace-pre-line rounded-3xl rounded-bl-md bg-blue-50 px-4 py-3 text-base leading-[1.8] text-slate-800 dark:bg-slate-800 dark:text-slate-100 sm:max-w-[75%]"}>
               {m.text}
             </p>
           </div>
@@ -265,7 +265,7 @@ export function AiSupportChat() {
         )}
       </div>
 
-      <div className="flex gap-2 overflow-x-auto px-4 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex shrink-0 gap-2 overflow-x-auto px-3 pb-2 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {QUICK.map((q) => (
           <button key={q} type="button" onClick={() => ask(q)} className="shrink-0 whitespace-nowrap rounded-full border border-blue-200 bg-blue-50/70 px-4 py-2 text-sm font-medium leading-[1.7] text-blue-700 transition hover:bg-blue-100 active:scale-95 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
             {q}
@@ -274,7 +274,7 @@ export function AiSupportChat() {
       </div>
 
       <form
-        className="flex items-center gap-2 border-t border-blue-100 px-3 py-3 dark:border-white/10"
+        className="flex shrink-0 items-center gap-2 border-t border-blue-100 px-3 py-2 dark:border-white/10"
         onSubmit={(e) => { e.preventDefault(); ask(input); }}
       >
         <input
@@ -289,7 +289,7 @@ export function AiSupportChat() {
         </button>
       </form>
 
-      <a href={TELEGRAM} target="_blank" rel="noreferrer" className="block bg-blue-50 px-4 py-3 text-center text-sm font-semibold leading-[1.8] text-blue-700 hover:bg-blue-100 dark:bg-slate-800 dark:text-blue-300">
+      <a href={TELEGRAM} target="_blank" rel="noreferrer" className="block shrink-0 bg-blue-50 px-4 py-2 text-center text-xs font-semibold leading-[1.6] text-blue-700 hover:bg-blue-100 dark:bg-slate-800 dark:text-blue-300">
         Telegram မှာ လူနဲ့ပြောမယ် · @zariasocialboost
       </a>
     </div>

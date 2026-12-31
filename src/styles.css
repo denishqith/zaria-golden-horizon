@@ -418,3 +418,24 @@ body,button,input,select,textarea{font-family:"Plus Jakarta Sans","Noto Sans Mya
 .eyebrow{letter-spacing:.02em;text-transform:none;font-size:.75rem;line-height:1.8}
 header{max-width:100%}
 @media (max-width:479px){header .num{font-size:.72rem}}
+
+/* Homepage Modern SaaS UI everywhere: same background, cards, type, buttons on every page */
+body{background:radial-gradient(circle at 18% 0%,rgba(37,99,235,.13),transparent 42rem),radial-gradient(circle at 85% 8%,rgba(59,130,246,.11),transparent 36rem),radial-gradient(circle at 50% 110%,rgba(37,99,235,.08),transparent 44rem),#F3F6FB!important;background-attachment:fixed!important;color:#0F172A}
+.dark body{background:radial-gradient(circle at 18% 0%,rgba(37,99,235,.24),transparent 42rem),radial-gradient(circle at 85% 8%,rgba(59,130,246,.16),transparent 36rem),radial-gradient(circle at 50% 110%,rgba(37,99,235,.12),transparent 44rem),#0B1120!important;background-attachment:fixed!important;color:#F8FAFC}
+main:not(.hero-grid-bg){background-image:radial-gradient(circle at 18% 4%,rgba(37,99,235,.10),transparent 38rem),radial-gradient(circle at 84% 2%,rgba(59,130,246,.09),transparent 32rem)}
+.dark main:not(.hero-grid-bg){background-image:radial-gradient(circle at 18% 4%,rgba(37,99,235,.20),transparent 38rem),radial-gradient(circle at 84% 2%,rgba(59,130,246,.13),transparent 32rem)}
+h1,h2,h3{color:var(--foreground);letter-spacing:-.02em}
+h1{font-weight:800!important}
+.hairline-card,[data-slot="card"]{background:#fff!important;border:1px solid rgba(37,99,235,.09)!important;border-radius:1.25rem!important;box-shadow:0 1px 2px rgba(15,23,42,.04),0 12px 32px -16px rgba(37,99,235,.20)!important;color:#0F172A}
+.dark .hairline-card,.dark [data-slot="card"]{background:#111827!important;border-color:rgba(148,163,184,.16)!important;box-shadow:0 1px 2px rgba(0,0,0,.35),0 14px 34px -16px rgba(0,0,0,.55)!important;color:#F8FAFC}
+[data-slot="button"]{border-radius:999px;font-weight:700}
+[data-slot="dialog-content"],[data-slot="popover-content"],[data-slot="select-content"],[data-slot="dropdown-menu-content"],[data-slot="sheet-content"]{background:#fff!important;border:1px solid rgba(37,99,235,.10)!important;border-radius:1.25rem;box-shadow:0 24px 48px -20px rgba(37,99,235,.30)!important;color:#0F172A}
+.dark [data-slot="dialog-content"],.dark [data-slot="popover-content"],.dark [data-slot="select-content"],.dark [data-slot="dropdown-menu-content"],.dark [data-slot="sheet-content"]{background:#111827!important;border-color:rgba(148,163,184,.18)!important;color:#F8FAFC}
+table{background:#fff;border:1px solid rgba(37,99,235,.09);border-radius:1rem;overflow:hidden}
+.dark table{background:#111827;border-color:rgba(148,163,184,.16)}
+th{color:#2563EB!important;font-weight:700}
+.dark th{color:#93C5FD!important}
+label{color:var(--foreground);font-weight:600}
+input,select,textarea{border-radius:1rem!important}
+footer{background:rgba(255,255,255,.55)}
+.dark footer{background:rgba(11,17,32,.55)}

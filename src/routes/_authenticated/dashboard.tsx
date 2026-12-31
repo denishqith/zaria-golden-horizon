@@ -39,16 +39,16 @@ function Dashboard() {
   const balance = data?.profile ? Number(data.profile.balance) : undefined;
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-10">
+    <main className="hero-grid-bg mx-auto max-w-6xl px-5 py-10">
       <p className="eyebrow">Dashboard</p>
-      <h1 className="mt-2 text-4xl md:text-5xl">Hello, {data?.profile?.full_name?.split(" ")[0] || "friend"}.</h1>
+      <h1 className="mt-2 text-3xl font-extrabold leading-[1.25] tracking-tight sm:text-5xl">Hello, {data?.profile?.full_name?.split(" ")[0] || "friend"}.</h1>
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <Stat label="Wallet balance" value={balance === undefined ? "Loading…" : formatKs(balance)} action={<Link to="/add-funds" className="text-xs text-primary hover:underline">Add funds →</Link>} />
+        <Stat label="Wallet balance" value={balance === undefined ? "Loading…" : formatKs(balance)} action={<Link to="/add-funds" className="text-sm font-bold text-blue-600 hover:underline dark:text-blue-400">Add funds →</Link>} />
         <Stat label="Total orders" value={stats ? String(stats.total) : "Loading…"} />
         <Stat label="Active orders" value={stats ? String(stats.active) : "Loading…"} />
       </div>
       <section className="mt-12">
-        <h2 className="text-3xl">New order</h2>
+        <h2 className="text-2xl font-extrabold leading-[1.5] tracking-tight md:text-3xl">New order</h2>
         <div className="mt-6"><NewOrderForm balance={balance} /></div>
       </section>
     </main>
@@ -57,9 +57,9 @@ function Dashboard() {
 
 function Stat({ label, value, action }: { label: string; value: string; action?: React.ReactNode }) {
   return (
-    <div className="hairline-card p-5">
+    <div className="hairline-card rounded-3xl p-6">
       <p className="eyebrow">{label}</p>
-      <p className="num mt-3 text-2xl"><CountUp text={value} /></p>
+      <p className="num mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl"><CountUp text={value} /></p>
       {action && <div className="mt-2">{action}</div>}
     </div>
   );

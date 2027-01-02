@@ -283,26 +283,7 @@ html[data-font="mono"] body, html[data-font="mono"] h1, html[data-font="mono"] h
 .zaria-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 999px; background: #fff; border: 2px solid var(--primary); box-shadow: 0 2px 8px oklch(0.4 0.1 290 / 0.35); cursor: pointer; }
 .zaria-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 999px; background: #fff; border: 2px solid var(--primary); box-shadow: 0 2px 8px oklch(0.4 0.1 290 / 0.35); cursor: pointer; }
 
-/* Christmas / New Year theme: colorful lights string + snow dots */
-.xmas-lights { position: relative; z-index: 0; display: flex; justify-content: space-between; padding: 0 0.75rem; pointer-events: none !important; }
-.xmas-lights *, .xmas-lights::before, .snow-dots *, .aurora, .vignette, .grain, .scroll-progress { pointer-events: none !important; }
-.xmas-lights::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 14px; border-top: 2px solid oklch(0.25 0.02 260 / 0.75); border-radius: 50%; }
-.xmas-lights span { position: relative; width: 15px; height: 15px; margin-top: 9px; border-radius: 999px; animation: xmas-twinkle 1.6s ease-in-out infinite alternate; }
-.xmas-lights span::before { content: ""; position: absolute; left: 50%; top: -7px; width: 6px; height: 7px; transform: translateX(-50%); border-radius: 2px; background: oklch(0.2 0.02 260); }
-.xmas-lights span:nth-child(4n+1) { background: #22e58a; box-shadow: 0 0 16px 5px oklch(0.8 0.2 155 / 0.55); }
-.xmas-lights span:nth-child(4n+2) { background: #ff8fb8; box-shadow: 0 0 16px 5px oklch(0.78 0.16 355 / 0.55); animation-delay: 0.4s; }
-.xmas-lights span:nth-child(4n+3) { background: #2fd4f2; box-shadow: 0 0 16px 5px oklch(0.8 0.14 215 / 0.55); animation-delay: 0.8s; }
-.xmas-lights span:nth-child(4n) { background: #ffd166; box-shadow: 0 0 16px 5px oklch(0.85 0.15 85 / 0.5); animation-delay: 1.2s; }
-@keyframes xmas-twinkle { from { opacity: 0.65; transform: translateY(0); } to { opacity: 1; transform: translateY(1px); } }
-.snow-dots { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none !important; }
-.snow-dots span { position: absolute; top: -2vh; border-radius: 2px; background: #ffd166; box-shadow: 0 0 8px oklch(0.85 0.15 85 / 0.8); animation: snowfall linear infinite; }
-.snow-dots span:nth-child(3n) { background: #2fd4f2; box-shadow: 0 0 8px oklch(0.8 0.14 215 / 0.8); }
-.snow-dots span:nth-child(3n+1) { background: #ff8fb8; box-shadow: 0 0 8px oklch(0.78 0.16 355 / 0.8); }
-.newyear-banner { display: flex; align-items: center; justify-content: center; gap: 0.9rem; padding: 0.55rem 1rem; font-family: Georgia, "Times New Roman", serif; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; background: linear-gradient(90deg, oklch(0.18 0.05 260 / 0.95), oklch(0.28 0.09 275 / 0.95), oklch(0.18 0.05 260 / 0.95)); border-bottom: 1px solid oklch(0.85 0.15 85 / 0.5); }
-.newyear-banner span:nth-child(2) { background: linear-gradient(90deg, #b8860b, #ffd166, #fff3c4, #ffd166, #b8860b); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.newyear-banner span:first-child, .newyear-banner span:last-child { color: #ffd166; font-size: 0.8rem; letter-spacing: 0; text-shadow: 0 0 10px oklch(0.85 0.15 85 / 0.8); }
-@keyframes snowfall { to { transform: translate3d(2.5vw, 108vh, 0); } }
-@media (prefers-reduced-motion: reduce) { .xmas-lights span, .snow-dots span { animation: none; } .snow-dots { display: none; } }
+.aurora, .vignette, .grain, .scroll-progress { pointer-events: none !important; }
 
 /* Premium panel layer (SilverSMM24-style): soft blue cards, pill buttons, bottom nav */
 :root { --radius: 1.125rem; }
@@ -375,20 +356,17 @@ body{font-family:'Noto Sans Myanmar','Padauk','Pyidaungsu',system-ui,sans-serif}
 .grid{align-items:start}
 canvas{pointer-events:none!important}
 
-/* Banner, confetti, flash fixes */
-.newyear-banner{width:100%;margin-top:.5rem;border-radius:999px;background:linear-gradient(90deg,#101c3f,#1e2a5a,#101c3f);position:relative;z-index:70;box-sizing:border-box}
-.snow-dots{z-index:0!important}
+/* Flash fixes */
 .page-fade,footer{position:relative;z-index:2}
 html.lang-pending header a,html.lang-pending header button{visibility:hidden}
 /* UI polish */
 body{line-height:1.75}
 h1,h2,h3{line-height:1.4}
-.snow-dots{opacity:.35}
 @media(max-width:640px){body{padding-bottom:96px}}
 button,a,input,select{transition:all .18s ease}
 :focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.snow-dots{display:none}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* Modern SaaS redesign (preview adaptation) */
 :root{--background:#F3F6FB;--foreground:#0F172A;--card:#FFFFFF;--muted:#F8FAFC;--secondary:#F8FAFC;--muted-foreground:#64748B;--border:rgba(15,23,42,.08);--input:rgba(15,23,42,.14)}
